@@ -1,0 +1,73 @@
+.text-motion-container {
+  position: relative;
+  isolation: isolate;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background-color: #0B0B0B;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  user-select: none;
+  pointer-events: none;
+  margin: 0;
+  padding: 0;
+}
+
+.text-motion__row {
+  position: relative;
+  width: 100%;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  will-change: transform;
+  overflow: visible;
+  line-height: 1.05;
+  margin: 0;
+  padding: 0;
+  /* Uniform spacing between tracks */
+  gap: clamp(3rem, 5.5vw, 6rem);
+}
+
+.text-motion__track {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  white-space: nowrap;
+  line-height: 1.05;
+  /* Uniform spacing between every text phrase */
+  gap: clamp(3rem, 5.5vw, 6rem);
+}
+
+.text-motion__item {
+  display: inline-block;
+  font-family: 'Montserrat', system-ui, -apple-system, sans-serif;
+  font-size: clamp(3.2rem, 5.6vw, 6.2rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  /* Faded ambient silver-grey so it acts gracefully as a background */
+  color: rgba(229, 231, 235, 0.22);
+  white-space: nowrap;
+  pointer-events: none;
+  transition: none;
+}
+
+/* Mobile responsive typography & track gaps for intro grid texts */
+@media (max-width: 640px) {
+  .text-motion__item {
+    font-size: clamp(1.35rem, 4.4vw, 1.8rem);
+    letter-spacing: -0.01em;
+    font-weight: 500;
+    line-height: 1.1;
+  }
+
+  .text-motion__track {
+    gap: 1.75rem;
+  }
+
+  .text-motion__row {
+    gap: 1.75rem;
+  }
+}
