@@ -106,18 +106,25 @@ export default function Hero({ isVisible = true }) {
             {' '}brands stand out, scale faster, and move forward.
           </p>
 
-          <h1 className="text-[28px] xs:text-[32px] sm:text-5xl font-black text-[#111111] tracking-[-0.035em] uppercase leading-[1.08] font-sans select-none pointer-events-auto">
+          <h1 className="text-[34px] xs:text-[38px] sm:text-5xl font-black text-[#111111] tracking-[-0.035em] uppercase leading-[1.04] font-sans select-none pointer-events-auto">
             <span className="whitespace-nowrap">YOU THINK IT<span className="text-coral">/ .</span></span><br />
             <span className="whitespace-nowrap">WE MAKE IT</span><br />
             <span className="whitespace-nowrap">REAL<span className="text-coral">// .</span></span>
           </h1>
         </div>
 
-        {/* Bottom: Action Buttons + Scroll Hint (Always anchored inside visible viewport) */}
-        <div className="w-full flex flex-col gap-2 pb-1 pointer-events-auto">
+        {/* Bottom: Action Buttons, New Right-Bottom Tagline + Scroll Hint */}
+        <div className="w-full flex flex-col gap-2.5 pb-1 -translate-y-2.5 xs:-translate-y-3 pointer-events-auto">
           <div className="w-full flex flex-row flex-wrap items-center gap-2.5">
             <StartProjectButton />
             <ExploreButton />
+          </div>
+
+          {/* New text content: Right bottom above the bottom page line with proper spacing */}
+          <div className="w-full flex justify-end pt-0.5">
+            <p className="text-[11px] xs:text-xs font-medium tracking-tight text-[#222222]/80 text-right max-w-[275px] xs:max-w-[310px] leading-snug">
+              Websites, AI products and systems build for clarity, scale and impact
+            </p>
           </div>
 
           <div className="w-full flex items-center justify-between pt-1.5 border-t border-[#111111]/10">
@@ -149,8 +156,8 @@ export default function Hero({ isVisible = true }) {
             {' '}brands stand out, scale faster, and move forward.
           </p>
 
-          {/* Monumental Headline */}
-          <h1 className="text-7xl lg:text-[84px] xl:text-[96px] font-black text-[#111111] tracking-[-0.035em] uppercase leading-[0.93] font-sans select-none">
+          {/* Monumental Headline: Lowered size slightly as requested */}
+          <h1 className="text-6xl lg:text-[74px] xl:text-[84px] font-black text-[#111111] tracking-[-0.035em] uppercase leading-[0.95] font-sans select-none">
             <span className="whitespace-nowrap">YOU THINK IT<span className="text-coral">/ .</span></span><br />
             <span className="whitespace-nowrap">WE MAKE IT</span><br />
             <span className="whitespace-nowrap">REAL<span className="text-coral">// .</span></span>
@@ -165,9 +172,16 @@ export default function Hero({ isVisible = true }) {
         </div>
       </div>
 
-      {/* Desktop Bottom Area: Left "Scroll to explore" + Right "Drag to rotate" */}
-      <div className="hidden lg:block w-full max-w-7xl mx-auto relative z-10 pt-3 sm:pt-6 pb-2 flex-shrink-0 pointer-events-auto">
-        <div className="flex items-center justify-between">
+      {/* Desktop Bottom Area: Right-bottom text above the bottom line, Left "Scroll to explore" + Right "Drag to rotate" */}
+      <div className="hidden lg:block w-full max-w-7xl mx-auto relative z-10 pt-2 pb-2 flex-shrink-0 pointer-events-auto">
+        {/* New text content: Right bottom above the bottom page line with proper spacing */}
+        <div className="w-full flex justify-end pb-2.5">
+          <p className="text-xs lg:text-[13px] font-medium tracking-tight text-[#222222]/80 text-right max-w-md leading-relaxed">
+            Websites, AI products and systems build for clarity, scale and impact
+          </p>
+        </div>
+
+        <div className="flex items-center justify-between pt-2 border-t border-[#111111]/10">
           <a href="#about" className="group flex items-center gap-2 text-xs sm:text-sm font-medium text-[#555555] hover:text-[#111111] transition-colors cursor-pointer select-none">
             <span>Scroll to explore</span>
             <svg className="w-3.5 h-3.5 text-coral animate-bounce transition-transform group-hover:translate-y-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">

@@ -138,8 +138,8 @@ export default function Services() {
           {/* Sticky Stage: Contains the Heading AND the Cards so the Heading stays pinned in the viewport */}
           <div className="services-stage sticky top-[60px] sm:top-[76px] w-full">
             {/* Sticky Section Header: Stays locked in viewport above cards */}
-            <div className="flex flex-col mb-3 sm:mb-5">
-              <span className="text-xs sm:text-[13px] font-bold tracking-[0.2em] uppercase text-coral select-none mb-1 sm:mb-1.5">
+            <div className="flex flex-col mb-4 sm:mb-6">
+              <span className="text-xs sm:text-[13px] font-bold tracking-[0.2em] uppercase text-coral select-none mb-2.5 sm:mb-3.5">
                 SERVICES
               </span>
 
@@ -149,12 +149,12 @@ export default function Services() {
             </div>
 
             {/* Cards Stage Container: Positioned directly below the headline */}
-            <div className="relative w-full h-[530px] xs:h-[540px] sm:h-[500px]">
+            <div className="relative w-full h-[530px] xs:h-[540px] sm:h-[510px] lg:h-[575px]">
               {servicesData.map((service, index) => {
                 return (
                   <div
                     key={service.id}
-                    className="absolute left-0 right-0 rounded-2xl sm:rounded-3xl border border-black/10 shadow-[0_-12px_28px_rgba(0,0,0,0.18)] px-4 xs:px-6 sm:px-10 lg:px-12 pt-3 sm:pt-4 pb-3.5 sm:pb-6 transition-transform duration-75 ease-out will-change-transform"
+                    className="absolute left-0 right-0 lg:max-w-[1040px] xl:max-w-[1060px] lg:mx-auto rounded-2xl sm:rounded-3xl border border-black/10 shadow-[0_-12px_28px_rgba(0,0,0,0.18)] px-4 xs:px-6 sm:px-10 lg:px-12 pt-3 sm:pt-4 lg:pt-6 pb-3.5 sm:pb-6 lg:pb-8 lg:min-h-[250px] transition-transform duration-75 ease-out will-change-transform"
                     style={{
                       backgroundColor: service.bg,
                       top: `calc(var(--card-top, ${index * 42}px))`,
@@ -222,7 +222,7 @@ export default function Services() {
 
               {/* Collaboration Prompt: Appears in place right after the final card docks, below Card 4 with clean, generous spacing and zero overlap */}
               <div
-                className={`absolute left-0 right-0 transition-all duration-500 ease-out ${
+                className={`absolute left-0 right-0 lg:max-w-[1040px] xl:max-w-[1060px] lg:mx-auto transition-all duration-500 ease-out ${
                   progress >= 0.88
                     ? 'opacity-100 translate-y-0 pointer-events-auto'
                     : 'opacity-0 translate-y-2 pointer-events-none'
@@ -273,6 +273,16 @@ export default function Services() {
             .services-stage > div:nth-child(2) > div:nth-child(2) { --card-top: 60px; }
             .services-stage > div:nth-child(2) > div:nth-child(3) { --card-top: 120px; }
             .services-stage > div:nth-child(2) > div:nth-child(4) { --card-top: 180px; }
+          }
+
+          @media (min-width: 1024px) {
+            .services-stage {
+              --prompt-top: 475px;
+            }
+            .services-stage > div:nth-child(2) > div:nth-child(1) { --card-top: 0px; }
+            .services-stage > div:nth-child(2) > div:nth-child(2) { --card-top: 65px; }
+            .services-stage > div:nth-child(2) > div:nth-child(3) { --card-top: 130px; }
+            .services-stage > div:nth-child(2) > div:nth-child(4) { --card-top: 195px; }
           }
         `}</style>
       </div>

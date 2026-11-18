@@ -109,9 +109,9 @@ export default function About({ isVisible = true }) {
             </h3>
           </div>
 
-          {/* Right Column: Mission Statement (Animates in right after manifesto at 0.76) */}
+          {/* Right Column: Mission Statement (Staggered lower than Left Column for an asymmetric editorial layout; animates at 0.76) */}
           <div 
-            className={`lg:col-span-5 flex flex-col justify-center transition-all duration-1000 delay-150 ease-out ${
+            className={`lg:col-span-5 flex flex-col justify-center pt-2 sm:pt-3 lg:pt-8 xl:pt-10 transition-all duration-1000 delay-150 ease-out ${
               scrollProgress >= 0.76 
                 ? 'opacity-100 translate-x-0' 
                 : 'opacity-0 translate-x-14 pointer-events-none'

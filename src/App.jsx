@@ -105,7 +105,7 @@ export default function App() {
       <div
         className={`fixed z-[60] pointer-events-none transition-all duration-1000 ease-[cubic-bezier(0.16,1,0.3,1)] ${
           isLogoMoved
-            ? 'top-[28px] sm:top-[32px] left-[70px] sm:left-[90px] md:left-[105px] lg:left-[110px] -translate-y-1/2 translate-x-0 w-[130px] sm:w-[150px] md:w-[165px]'
+            ? 'top-[28px] sm:top-[32px] left-[54px] sm:left-[90px] md:left-[105px] lg:left-[110px] -translate-y-1/2 translate-x-0 w-[130px] sm:w-[150px] md:w-[165px]'
             : 'top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[95vw] sm:w-[88vw] md:w-[85vw] max-w-4xl'
         } ${isNavLogoActive ? 'opacity-0' : 'opacity-100'}`}
       >
@@ -122,7 +122,7 @@ export default function App() {
       {/* Permanent Vector PNG Logo: Takes over seamlessly at the exact same position in the navbar */}
       <a
         href="#"
-        className={`fixed z-[60] top-[28px] sm:top-[32px] -translate-y-1/2 left-[84px] sm:left-[104px] md:left-[119px] lg:left-[124px] transition-opacity duration-300 ${
+        className={`fixed z-[60] top-[28px] sm:top-[32px] -translate-y-1/2 left-[68px] sm:left-[104px] md:left-[119px] lg:left-[124px] transition-opacity duration-300 ${
           isNavLogoActive ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
         }`}
         title="C23 Studio"
