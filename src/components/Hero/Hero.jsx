@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import ParticleLogo from '../ParticleLogo/ParticleLogo';
 
 /**
@@ -72,6 +72,21 @@ function ExploreButton() {
 }
 
 export default function Hero({ isVisible = true }) {
+  const [isDesktop, setIsDesktop] = useState(() => {
+    if (typeof window !== 'undefined') {
+      return window.innerWidth >= 1024;
+    }
+    return false;
+  });
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsDesktop(window.innerWidth >= 1024);
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
   return (
     <section 
       id="home"
@@ -80,47 +95,64 @@ export default function Hero({ isVisible = true }) {
       }`}
     >
       {/* =========================================================================
-          LAYER 0 (BELOW / UNDERNEATH):
-          The 360° 3D Particle Logo sits on the background layer (z-0) with full canvas height.
-          It never clips or hides when dragged vertically or rotated 360°!
+          MOBILE / TABLET VIEW (< lg screens):
+          Unified vertical stack with 3D logo nestled between headline and buttons.
+          Zero excessive dead space, all content fully visible within the viewport!
          ========================================================================= */}
-      <div className="absolute inset-0 z-0 flex items-center justify-center lg:justify-end pr-0 lg:pr-8 pointer-events-auto">
-        <ParticleLogo className="w-full h-full max-w-[420px] sm:max-w-[600px] lg:max-w-[880px] max-h-full" />
-      </div>
+      {!isDesktop ? (
+        <div className="flex flex-col h-full w-full justify-between pt-1 pb-1 relative z-10 flex-1">
+          
+          {/* Top: Intro + Headline */}
+          <div className="w-full flex flex-col flex-shrink-0 pt-1">
+            <p className="text-xs sm:text-sm text-[#333333] font-normal leading-relaxed max-w-xl mb-2 xs:mb-3 font-sans select-none">
+              We transform ideas into powerful digital experiences that help<br className="hidden sm:inline" />
+              {' '}brands stand out, scale faster, and move forward.
+            </p>
 
-      {/* =========================================================================
-          LAYER 1 (OVERLAY ABOVE):
-          Texts and Buttons sit on the foreground layer (z-10).
-         ========================================================================= */}
+            <h1 className="text-[28px] xs:text-[32px] sm:text-5xl font-black text-[#111111] tracking-[-0.035em] uppercase leading-[1.08] font-sans select-none">
+              <span className="whitespace-nowrap">YOU THINK IT<span className="text-coral">/ .</span></span><br />
+              <span className="whitespace-nowrap">WE MAKE IT</span><br />
+              <span className="whitespace-nowrap">REAL<span className="text-coral">// .</span></span>
+            </h1>
+          </div>
 
-      {/* MOBILE OVERLAY (< lg screens) */}
-      <div className="flex lg:hidden flex-col justify-between flex-1 relative z-10 w-full pt-4 xs:pt-5 pb-2 pointer-events-none">
-        
-        {/* Top: Navbar to Sentence Spacing -> First Sentence -> Headline */}
-        <div className="w-full flex flex-col">
-          {/* First Sentence */}
-          <p className="text-xs sm:text-sm text-[#333333] font-normal leading-relaxed max-w-xl mb-4 xs:mb-5 font-sans pointer-events-auto select-none">
-            We transform ideas into powerful digital experiences that help<br className="hidden sm:inline" />
-            {' '}brands stand out, scale faster, and move forward.
-          </p>
+          {/* Middle: 3D Particle Logo Canvas directly in the flow */}
+          <div className="w-full flex-1 min-h-[200px] max-h-[360px] relative my-1 xs:my-2 flex items-center justify-center">
+            <ParticleLogo className="w-full h-full max-w-[360px]" />
+          </div>
 
-          {/* Headline (with comfortable line spacing between the 3 lines) */}
-          <h1 className="text-[32px] xs:text-[36px] sm:text-5xl font-black text-[#111111] tracking-[-0.035em] uppercase leading-[1.08] xs:leading-[1.12] sm:leading-[1.02] font-sans select-none">
-            <span className="whitespace-nowrap">YOU THINK IT<span className="text-coral">/ .</span></span><br />
-            <span className="whitespace-nowrap">WE MAKE IT</span><br />
-            <span className="whitespace-nowrap">REAL<span className="text-coral">// .</span></span>
-          </h1>
+          {/* Bottom Group: Action Buttons + Scroll Hint */}
+          <div className="w-full flex flex-col gap-2.5 flex-shrink-0 pb-1">
+            <div className="w-full flex flex-row flex-wrap items-center gap-2.5">
+              <StartProjectButton />
+              <ExploreButton />
+            </div>
+
+            <div className="w-full flex items-center justify-between pt-2 border-t border-[#111111]/10">
+              <a href="#about" className="group flex items-center gap-2 text-xs font-medium text-[#555555] hover:text-[#111111] transition-colors cursor-pointer select-none">
+                <span>Scroll to explore</span>
+                <svg className="w-3.5 h-3.5 text-coral animate-bounce" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+                </svg>
+              </a>
+
+              <span className="text-[11px] text-[#111111]/35 font-normal tracking-wider uppercase select-none">
+                Drag to rotate
+              </span>
+            </div>
+          </div>
+
         </div>
-
-        {/* Middle Area: Completely open, displaying the 3D Particle Logo from Layer 0 underneath (freely draggable 360°) */}
-
-        {/* Bottom: Action Buttons sitting with balanced spacing above the bottom footer */}
-        <div className="w-full flex flex-row flex-wrap items-center gap-2.5 pb-6 xs:pb-8 pointer-events-auto">
-          <StartProjectButton />
-          <ExploreButton />
-        </div>
-
-      </div>
+      ) : (
+        /* =========================================================================
+            DESKTOP VIEW (lg screens and above - 100% UNTOUCHED):
+            Left side monumental text and buttons, right side 3D Particle Logo canvas.
+           ========================================================================= */
+        <div className="contents">
+          {/* Background 3D Canvas */}
+          <div className="absolute inset-0 z-0 flex items-center justify-end pr-8 pointer-events-auto">
+            <ParticleLogo className="w-full h-full max-w-[880px] max-h-full" />
+          </div>
 
       {/* DESKTOP OVERLAY (lg screens and above - 100% UNTOUCHED) */}
       <div className="hidden lg:flex w-full max-w-7xl mx-auto flex-1 flex-col justify-center relative z-10 py-4 pointer-events-none">
@@ -165,6 +197,8 @@ export default function Hero({ isVisible = true }) {
           </span>
         </div>
       </div>
+    </div>
+  )}
 
     </section>
   );

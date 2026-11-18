@@ -163,7 +163,7 @@ export default function ParticleLogo({ className = '' }) {
         ? Math.min(width * 0.92, height * 0.95) 
         : Math.min(width * 0.84, height * 1.30);
       const centerX = width * (isMobile ? 0.50 : 0.53);
-      const centerY = height * (isMobile ? 0.49 : 0.50);
+      const centerY = height * 0.50;
       const cameraDist = 2.4; // Perspective distance
 
       const count = particles3D.length;
