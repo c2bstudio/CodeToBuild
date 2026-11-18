@@ -90,8 +90,28 @@ export default function ParticleLogo({ className = '' }) {
     handleResize();
     window.addEventListener('resize', handleResize);
 
-    // 360-Degree 3D Drag Controls
+    // 2D Projected bounding box of the 3D particle sculpture
+    const bounds = { minX: 0, maxX: 0, minY: 0, maxY: 0 };
+
+    // 360-Degree 3D Drag Controls (Hit-tested strictly to the particle object)
     const onPointerDown = (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const touchX = e.clientX - rect.left;
+      const touchY = e.clientY - rect.top;
+
+      // Only engage drag if the touch/click is directly on the particle sculpture
+      const isInsideLogo = (
+        touchX >= bounds.minX &&
+        touchX <= bounds.maxX &&
+        touchY >= bounds.minY &&
+        touchY <= bounds.maxY
+      );
+
+      // If touching the surrounding empty space, DO NOT intercept — allow native page scrolling!
+      if (!isInsideLogo) {
+        return;
+      }
+
       isDragging = true;
       lastX = e.clientX;
       lastY = e.clientY;
@@ -108,6 +128,17 @@ export default function ParticleLogo({ className = '' }) {
       if (!isDragging) return;
       const dx = e.clientX - lastX;
       const dy = e.clientY - lastY;
+
+      // On mobile touch devices: if gesture is predominantly vertical, release capture so page scrolls smoothly
+      if (e.pointerType === 'touch' && Math.abs(dy) > Math.abs(dx) * 1.8 && Math.abs(dy) > 10) {
+        isDragging = false;
+        if (canvas.releasePointerCapture) {
+          try {
+            canvas.releasePointerCapture(e.pointerId);
+          } catch (_) {}
+        }
+        return;
+      }
 
       const sensitivity = 0.007;
       rotY += dx * sensitivity;
@@ -167,6 +198,7 @@ export default function ParticleLogo({ className = '' }) {
       const cameraDist = 2.4; // Perspective distance
 
       const count = particles3D.length;
+      let bMinX = width, bMaxX = 0, bMinY = height, bMaxY = 0;
 
       // 1. Transform each 3D point through full 360° rotation matrix & perspective projection
       for (let i = 0; i < count; i++) {
@@ -194,9 +226,19 @@ export default function ParticleLogo({ className = '' }) {
         p.py = centerY + y3 * logoScale * fov;
         p.pz = z2;
 
+        if (p.px < bMinX) bMinX = p.px;
+        if (p.px > bMaxX) bMaxX = p.px;
+        if (p.py < bMinY) bMinY = p.py;
+        if (p.py > bMaxY) bMaxY = p.py;
+
         const depthNorm = Math.max(0, Math.min(1, (z2 + 0.45) / 0.9));
         p.pRadius = Math.max(0.7, p.baseRadius * fov * (0.85 + depthNorm * 0.45));
       }
+
+      bounds.minX = bMinX - 10;
+      bounds.maxX = bMaxX + 10;
+      bounds.minY = bMinY - 10;
+      bounds.maxY = bMaxY + 10;
 
       // 2. Depth sort: draw farthest particles first (Painter's algorithm)
       particles3D.sort((a, b) => a.pz - b.pz);
@@ -235,7 +277,7 @@ export default function ParticleLogo({ className = '' }) {
     >
       <canvas
         ref={canvasRef}
-        className="w-full h-full relative cursor-grab active:cursor-grabbing touch-none"
+        className="w-full h-full relative cursor-grab active:cursor-grabbing touch-pan-y"
       />
     </div>
   );

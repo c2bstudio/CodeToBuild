@@ -104,12 +104,12 @@ export default function Hero({ isVisible = true }) {
           
           {/* Top: Intro + Headline */}
           <div className="w-full flex flex-col flex-shrink-0 pt-1">
-            <p className="text-xs sm:text-sm text-[#333333] font-normal leading-relaxed max-w-xl mb-2 xs:mb-3 font-sans select-none">
+            <p className="text-xs sm:text-sm text-[#333333] font-normal leading-relaxed max-w-xl mb-1.5 xs:mb-2 font-sans select-none">
               We transform ideas into powerful digital experiences that help<br className="hidden sm:inline" />
               {' '}brands stand out, scale faster, and move forward.
             </p>
 
-            <h1 className="text-[28px] xs:text-[32px] sm:text-5xl font-black text-[#111111] tracking-[-0.035em] uppercase leading-[1.08] font-sans select-none">
+            <h1 className="text-[26px] xs:text-[30px] sm:text-5xl font-black text-[#111111] tracking-[-0.035em] uppercase leading-[1.06] font-sans select-none">
               <span className="whitespace-nowrap">YOU THINK IT<span className="text-coral">/ .</span></span><br />
               <span className="whitespace-nowrap">WE MAKE IT</span><br />
               <span className="whitespace-nowrap">REAL<span className="text-coral">// .</span></span>
@@ -117,18 +117,18 @@ export default function Hero({ isVisible = true }) {
           </div>
 
           {/* Middle: 3D Particle Logo Canvas directly in the flow */}
-          <div className="w-full flex-1 min-h-[200px] max-h-[360px] relative my-1 xs:my-2 flex items-center justify-center">
-            <ParticleLogo className="w-full h-full max-w-[360px]" />
+          <div className="w-full flex-1 min-h-[170px] max-h-[260px] relative my-1 flex items-center justify-center">
+            <ParticleLogo className="w-full h-full max-w-[340px]" />
           </div>
 
           {/* Bottom Group: Action Buttons + Scroll Hint */}
-          <div className="w-full flex flex-col gap-2.5 flex-shrink-0 pb-1">
+          <div className="w-full flex flex-col gap-2 flex-shrink-0 pb-1">
             <div className="w-full flex flex-row flex-wrap items-center gap-2.5">
               <StartProjectButton />
               <ExploreButton />
             </div>
 
-            <div className="w-full flex items-center justify-between pt-2 border-t border-[#111111]/10">
+            <div className="w-full flex items-center justify-between pt-1.5 border-t border-[#111111]/10">
               <a href="#about" className="group flex items-center gap-2 text-xs font-medium text-[#555555] hover:text-[#111111] transition-colors cursor-pointer select-none">
                 <span>Scroll to explore</span>
                 <svg className="w-3.5 h-3.5 text-coral animate-bounce" fill="none" viewBox="0 0 24 24" stroke="currentColor">
