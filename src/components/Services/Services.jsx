@@ -103,19 +103,19 @@ export default function Services() {
 
   // Sequential bottom-to-top card entry:
   // Card 0: resting below headline from the start
-  // Card 1: rises from off-screen bottom during progress 0.00 -> 0.33
-  // Card 2: rises from off-screen bottom during progress 0.33 -> 0.66
-  // Card 3: rises from off-screen bottom during progress 0.66 -> 0.92
+  // Card 1: rises from off-screen bottom during progress 0.00 -> 0.38
+  // Card 2: begins rising smoothly as Card 1 settles during progress 0.24 -> 0.64 (no empty dead space)
+  // Card 3: begins rising smoothly as Card 2 settles during progress 0.50 -> 0.88 (no empty dead space)
   const getCardTransform = (index) => {
     if (index === 0) return 'translate3d(0, 0, 0)';
 
     let p = 0;
     if (index === 1) {
-      p = Math.min(1, Math.max(0, progress / 0.33));
+      p = Math.min(1, Math.max(0, progress / 0.38));
     } else if (index === 2) {
-      p = Math.min(1, Math.max(0, (progress - 0.33) / 0.33));
+      p = Math.min(1, Math.max(0, (progress - 0.24) / 0.40));
     } else if (index === 3) {
-      p = Math.min(1, Math.max(0, (progress - 0.66) / 0.26));
+      p = Math.min(1, Math.max(0, (progress - 0.50) / 0.38));
     }
 
     if (p >= 1) return 'translate3d(0, 0, 0)';
@@ -149,15 +149,15 @@ export default function Services() {
             </div>
 
             {/* Cards Stage Container: Positioned directly below the headline */}
-            <div className="relative w-full h-[460px] sm:h-[480px]">
+            <div className="relative w-full h-[530px] xs:h-[540px] sm:h-[500px]">
               {servicesData.map((service, index) => {
                 return (
                   <div
                     key={service.id}
-                    className="absolute left-0 right-0 rounded-2xl sm:rounded-3xl border border-black/10 shadow-[0_-12px_28px_rgba(0,0,0,0.18)] px-4 xs:px-6 sm:px-10 lg:px-12 pt-3 sm:pt-4 pb-4 sm:pb-6 transition-transform duration-75 ease-out will-change-transform"
+                    className="absolute left-0 right-0 rounded-2xl sm:rounded-3xl border border-black/10 shadow-[0_-12px_28px_rgba(0,0,0,0.18)] px-4 xs:px-6 sm:px-10 lg:px-12 pt-3 sm:pt-4 pb-3.5 sm:pb-6 transition-transform duration-75 ease-out will-change-transform"
                     style={{
                       backgroundColor: service.bg,
-                      top: `calc(var(--card-top, ${index * 48}px))`,
+                      top: `calc(var(--card-top, ${index * 42}px))`,
                       zIndex: index + 10,
                       transform: getCardTransform(index),
                     }}
@@ -174,7 +174,7 @@ export default function Services() {
                     </div>
 
                     {/* Card Body: Narrative & Sub-Services List */}
-                    <div className="pt-2.5 sm:pt-3.5 grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-5 lg:gap-14 items-start">
+                    <div className="pt-2.5 sm:pt-3.5 grid grid-cols-1 lg:grid-cols-12 gap-2.5 sm:gap-5 lg:gap-14 items-start">
                       {/* Left Column: Description & Action Link */}
                       <div className="lg:col-span-6 flex flex-col justify-between">
                         <div>
@@ -220,15 +220,15 @@ export default function Services() {
                 );
               })}
 
-              {/* Collaboration Prompt: Appears in place right after the final card docks, below Card 4 with tight spacing */}
+              {/* Collaboration Prompt: Appears in place right after the final card docks, below Card 4 with clean, generous spacing and zero overlap */}
               <div
                 className={`absolute left-0 right-0 transition-all duration-500 ease-out ${
-                  progress >= 0.90
+                  progress >= 0.88
                     ? 'opacity-100 translate-y-0 pointer-events-auto'
                     : 'opacity-0 translate-y-2 pointer-events-none'
                 }`}
                 style={{
-                  top: 'calc(var(--prompt-top, 355px))',
+                  top: 'calc(var(--prompt-top, 415px))',
                   zIndex: 25,
                 }}
               >
@@ -258,21 +258,21 @@ export default function Services() {
         {/* Embedded CSS for responsive card top tab offsets & prompt placement */}
         <style>{`
           .services-stage {
-            --prompt-top: 382px;
+            --prompt-top: 415px;
           }
           .services-stage > div:nth-child(2) > div:nth-child(1) { --card-top: 0px; }
-          .services-stage > div:nth-child(2) > div:nth-child(2) { --card-top: 46px; }
-          .services-stage > div:nth-child(2) > div:nth-child(3) { --card-top: 92px; }
-          .services-stage > div:nth-child(2) > div:nth-child(4) { --card-top: 138px; }
+          .services-stage > div:nth-child(2) > div:nth-child(2) { --card-top: 42px; }
+          .services-stage > div:nth-child(2) > div:nth-child(3) { --card-top: 84px; }
+          .services-stage > div:nth-child(2) > div:nth-child(4) { --card-top: 126px; }
 
           @media (min-width: 640px) {
             .services-stage {
-              --prompt-top: 405px;
+              --prompt-top: 410px;
             }
             .services-stage > div:nth-child(2) > div:nth-child(1) { --card-top: 0px; }
-            .services-stage > div:nth-child(2) > div:nth-child(2) { --card-top: 64px; }
-            .services-stage > div:nth-child(2) > div:nth-child(3) { --card-top: 128px; }
-            .services-stage > div:nth-child(2) > div:nth-child(4) { --card-top: 192px; }
+            .services-stage > div:nth-child(2) > div:nth-child(2) { --card-top: 60px; }
+            .services-stage > div:nth-child(2) > div:nth-child(3) { --card-top: 120px; }
+            .services-stage > div:nth-child(2) > div:nth-child(4) { --card-top: 180px; }
           }
         `}</style>
       </div>

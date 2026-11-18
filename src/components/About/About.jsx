@@ -47,21 +47,21 @@ export default function About({ isVisible = true }) {
     <section 
       ref={sectionRef}
       id="about" 
-      className={`relative w-full min-h-[calc(100svh-3.5rem)] sm:min-h-[calc(100vh-4rem)] flex flex-col justify-between px-5 sm:px-10 lg:px-16 pt-8 sm:pt-14 lg:pt-18 pb-8 sm:pb-14 transition-all duration-1000 ${
+      className={`relative w-full min-h-[calc(100vh-3.5rem)] min-h-[calc(100dvh-3.5rem)] sm:min-h-[calc(100vh-4rem)] flex flex-col justify-between px-5 sm:px-10 lg:px-16 pt-6 sm:pt-12 lg:pt-16 pb-8 sm:pb-12 transition-all duration-1000 ${
         isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8 pointer-events-none'
       }`}
     >
-      <div className="w-full max-w-7xl mx-auto flex-1 flex flex-col justify-between">
+      <div className="w-full max-w-7xl mx-auto flex-1 flex flex-col justify-between py-2 sm:py-0">
         
-        {/* Top Header: Clean "ABOUT" tag moved upwards */}
-        <div className="w-full flex items-center justify-start pt-1 sm:pt-2 pb-1">
+        {/* Top Header: Clean "ABOUT" tag */}
+        <div className="w-full flex items-center justify-start pt-1 pb-1">
           <div className="text-xs sm:text-[13px] font-bold tracking-[0.2em] uppercase text-coral select-none">
             ABOUT
           </div>
         </div>
 
-        {/* Center Intro: Moved upwards, wider container for expansive editorial flow */}
-        <div className="w-full max-w-5xl lg:max-w-6xl mx-auto mt-2 sm:mt-3 mb-6 sm:mb-12 text-center">
+        {/* Center Intro: Centered and balanced with controlled vertical margins */}
+        <div className="w-full max-w-5xl lg:max-w-6xl mx-auto my-auto py-4 sm:py-6 text-center">
           <p className="text-xl xs:text-2xl sm:text-3xl md:text-4xl lg:text-[42px] font-medium leading-[1.32] tracking-[-0.02em] select-none">
             {characters.map((char, index) => {
               const charThreshold = index / characters.length;
@@ -84,7 +84,7 @@ export default function About({ isVisible = true }) {
         </div>
 
         {/* Lower Split Area: Left (Arriving from left) & Right (Arriving from right) with reduced text size */}
-        <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-16 items-center pt-2 pb-4 overflow-hidden">
+        <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-16 items-center pt-2 pb-2 overflow-hidden">
           
           {/* Left Column: 3 Manifesto Statements (Reduced font size, arriving from the left, shifted 2px upwards) */}
           <div 

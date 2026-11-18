@@ -75,7 +75,7 @@ export default function Hero({ isVisible = true }) {
   return (
     <section 
       id="home"
-      className={`relative w-full flex-shrink-0 h-[calc(100svh-3.5rem)] min-h-[calc(100svh-3.5rem)] sm:h-[calc(100vh-4rem)] sm:min-h-[calc(100vh-4rem)] flex flex-col justify-between px-5 sm:px-10 lg:px-16 pt-1 sm:pt-4 pb-2 sm:pb-4 overflow-hidden transition-all duration-1000 ${
+      className={`relative w-full flex-shrink-0 h-[calc(100vh-3.5rem)] h-[calc(100dvh-3.5rem)] min-h-[calc(100vh-3.5rem)] min-h-[calc(100dvh-3.5rem)] sm:h-[calc(100vh-4rem)] sm:min-h-[calc(100vh-4rem)] flex flex-col justify-between px-5 sm:px-10 lg:px-16 pt-1 sm:pt-4 pb-2 sm:pb-4 overflow-hidden transition-all duration-1000 ${
         isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6 pointer-events-none'
       }`}
     >
@@ -94,12 +94,12 @@ export default function Hero({ isVisible = true }) {
          ========================================================================= */}
 
       {/* MOBILE OVERLAY (< lg screens) */}
-      <div className="flex lg:hidden flex-col justify-between flex-1 relative z-10 w-full pt-5 xs:pt-6 pb-2 pointer-events-none">
+      <div className="flex lg:hidden flex-col justify-between flex-1 relative z-10 w-full pt-4 xs:pt-5 pb-2 pointer-events-none">
         
-        {/* Top: Navbar to Sentence Spacing -> First Sentence -> Symmetric Spacing -> Headline */}
+        {/* Top: Navbar to Sentence Spacing -> First Sentence -> Headline */}
         <div className="w-full flex flex-col">
           {/* First Sentence */}
-          <p className="text-xs sm:text-sm text-[#333333] font-normal leading-relaxed max-w-xl mb-5 xs:mb-6 font-sans pointer-events-auto select-none">
+          <p className="text-xs sm:text-sm text-[#333333] font-normal leading-relaxed max-w-xl mb-4 xs:mb-5 font-sans pointer-events-auto select-none">
             We transform ideas into powerful digital experiences that help<br className="hidden sm:inline" />
             {' '}brands stand out, scale faster, and move forward.
           </p>
@@ -114,8 +114,8 @@ export default function Hero({ isVisible = true }) {
 
         {/* Middle Area: Completely open, displaying the 3D Particle Logo from Layer 0 underneath (freely draggable 360°) */}
 
-        {/* Bottom: Action Buttons moved slightly upwards with increased spacing to bottom */}
-        <div className="w-full flex flex-row flex-wrap items-center gap-2.5 pb-12 xs:pb-14 pointer-events-auto">
+        {/* Bottom: Action Buttons sitting with balanced spacing above the bottom footer */}
+        <div className="w-full flex flex-row flex-wrap items-center gap-2.5 pb-6 xs:pb-8 pointer-events-auto">
           <StartProjectButton />
           <ExploreButton />
         </div>

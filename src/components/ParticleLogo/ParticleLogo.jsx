@@ -160,10 +160,10 @@ export default function ParticleLogo({ className = '' }) {
       // Responsive scale & center: ample 3D clearance for 360° dragging without vertical clipping
       const isMobile = width < 640;
       const logoScale = isMobile 
-        ? Math.min(width * 0.86, height * 0.95) 
+        ? Math.min(width * 0.92, height * 0.95) 
         : Math.min(width * 0.84, height * 1.30);
       const centerX = width * (isMobile ? 0.50 : 0.53);
-      const centerY = height * (isMobile ? 0.53 : 0.50);
+      const centerY = height * (isMobile ? 0.49 : 0.50);
       const cameraDist = 2.4; // Perspective distance
 
       const count = particles3D.length;
