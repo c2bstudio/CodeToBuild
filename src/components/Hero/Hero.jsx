@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import ParticleLogo from '../ParticleLogo/ParticleLogo';
 
 /**
@@ -72,89 +72,74 @@ function ExploreButton() {
 }
 
 export default function Hero({ isVisible = true }) {
-  const [isDesktop, setIsDesktop] = useState(() => {
-    if (typeof window !== 'undefined') {
-      return window.innerWidth >= 1024;
-    }
-    return false;
-  });
-
-  useEffect(() => {
-    const handleResize = () => {
-      setIsDesktop(window.innerWidth >= 1024);
-    };
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
-
   return (
     <section 
       id="home"
-      className={`relative w-full flex-shrink-0 h-[calc(100vh-3.5rem)] h-[calc(100dvh-3.5rem)] min-h-[calc(100vh-3.5rem)] min-h-[calc(100dvh-3.5rem)] sm:h-[calc(100vh-4rem)] sm:min-h-[calc(100vh-4rem)] flex flex-col justify-between px-5 sm:px-10 lg:px-16 pt-1 sm:pt-4 pb-2 sm:pb-4 overflow-hidden transition-all duration-1000 ${
+      className={`relative w-full flex-shrink-0 h-[calc(100svh-3.5rem)] sm:h-[calc(100vh-4rem)] min-h-[calc(100svh-3.5rem)] sm:min-h-[calc(100vh-4rem)] max-h-[calc(100svh-3.5rem)] sm:max-h-[calc(100vh-4rem)] flex flex-col justify-between px-5 sm:px-10 lg:px-16 pt-3 sm:pt-4 pb-3 sm:pb-4 overflow-hidden transition-all duration-1000 ${
         isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6 pointer-events-none'
       }`}
     >
       {/* =========================================================================
-          MOBILE / TABLET VIEW (< lg screens):
-          Unified vertical stack with 3D logo nestled between headline and buttons.
-          Zero excessive dead space, all content fully visible within the viewport!
+          LAYER 0 (UNDERNEATH / BACKGROUND):
+          360° 3D Particle Logo canvas overlay.
+          - On mobile (< lg): Centered in the middle of the viewport.
+          - On desktop (>= lg): Positioned on the right side.
          ========================================================================= */}
-      {!isDesktop ? (
-        <div className="flex flex-col h-full w-full justify-between pt-1 pb-1 relative z-10 flex-1">
-          
-          {/* Top: Intro + Headline */}
-          <div className="w-full flex flex-col flex-shrink-0 pt-1">
-            <p className="text-xs sm:text-sm text-[#333333] font-normal leading-relaxed max-w-xl mb-1.5 xs:mb-2 font-sans select-none">
-              We transform ideas into powerful digital experiences that help<br className="hidden sm:inline" />
-              {' '}brands stand out, scale faster, and move forward.
-            </p>
+      <div className="absolute inset-0 z-0 flex items-center justify-center lg:justify-end pr-0 lg:pr-8 pointer-events-auto">
+        <ParticleLogo className="w-full h-full max-w-[360px] xs:max-w-[420px] sm:max-w-[600px] lg:max-w-[880px] max-h-full" />
+      </div>
 
-            <h1 className="text-[26px] xs:text-[30px] sm:text-5xl font-black text-[#111111] tracking-[-0.035em] uppercase leading-[1.06] font-sans select-none">
-              <span className="whitespace-nowrap">YOU THINK IT<span className="text-coral">/ .</span></span><br />
-              <span className="whitespace-nowrap">WE MAKE IT</span><br />
-              <span className="whitespace-nowrap">REAL<span className="text-coral">// .</span></span>
-            </h1>
-          </div>
+      {/* =========================================================================
+          LAYER 1: MOBILE OVERLAY (< lg screens)
+          Texts and Buttons placed as an overlay ABOVE the particle canvas.
+          Uses flex-col and justify-between so:
+          - Top: Intro paragraph & Monumental Headline
+          - Center: Open area showcasing the 3D Particle Object underneath
+          - Bottom: Action Buttons + Scroll Hint (100% visible, never cut off)
+         ========================================================================= */}
+      <div className="flex lg:hidden flex-col justify-between h-full w-full relative z-10 pointer-events-none">
+        
+        {/* Top: Intro + Headline */}
+        <div className="w-full flex flex-col pt-1">
+          <p className="text-xs sm:text-sm text-[#333333] font-normal leading-relaxed max-w-xl mb-2 xs:mb-2.5 font-sans select-none pointer-events-auto">
+            We transform ideas into powerful digital experiences that help<br className="hidden sm:inline" />
+            {' '}brands stand out, scale faster, and move forward.
+          </p>
 
-          {/* Middle: 3D Particle Logo Canvas directly in the flow */}
-          <div className="w-full flex-1 min-h-[170px] max-h-[260px] relative my-1 flex items-center justify-center">
-            <ParticleLogo className="w-full h-full max-w-[340px]" />
-          </div>
-
-          {/* Bottom Group: Action Buttons + Scroll Hint */}
-          <div className="w-full flex flex-col gap-2 flex-shrink-0 pb-1">
-            <div className="w-full flex flex-row flex-wrap items-center gap-2.5">
-              <StartProjectButton />
-              <ExploreButton />
-            </div>
-
-            <div className="w-full flex items-center justify-between pt-1.5 border-t border-[#111111]/10">
-              <a href="#about" className="group flex items-center gap-2 text-xs font-medium text-[#555555] hover:text-[#111111] transition-colors cursor-pointer select-none">
-                <span>Scroll to explore</span>
-                <svg className="w-3.5 h-3.5 text-coral animate-bounce" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M19 14l-7 7m0 0l-7-7m7 7V3" />
-                </svg>
-              </a>
-
-              <span className="text-[11px] text-[#111111]/35 font-normal tracking-wider uppercase select-none">
-                Drag to rotate
-              </span>
-            </div>
-          </div>
-
+          <h1 className="text-[28px] xs:text-[32px] sm:text-5xl font-black text-[#111111] tracking-[-0.035em] uppercase leading-[1.08] font-sans select-none pointer-events-auto">
+            <span className="whitespace-nowrap">YOU THINK IT<span className="text-coral">/ .</span></span><br />
+            <span className="whitespace-nowrap">WE MAKE IT</span><br />
+            <span className="whitespace-nowrap">REAL<span className="text-coral">// .</span></span>
+          </h1>
         </div>
-      ) : (
-        /* =========================================================================
-            DESKTOP VIEW (lg screens and above - 100% UNTOUCHED):
-            Left side monumental text and buttons, right side 3D Particle Logo canvas.
-           ========================================================================= */
-        <div className="contents">
-          {/* Background 3D Canvas */}
-          <div className="absolute inset-0 z-0 flex items-center justify-end pr-8 pointer-events-auto">
-            <ParticleLogo className="w-full h-full max-w-[880px] max-h-full" />
+
+        {/* Bottom: Action Buttons + Scroll Hint (Always anchored inside visible viewport) */}
+        <div className="w-full flex flex-col gap-2 pb-1 pointer-events-auto">
+          <div className="w-full flex flex-row flex-wrap items-center gap-2.5">
+            <StartProjectButton />
+            <ExploreButton />
           </div>
 
-      {/* DESKTOP OVERLAY (lg screens and above - 100% UNTOUCHED) */}
+          <div className="w-full flex items-center justify-between pt-1.5 border-t border-[#111111]/10">
+            <a href="#about" className="group flex items-center gap-2 text-xs font-medium text-[#555555] hover:text-[#111111] transition-colors cursor-pointer select-none">
+              <span>Scroll to explore</span>
+              <svg className="w-3.5 h-3.5 text-coral animate-bounce" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+              </svg>
+            </a>
+
+            <span className="text-[11px] text-[#111111]/35 font-normal tracking-wider uppercase select-none">
+              Drag to rotate
+            </span>
+          </div>
+        </div>
+
+      </div>
+
+      {/* =========================================================================
+          LAYER 1: DESKTOP OVERLAY (>= lg screens)
+          Left monumental text and buttons, desktop bottom status bar.
+         ========================================================================= */}
       <div className="hidden lg:flex w-full max-w-7xl mx-auto flex-1 flex-col justify-center relative z-10 py-4 pointer-events-none">
         <div className="max-w-3xl flex flex-col justify-center">
           
@@ -180,10 +165,9 @@ export default function Hero({ isVisible = true }) {
         </div>
       </div>
 
-      {/* Bottom Area: Left "Scroll to explore" + Right "Drag to rotate" below particle object */}
-      <div className="w-full max-w-7xl mx-auto relative z-10 pt-3 sm:pt-6 pb-2 flex-shrink-0 pointer-events-auto">
+      {/* Desktop Bottom Area: Left "Scroll to explore" + Right "Drag to rotate" */}
+      <div className="hidden lg:block w-full max-w-7xl mx-auto relative z-10 pt-3 sm:pt-6 pb-2 flex-shrink-0 pointer-events-auto">
         <div className="flex items-center justify-between">
-          {/* Left: Scroll to explore */}
           <a href="#about" className="group flex items-center gap-2 text-xs sm:text-sm font-medium text-[#555555] hover:text-[#111111] transition-colors cursor-pointer select-none">
             <span>Scroll to explore</span>
             <svg className="w-3.5 h-3.5 text-coral animate-bounce transition-transform group-hover:translate-y-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -191,14 +175,11 @@ export default function Hero({ isVisible = true }) {
             </svg>
           </a>
 
-          {/* Right: Drag to rotate (Light visibility, no symbols) */}
           <span className="text-[11px] sm:text-xs md:text-[13px] text-[#111111]/35 font-normal tracking-wider uppercase select-none">
             Drag to rotate
           </span>
         </div>
       </div>
-    </div>
-  )}
 
     </section>
   );
