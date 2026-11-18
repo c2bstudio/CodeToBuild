@@ -20,7 +20,7 @@ function StartProjectButton() {
       onMouseLeave={() => setIsTapped(false)}
       onPointerDown={handleTouch}
       onTouchStart={handleTouch}
-      className="group inline-flex items-center gap-2 px-4 sm:px-7 py-2.5 sm:py-3 rounded-lg bg-coral hover:bg-coral-hover active:bg-coral-hover text-white font-semibold text-xs sm:text-[13px] tracking-wide transition-all duration-200 shadow-coral-glow hover:shadow-coral-glow-lg active:scale-[0.98] select-none pointer-events-auto"
+      className="group inline-flex items-center gap-2 px-5 sm:px-7 py-3 sm:py-3 rounded-lg bg-coral hover:bg-coral-hover active:bg-coral-hover text-white font-semibold text-[13px] xs:text-sm sm:text-[13px] tracking-wide transition-all duration-200 shadow-coral-glow hover:shadow-coral-glow-lg active:scale-[0.98] select-none pointer-events-auto"
     >
       <svg 
         className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-active:-translate-y-0.5 group-active:translate-x-0.5" 
@@ -53,7 +53,7 @@ function ExploreButton() {
   return (
     <a
       href="#solutions"
-      className="group inline-flex items-center gap-1.5 px-4 sm:px-7 py-2.5 sm:py-3 rounded-lg border border-[#111111]/30 hover:border-[#111111]/70 active:border-[#111111]/70 text-[#111111] hover:bg-black/5 active:bg-black/10 font-semibold text-xs sm:text-[13px] tracking-wide transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] select-none pointer-events-auto"
+      className="group inline-flex items-center gap-1.5 px-5 sm:px-7 py-3 sm:py-3 rounded-lg border border-[#111111]/30 hover:border-[#111111]/70 active:border-[#111111]/70 text-[#111111] hover:bg-black/5 active:bg-black/10 font-semibold text-[13px] xs:text-sm sm:text-[13px] tracking-wide transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] select-none pointer-events-auto"
     >
       <span>Explore</span>
       <svg 
@@ -101,42 +101,44 @@ export default function Hero({ isVisible = true }) {
         
         {/* Top: Intro + Headline */}
         <div className="w-full flex flex-col pt-1">
-          <p className="text-xs sm:text-sm text-[#333333] font-normal leading-relaxed max-w-xl mb-2 xs:mb-2.5 font-sans select-none pointer-events-auto">
+          <p className="text-sm sm:text-base text-[#222222] font-normal leading-relaxed max-w-xl mb-2 xs:mb-2.5 font-sans select-none pointer-events-auto">
             We transform ideas into powerful digital experiences that help<br className="hidden sm:inline" />
             {' '}brands stand out, scale faster, and move forward.
           </p>
 
-          <h1 className="text-[34px] xs:text-[38px] sm:text-5xl font-black text-[#111111] tracking-[-0.035em] uppercase leading-[1.04] font-sans select-none pointer-events-auto">
+          <h1 className="text-[36px] xs:text-[40px] sm:text-5xl font-black text-[#111111] tracking-[-0.035em] uppercase leading-[1.03] font-sans select-none pointer-events-auto">
             <span className="whitespace-nowrap">YOU THINK IT<span className="text-coral">/ .</span></span><br />
             <span className="whitespace-nowrap">WE MAKE IT</span><br />
             <span className="whitespace-nowrap">REAL<span className="text-coral">// .</span></span>
           </h1>
         </div>
 
-        {/* Bottom: 2-line Tagline ABOVE Buttons, Action Buttons, Scroll Hint */}
-        <div className="w-full flex flex-col gap-2 pb-1 -translate-y-2.5 xs:-translate-y-3 pointer-events-auto">
-          {/* 2-line text placed ABOVE the buttons on mobile screens */}
-          <div className="w-full flex justify-end pb-0.5">
-            <p className="text-[11px] xs:text-xs font-medium tracking-tight text-[#222222]/80 text-right leading-snug">
-              Websites, AI products and systems<br />
-              build for clarity, scale and impact
+        {/* Bottom: 3-line Tagline ABOVE Buttons, Vertical Action Buttons, Scroll Hint */}
+        <div className="w-full flex flex-col gap-2 pb-1 -translate-y-2 xs:-translate-y-2.5 pointer-events-auto">
+          {/* 3-line text placed ABOVE the buttons on mobile screens, shifted slightly upwards */}
+          <div className="w-full flex justify-end pb-1 -translate-y-1">
+            <p className="text-xs xs:text-[13px] sm:text-sm font-semibold tracking-tight text-[#111111]/90 text-right leading-snug">
+              Websites, AI products<br />
+              and systems build for<br />
+              clarity, scale and impact
             </p>
           </div>
 
-          <div className="w-full flex flex-row flex-wrap items-center gap-2.5">
+          {/* Vertical Stacked Buttons on Mobile */}
+          <div className="w-full flex flex-col items-start gap-2.5">
             <StartProjectButton />
             <ExploreButton />
           </div>
 
           <div className="w-full flex items-center justify-between pt-1.5 border-t border-[#111111]/10">
-            <a href="#about" className="group flex items-center gap-2 text-xs font-medium text-[#555555] hover:text-[#111111] transition-colors cursor-pointer select-none">
+            <a href="#about" className="group flex items-center gap-2 text-xs sm:text-sm font-medium text-[#555555] hover:text-[#111111] transition-colors cursor-pointer select-none">
               <span>Scroll to explore</span>
               <svg className="w-3.5 h-3.5 text-coral animate-bounce" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M19 14l-7 7m0 0l-7-7m7 7V3" />
               </svg>
             </a>
 
-            <span className="text-[11px] text-[#111111]/35 font-normal tracking-wider uppercase select-none">
+            <span className="text-[11px] sm:text-xs text-[#111111]/35 font-normal tracking-wider uppercase select-none">
               Drag to rotate
             </span>
           </div>
@@ -173,13 +175,14 @@ export default function Hero({ isVisible = true }) {
         </div>
       </div>
 
-      {/* Desktop Bottom Area: Right-bottom 2-line text above the bottom line, Left "Scroll to explore" + Right "Drag to rotate" */}
+      {/* Desktop Bottom Area: Right-bottom 3-line text above the bottom line, Left "Scroll to explore" + Right "Drag to rotate" */}
       <div className="hidden lg:block w-full max-w-7xl mx-auto relative z-10 pt-2 pb-2 flex-shrink-0 pointer-events-auto">
-        {/* New text content: 2 lines, right bottom above the bottom page line with proper spacing */}
-        <div className="w-full flex justify-end pb-2.5">
-          <p className="text-xs lg:text-[13px] font-medium tracking-tight text-[#222222]/80 text-right leading-relaxed">
-            Websites, AI products and systems<br />
-            build for clarity, scale and impact
+        {/* New text content: 3 lines, right bottom above the bottom page line with proper spacing and increased font size */}
+        <div className="w-full flex justify-end pb-2.5 -translate-y-1">
+          <p className="text-sm lg:text-[15px] font-semibold tracking-tight text-[#111111]/90 text-right leading-snug">
+            Websites, AI products<br />
+            and systems build for<br />
+            clarity, scale and impact
           </p>
         </div>
 
