@@ -54,43 +54,46 @@ export default function About({ isVisible = true }) {
     >
       <div className="w-full max-w-7xl mx-auto flex-1 flex flex-col justify-between">
         
-        {/* Top Header: Clean "ABOUT" tag anchored at top */}
-        <div className="w-full flex items-center justify-start pt-1 sm:pt-2">
-          <div className="text-xs sm:text-[13px] font-bold tracking-[0.2em] uppercase text-coral select-none">
-            ABOUT
+        {/* Top Group: ABOUT tag + C2B Studio Intro positioned with reduced, elegant spacing */}
+        <div className="w-full flex flex-col pt-1 sm:pt-2">
+          {/* Clean "ABOUT" tag */}
+          <div className="w-full flex items-center justify-start mb-2.5 xs:mb-3.5 sm:mb-5">
+            <div className="text-xs sm:text-[13px] font-bold tracking-[0.2em] uppercase text-coral select-none">
+              ABOUT
+            </div>
+          </div>
+
+          {/* Intro: Sits directly below the ABOUT tag with tight, balanced spacing */}
+          <div className="w-full max-w-5xl lg:max-w-6xl mx-auto text-center py-1 sm:py-2">
+            <p className="text-lg xs:text-xl sm:text-3xl md:text-4xl lg:text-[42px] font-medium leading-[1.3] sm:leading-[1.32] tracking-[-0.02em] select-none">
+              {characters.map((char, index) => {
+                // Complete 100% character reveal within first 65% of scroll range
+                const charThreshold = (index / characters.length) * 0.65;
+                const isRevealed = scrollProgress >= charThreshold;
+
+                return (
+                  <span 
+                    key={index}
+                    className={`inline transition-opacity duration-150 ${
+                      isRevealed 
+                        ? 'text-[#111111] opacity-100 font-medium' 
+                        : 'text-[#111111] opacity-[0.16] font-normal'
+                    }`}
+                  >
+                    {char}
+                  </span>
+                );
+              })}
+            </p>
           </div>
         </div>
 
-        {/* Center Intro: Kinetic text finishes revealing completely by scrollProgress 0.65 */}
-        <div className="w-full max-w-5xl lg:max-w-6xl mx-auto text-center my-auto translate-y-1 sm:translate-y-0 py-1 sm:py-4">
-          <p className="text-lg xs:text-xl sm:text-3xl md:text-4xl lg:text-[42px] font-medium leading-[1.3] sm:leading-[1.32] tracking-[-0.02em] select-none">
-            {characters.map((char, index) => {
-              // Complete 100% character reveal within first 65% of scroll range
-              const charThreshold = (index / characters.length) * 0.65;
-              const isRevealed = scrollProgress >= charThreshold;
-
-              return (
-                <span 
-                  key={index}
-                  className={`inline transition-opacity duration-150 ${
-                    isRevealed 
-                      ? 'text-[#111111] opacity-100 font-medium' 
-                      : 'text-[#111111] opacity-[0.16] font-normal'
-                  }`}
-                >
-                  {char}
-                </span>
-              );
-            })}
-          </p>
-        </div>
-
-        {/* Lower Split Area: Shifted slightly up to close gap and give Mission bottom breathing room */}
-        <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-6 lg:gap-16 items-start pb-1 sm:pb-2 -translate-y-2.5 sm:translate-y-0 overflow-hidden">
+        {/* Lower Split Area: 100% visible with overflow-visible so top letters are never clipped */}
+        <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-6 lg:gap-16 items-start pb-1 sm:pb-2 overflow-visible">
           
-          {/* Left Column: 3 Manifesto Statements (Shifted slightly upwards on mobile, animates after C2B text completes at 0.70) */}
+          {/* Left Column: 3 Manifesto Statements (Completely unclipped & visible, animates at 0.70) */}
           <div 
-            className={`lg:col-span-7 flex flex-col space-y-1.5 xs:space-y-2 sm:space-y-4 relative -top-3 sm:-top-[2px] transition-all duration-1000 ease-out ${
+            className={`lg:col-span-7 flex flex-col space-y-1.5 xs:space-y-2 sm:space-y-4 relative top-0 sm:-top-[2px] transition-all duration-1000 ease-out ${
               scrollProgress >= 0.70 
                 ? 'opacity-100 translate-x-0' 
                 : 'opacity-0 -translate-x-14 pointer-events-none'

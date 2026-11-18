@@ -113,18 +113,19 @@ export default function Hero({ isVisible = true }) {
           </h1>
         </div>
 
-        {/* Bottom: Action Buttons, New Right-Bottom Tagline + Scroll Hint */}
-        <div className="w-full flex flex-col gap-2.5 pb-1 -translate-y-2.5 xs:-translate-y-3 pointer-events-auto">
+        {/* Bottom: 2-line Tagline ABOVE Buttons, Action Buttons, Scroll Hint */}
+        <div className="w-full flex flex-col gap-2 pb-1 -translate-y-2.5 xs:-translate-y-3 pointer-events-auto">
+          {/* 2-line text placed ABOVE the buttons on mobile screens */}
+          <div className="w-full flex justify-end pb-0.5">
+            <p className="text-[11px] xs:text-xs font-medium tracking-tight text-[#222222]/80 text-right leading-snug">
+              Websites, AI products and systems<br />
+              build for clarity, scale and impact
+            </p>
+          </div>
+
           <div className="w-full flex flex-row flex-wrap items-center gap-2.5">
             <StartProjectButton />
             <ExploreButton />
-          </div>
-
-          {/* New text content: Right bottom above the bottom page line with proper spacing */}
-          <div className="w-full flex justify-end pt-0.5">
-            <p className="text-[11px] xs:text-xs font-medium tracking-tight text-[#222222]/80 text-right max-w-[275px] xs:max-w-[310px] leading-snug">
-              Websites, AI products and systems build for clarity, scale and impact
-            </p>
           </div>
 
           <div className="w-full flex items-center justify-between pt-1.5 border-t border-[#111111]/10">
@@ -172,12 +173,13 @@ export default function Hero({ isVisible = true }) {
         </div>
       </div>
 
-      {/* Desktop Bottom Area: Right-bottom text above the bottom line, Left "Scroll to explore" + Right "Drag to rotate" */}
+      {/* Desktop Bottom Area: Right-bottom 2-line text above the bottom line, Left "Scroll to explore" + Right "Drag to rotate" */}
       <div className="hidden lg:block w-full max-w-7xl mx-auto relative z-10 pt-2 pb-2 flex-shrink-0 pointer-events-auto">
-        {/* New text content: Right bottom above the bottom page line with proper spacing */}
+        {/* New text content: 2 lines, right bottom above the bottom page line with proper spacing */}
         <div className="w-full flex justify-end pb-2.5">
-          <p className="text-xs lg:text-[13px] font-medium tracking-tight text-[#222222]/80 text-right max-w-md leading-relaxed">
-            Websites, AI products and systems build for clarity, scale and impact
+          <p className="text-xs lg:text-[13px] font-medium tracking-tight text-[#222222]/80 text-right leading-relaxed">
+            Websites, AI products and systems<br />
+            build for clarity, scale and impact
           </p>
         </div>
 
