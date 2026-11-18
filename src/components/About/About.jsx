@@ -59,11 +59,11 @@ export default function About({ isVisible = true }) {
           </div>
         </div>
 
-        {/* Content Area: Evenly balanced vertical layout on mobile, full editorial layout on desktop */}
-        <div className="w-full flex-1 flex flex-col justify-center lg:justify-between py-1 sm:py-2">
+        {/* Content Area: Expanded vertical spacing across the viewport on mobile screens */}
+        <div className="w-full flex-1 flex flex-col justify-between py-2 sm:py-3">
           
-          {/* Content 1: C2B Studio Kinetic Intro (Increased font size on mobile view) */}
-          <div className="w-full max-w-5xl lg:max-w-6xl mx-auto text-center my-0 lg:my-auto">
+          {/* Content 1: C2B Studio Kinetic Intro */}
+          <div className="w-full max-w-5xl lg:max-w-6xl mx-auto text-center pt-2 xs:pt-4 sm:pt-6 lg:pt-0 my-0 lg:my-auto">
             <p className="text-xl xs:text-2xl sm:text-3xl md:text-4xl lg:text-[42px] font-medium leading-[1.3] sm:leading-[1.32] tracking-[-0.02em] select-none">
               {characters.map((char, index) => {
                 // Complete 100% character reveal within first 65% of scroll range
@@ -86,8 +86,8 @@ export default function About({ isVisible = true }) {
             </p>
           </div>
 
-          {/* Lower Area (Contents 2 & 3): Equal vertical spacing between C2B Studio -> We Think -> Mission on mobile */}
-          <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-7 xs:gap-9 sm:gap-10 lg:gap-16 items-start mt-7 xs:mt-9 sm:mt-10 lg:mt-0 pb-1 sm:pb-2 overflow-visible">
+          {/* Lower Area (Contents 2 & 3): Increased vertical spacing across viewport on mobile */}
+          <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-9 xs:gap-11 sm:gap-12 lg:gap-16 items-start mt-9 xs:mt-12 sm:mt-14 lg:mt-0 pb-2 sm:pb-3 overflow-visible">
             
             {/* Content 2: Left Column - 3 Manifesto Statements (Increased font size for mobile, animates at 0.70) */}
             <div 

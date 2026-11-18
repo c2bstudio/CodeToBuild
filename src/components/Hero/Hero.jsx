@@ -124,8 +124,8 @@ export default function Hero({ isVisible = true }) {
             </p>
           </div>
 
-          {/* Vertical Stacked Buttons on Mobile */}
-          <div className="w-full flex flex-col items-start gap-2.5">
+          {/* Horizontal Action Buttons on Mobile */}
+          <div className="w-full flex flex-row flex-wrap items-center gap-2.5">
             <StartProjectButton />
             <ExploreButton />
           </div>
@@ -175,10 +175,10 @@ export default function Hero({ isVisible = true }) {
         </div>
       </div>
 
-      {/* Desktop Bottom Area: Right-bottom 3-line text above the bottom line, Left "Scroll to explore" + Right "Drag to rotate" */}
+      {/* Desktop Bottom Area: Right-bottom 3-line text moved slightly up, Left "Scroll to explore" + Right "Drag to rotate" */}
       <div className="hidden lg:block w-full max-w-7xl mx-auto relative z-10 pt-2 pb-2 flex-shrink-0 pointer-events-auto">
-        {/* New text content: 3 lines, right bottom above the bottom page line with proper spacing and increased font size */}
-        <div className="w-full flex justify-end pb-2.5 -translate-y-1">
+        {/* New text content: 3 lines, moved slightly up on desktop */}
+        <div className="w-full flex justify-end pb-3 -translate-y-4 lg:-translate-y-6">
           <p className="text-sm lg:text-[15px] font-semibold tracking-tight text-[#111111]/90 text-right leading-snug">
             Websites, AI products<br />
             and systems build for<br />
