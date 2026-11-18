@@ -24,12 +24,11 @@ export default function ParticleLogo({ className = '' }) {
     let width = 0;
     let height = 0;
 
-    // 3D Rotation angles & physics
-    let rotX = -0.12; // Initial slight pitch
-    let rotY = 0.32;  // Initial slight yaw
+    // 3D Rotation angles & physics (Exclusively Horizontal Yaw rotation)
+    const fixedPitch = -0.10; // Locked pitch angle (no vertical tilting or dragging)
+    let rotY = 0.32;          // Dynamic horizontal yaw
     let rotZ = 0.0;
     let velX = 0;
-    let velY = 0;
     let isDragging = false;
     let lastX = 0;
     let lastY = 0;
@@ -116,7 +115,6 @@ export default function ParticleLogo({ className = '' }) {
       lastX = e.clientX;
       lastY = e.clientY;
       velX = 0;
-      velY = 0;
       if (canvas.setPointerCapture) {
         try {
           canvas.setPointerCapture(e.pointerId);
@@ -129,8 +127,8 @@ export default function ParticleLogo({ className = '' }) {
       const dx = e.clientX - lastX;
       const dy = e.clientY - lastY;
 
-      // On mobile touch devices: if gesture is predominantly vertical, release capture so page scrolls smoothly
-      if (e.pointerType === 'touch' && Math.abs(dy) > Math.abs(dx) * 1.8 && Math.abs(dy) > 10) {
+      // On mobile touch devices: if gesture is vertical, release capture immediately so native page scroll handles it
+      if (e.pointerType === 'touch' && Math.abs(dy) > Math.abs(dx)) {
         isDragging = false;
         if (canvas.releasePointerCapture) {
           try {
@@ -140,12 +138,10 @@ export default function ParticleLogo({ className = '' }) {
         return;
       }
 
+      // Draggable strictly horizontally (Yaw rotation only, zero vertical tilt or movement)
       const sensitivity = 0.007;
       rotY += dx * sensitivity;
-      rotX += dy * sensitivity;
-
       velX = dx * sensitivity;
-      velY = dy * sensitivity;
 
       lastX = e.clientX;
       lastY = e.clientY;
@@ -172,19 +168,17 @@ export default function ParticleLogo({ className = '' }) {
       time++;
       ctx.clearRect(0, 0, width, height);
 
-      // Inertia & Continuous Ambient Idle 3D Rotation
+      // Inertia & Continuous Ambient Idle 3D Rotation (Strictly Horizontal)
       if (!isDragging) {
         rotY += velX + 0.003; // Gentle auto-spin
-        rotX += velY;
         velX *= 0.94;
-        velY *= 0.94;
       }
 
-      // 3D Trigonometric rotation coefficients
+      // 3D Trigonometric rotation coefficients (Pitch locked to fixedPitch, Yaw rotY dynamic)
       const cosY = Math.cos(rotY);
       const sinY = Math.sin(rotY);
-      const cosX = Math.cos(rotX);
-      const sinX = Math.sin(rotX);
+      const cosX = Math.cos(fixedPitch);
+      const sinX = Math.sin(fixedPitch);
       const cosZ = Math.cos(rotZ);
       const sinZ = Math.sin(rotZ);
 

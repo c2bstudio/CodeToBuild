@@ -3,14 +3,14 @@ import React, { useEffect, useRef, useState } from 'react';
 /**
  * About Section Component
  * - Top Left: Clean "ABOUT" tag anchored at top of section
- * - Center: Scroll-driven character-by-character kinetic reveal (centered in middle with my-auto)
- * - Bottom Left: 3-line manifesto (arriving from left, shifted 2px upwards):
+ * - Center: Scroll-driven character-by-character kinetic reveal (finishes before bottom items animate)
+ * - Bottom Left: 3-line manifesto (shifted upwards on mobile, animates after kinetic text completes):
  *     WE THINK WITH PURPOSE.
  *     DESIGN WITH CLARITY.
  *     BUILD FOR WHAT'S NEXT.
- * - Bottom Right: Mission statement (arriving from right):
+ * - Bottom Right: Mission statement (raised up from bottom edge, animates after kinetic text completes):
  *     "Our mission is to make technology more meaningful..."
- * - Proportional spacing across all screens, strictly constrained to 1 screen height (100svh).
+ * - Spaced proportionally, strictly constrained to 1 screen height (100svh).
  */
 export default function About({ isVisible = true }) {
   const sectionRef = useRef(null);
@@ -26,9 +26,9 @@ export default function About({ isVisible = true }) {
       const windowHeight = window.innerHeight;
 
       // Calibrated scroll range: Starts revealing as About enters view,
-      // and reaches full character reveal once About is cleanly in view
-      const start = windowHeight * 0.85;
-      const end = Math.max(60, windowHeight * 0.12);
+      // and completes full reveal comfortably while About is centered in view
+      const start = windowHeight * 0.88;
+      const end = Math.max(50, windowHeight * 0.12);
       
       const current = start - rect.top;
       const total = start - end;
@@ -48,7 +48,7 @@ export default function About({ isVisible = true }) {
     <section 
       ref={sectionRef}
       id="about" 
-      className={`relative w-full flex-shrink-0 h-[calc(100svh-3.5rem)] sm:h-[calc(100vh-4rem)] min-h-[calc(100svh-3.5rem)] sm:min-h-[calc(100vh-4rem)] max-h-[calc(100svh-3.5rem)] sm:max-h-[calc(100vh-4rem)] flex flex-col justify-between px-5 sm:px-10 lg:px-16 pt-3 sm:pt-6 pb-3 sm:pb-6 overflow-hidden transition-all duration-1000 ${
+      className={`relative w-full flex-shrink-0 h-[calc(100svh-3.5rem)] sm:h-[calc(100vh-4rem)] min-h-[calc(100svh-3.5rem)] sm:min-h-[calc(100vh-4rem)] max-h-[calc(100svh-3.5rem)] sm:max-h-[calc(100vh-4rem)] flex flex-col justify-between px-5 sm:px-10 lg:px-16 pt-3 sm:pt-6 pb-7 xs:pb-8 sm:pb-8 overflow-hidden transition-all duration-1000 ${
         isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8 pointer-events-none'
       }`}
     >
@@ -61,11 +61,12 @@ export default function About({ isVisible = true }) {
           </div>
         </div>
 
-        {/* Center Intro: Centered and balanced in the vertical middle via my-auto */}
-        <div className="w-full max-w-5xl lg:max-w-6xl mx-auto text-center my-auto py-2 sm:py-4">
+        {/* Center Intro: Kinetic text finishes revealing completely by scrollProgress 0.65 */}
+        <div className="w-full max-w-5xl lg:max-w-6xl mx-auto text-center my-auto translate-y-1 sm:translate-y-0 py-1 sm:py-4">
           <p className="text-lg xs:text-xl sm:text-3xl md:text-4xl lg:text-[42px] font-medium leading-[1.3] sm:leading-[1.32] tracking-[-0.02em] select-none">
             {characters.map((char, index) => {
-              const charThreshold = index / characters.length;
+              // Complete 100% character reveal within first 65% of scroll range
+              const charThreshold = (index / characters.length) * 0.65;
               const isRevealed = scrollProgress >= charThreshold;
 
               return (
@@ -84,13 +85,13 @@ export default function About({ isVisible = true }) {
           </p>
         </div>
 
-        {/* Lower Split Area: Left (Arriving from left) & Right (Arriving from right) anchored at bottom */}
-        <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-6 lg:gap-16 items-start pb-1 sm:pb-2 overflow-hidden">
+        {/* Lower Split Area: Shifted slightly up to close gap and give Mission bottom breathing room */}
+        <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-6 lg:gap-16 items-start pb-1 sm:pb-2 -translate-y-2.5 sm:translate-y-0 overflow-hidden">
           
-          {/* Left Column: 3 Manifesto Statements (Arriving from the left, shifted 2px upwards) */}
+          {/* Left Column: 3 Manifesto Statements (Shifted slightly upwards on mobile, animates after C2B text completes at 0.70) */}
           <div 
-            className={`lg:col-span-7 flex flex-col space-y-1.5 xs:space-y-2 sm:space-y-4 relative -top-[2px] transition-all duration-1000 ease-out ${
-              scrollProgress >= 0.38 
+            className={`lg:col-span-7 flex flex-col space-y-1.5 xs:space-y-2 sm:space-y-4 relative -top-3 sm:-top-[2px] transition-all duration-1000 ease-out ${
+              scrollProgress >= 0.70 
                 ? 'opacity-100 translate-x-0' 
                 : 'opacity-0 -translate-x-14 pointer-events-none'
             }`}
@@ -108,10 +109,10 @@ export default function About({ isVisible = true }) {
             </h3>
           </div>
 
-          {/* Right Column: Mission Statement (Arriving from the right) */}
+          {/* Right Column: Mission Statement (Animates in right after manifesto at 0.76) */}
           <div 
             className={`lg:col-span-5 flex flex-col justify-center transition-all duration-1000 delay-150 ease-out ${
-              scrollProgress >= 0.42 
+              scrollProgress >= 0.76 
                 ? 'opacity-100 translate-x-0' 
                 : 'opacity-0 translate-x-14 pointer-events-none'
             }`}
