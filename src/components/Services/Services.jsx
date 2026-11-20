@@ -127,7 +127,7 @@ export default function Services() {
   return (
     <section
       id="services"
-      className="relative w-full bg-[#EDDACC] text-[#111111] pt-8 sm:pt-16 lg:pt-20 pb-16 sm:pb-28 px-4 sm:px-8 lg:px-16 transition-colors duration-500 overflow-visible"
+      className="relative w-full bg-transparent text-white pt-8 sm:pt-16 lg:pt-20 pb-16 sm:pb-28 px-4 sm:px-8 lg:px-16 transition-colors duration-500 overflow-visible"
     >
       <div className="w-full max-w-7xl mx-auto relative z-10">
         {/* Scroll Stage Container: 185vh height drives clean sequential stacking */}
@@ -139,11 +139,11 @@ export default function Services() {
           <div className="services-stage sticky top-[60px] sm:top-[76px] w-full">
             {/* Sticky Section Header: Stays locked in viewport above cards */}
             <div className="flex flex-col mb-4 sm:mb-6">
-              <span className="text-xs sm:text-[13px] font-bold tracking-[0.2em] uppercase text-coral select-none mb-2.5 sm:mb-3.5">
+              <span className="text-xs sm:text-[13px] font-bold tracking-[0.2em] uppercase text-coral select-none mb-[44px] xs:mb-[48px] lg:mb-3.5">
                 SERVICES
               </span>
 
-              <h2 className="text-lg xs:text-xl sm:text-3xl lg:text-[34px] font-medium tracking-tight text-[#111111] uppercase leading-[1.14] max-w-4xl">
+              <h2 className="text-lg xs:text-xl sm:text-3xl lg:text-[34px] font-medium tracking-tight text-white uppercase leading-[1.14] max-w-4xl">
                 Transforming visions into captivating digital experiences.
               </h2>
             </div>
@@ -175,7 +175,7 @@ export default function Services() {
 
                     {/* Card Body: Narrative & Sub-Services List */}
                     <div className="pt-2.5 sm:pt-3.5 grid grid-cols-1 lg:grid-cols-12 gap-2.5 sm:gap-5 lg:gap-14 items-start">
-                      {/* Left Column: Description & Action Link */}
+                      {/* Left Column: Description & Action Link (Desktop) */}
                       <div className="lg:col-span-6 flex flex-col justify-between">
                         <div>
                           <p className="text-xs sm:text-sm text-[#111111]/85 font-normal leading-relaxed mb-2 sm:mb-3.5 max-w-lg">
@@ -183,9 +183,10 @@ export default function Services() {
                           </p>
                         </div>
 
+                        {/* Desktop Action Link: Kept in left column */}
                         <a
                           href="#contact"
-                          className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs text-[#111111] hover:text-black transition-colors group/cta uppercase tracking-wider select-none font-normal"
+                          className="hidden lg:inline-flex items-center gap-1.5 text-xs text-[#111111] hover:text-black transition-colors group/cta uppercase tracking-wider select-none font-normal"
                         >
                           <span>Inquire about {service.title}</span>
                           <span className="transition-transform duration-300 group-hover/cta:translate-x-1 group-hover/cta:-translate-y-0.5">
@@ -194,8 +195,8 @@ export default function Services() {
                         </a>
                       </div>
 
-                      {/* Right Column: Sub-Services as clean rows without background container */}
-                      <div className="lg:col-span-6">
+                      {/* Right Column: Sub-Services as clean rows + Mobile Action Link */}
+                      <div className="lg:col-span-6 flex flex-col">
                         <div className="mb-1 hidden xs:block">
                           <span className="text-[10px] sm:text-[11px] font-normal tracking-[0.18em] uppercase text-[#111111]/55">
                             Capabilities & Deliverables
@@ -213,6 +214,19 @@ export default function Services() {
                               <span>{item}</span>
                             </div>
                           ))}
+                        </div>
+
+                        {/* Mobile Action Link: Placed AFTER the services deliverables with generous spacing */}
+                        <div className="mt-3 xs:mt-3.5 sm:mt-4 pt-1 lg:hidden">
+                          <a
+                            href="#contact"
+                            className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs text-[#111111] hover:text-black transition-colors group/cta uppercase tracking-wider select-none font-medium"
+                          >
+                            <span>Inquire about {service.title}</span>
+                            <span className="transition-transform duration-300 group-hover/cta:translate-x-1 group-hover/cta:-translate-y-0.5">
+                              ↗
+                            </span>
+                          </a>
                         </div>
                       </div>
                     </div>
@@ -232,19 +246,19 @@ export default function Services() {
                   zIndex: 25,
                 }}
               >
-                <div className="w-full pt-3 sm:pt-3.5 border-t border-[#111111]/15 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 sm:gap-6">
+                <div className="w-full pt-3 sm:pt-3.5 border-t border-white/15 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 sm:gap-6">
                   <div className="flex flex-col">
-                    <span className="text-[10px] sm:text-[11px] font-normal uppercase tracking-[0.2em] text-[#111111]/60 mb-0.5">
+                    <span className="text-[10px] sm:text-[11px] font-normal uppercase tracking-[0.2em] text-white/60 mb-0.5">
                       HAVE A VISION IN MIND?
                     </span>
-                    <p className="text-sm sm:text-base lg:text-lg font-normal text-[#111111] leading-snug">
+                    <p className="text-sm sm:text-base lg:text-lg font-normal text-white leading-snug">
                       Let&apos;s build something extraordinary together.
                     </p>
                   </div>
 
                   <a
                     href="#contact"
-                    className="inline-flex items-center gap-2 px-5 sm:px-6 py-2 sm:py-2.5 rounded-lg bg-[#141414] hover:bg-coral active:bg-coral text-white font-normal text-xs sm:text-sm tracking-wide shadow-md hover:shadow-lg transition-all duration-300 active:scale-[0.98] select-none flex-shrink-0"
+                    className="inline-flex items-center gap-2 px-5 sm:px-6 py-2 sm:py-2.5 rounded-lg bg-white text-[#0B0B0B] hover:bg-coral hover:text-white font-medium text-xs sm:text-sm tracking-wide shadow-md hover:shadow-coral-glow transition-all duration-300 active:scale-[0.98] select-none flex-shrink-0"
                   >
                     <span>Discuss Your Project</span>
                     <span className="text-sm">↗</span>

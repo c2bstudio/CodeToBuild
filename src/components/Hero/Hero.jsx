@@ -53,7 +53,7 @@ function ExploreButton() {
   return (
     <a
       href="#solutions"
-      className="group inline-flex items-center gap-1.5 px-5 sm:px-7 py-3 sm:py-3 rounded-lg border border-[#111111]/30 hover:border-[#111111]/70 active:border-[#111111]/70 text-[#111111] hover:bg-black/5 active:bg-black/10 font-semibold text-[13px] xs:text-sm sm:text-[13px] tracking-wide transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] select-none pointer-events-auto"
+      className="group inline-flex items-center gap-1.5 px-5 sm:px-7 py-3 sm:py-3 rounded-lg border border-white/30 hover:border-white/70 active:border-white/70 text-white hover:bg-white/10 active:bg-white/20 font-semibold text-[13px] xs:text-sm sm:text-[13px] tracking-wide transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] select-none pointer-events-auto"
     >
       <span>Explore</span>
       <svg
@@ -80,11 +80,11 @@ export default function Hero({ isVisible = true }) {
     >
       {/* =========================================================================
           LAYER 0 (UNDERNEATH / BACKGROUND):
-          360° 3D Particle Logo canvas overlay.
+          360° 3D Particle Logo canvas overlay (shifted downwards by 10px).
           - On mobile (< lg): Centered in the middle of the viewport.
           - On desktop (>= lg): Positioned on the right side.
          ========================================================================= */}
-      <div className="absolute inset-0 z-0 flex items-center justify-center lg:justify-end pr-0 lg:pr-8 pointer-events-auto">
+      <div className="absolute inset-0 z-0 flex items-center justify-center lg:justify-end pr-0 lg:pr-8 pointer-events-auto translate-y-[10px]">
         <ParticleLogo className="w-full h-full max-w-[360px] xs:max-w-[420px] sm:max-w-[600px] lg:max-w-[880px] max-h-full" />
       </div>
 
@@ -100,12 +100,14 @@ export default function Hero({ isVisible = true }) {
 
         {/* Top: Intro + Headline */}
         <div className="w-full flex flex-col pt-1">
-          <p className="text-sm sm:text-base text-[#222222] font-normal leading-relaxed max-w-xl mb-2 xs:mb-2.5 font-sans select-none pointer-events-auto">
+          {/* Added 5px top padding for mobile */}
+          <p className="text-sm sm:text-base text-white/80 font-normal leading-relaxed max-w-xl pt-[5px] sm:pt-0 mb-2 xs:mb-2.5 font-sans select-none pointer-events-auto">
             We transform ideas into powerful digital experiences that help<br className="hidden sm:inline" />
             {' '}brands stand out, scale faster, and move forward.
           </p>
 
-          <h1 className="text-[36px] xs:text-[40px] sm:text-5xl font-black text-[#111111] tracking-[-0.035em] uppercase leading-[1.03] font-sans select-none pointer-events-auto">
+          {/* Reduced thickness from font-black to font-bold & increased font size from 36px/40px to 39px/43px for mobile */}
+          <h1 className="text-[39px] xs:text-[43px] sm:text-5xl font-bold text-white tracking-[-0.035em] uppercase leading-[1.03] font-sans select-none pointer-events-auto">
             <span className="whitespace-nowrap">YOU THINK IT<span className="text-coral">/ .</span></span><br />
             <span className="whitespace-nowrap">WE MAKE IT</span><br />
             <span className="whitespace-nowrap">REAL<span className="text-coral">// .</span></span>
@@ -113,31 +115,31 @@ export default function Hero({ isVisible = true }) {
         </div>
 
         {/* Bottom: 3-line Tagline ABOVE Buttons, Vertical Action Buttons, Scroll Hint */}
-        <div className="w-full flex flex-col gap-2 pb-1 -translate-y-2 xs:-translate-y-2.5 pointer-events-auto">
-          {/* 3-line text placed ABOVE the buttons on mobile screens, shifted slightly upwards */}
-          <div className="w-full flex justify-end pb-1 -translate-y-1">
-            <p className="text-xs xs:text-[13px] sm:text-sm font-semibold tracking-tight text-[#111111]/90 text-right leading-snug">
+        <div className="w-full flex flex-col pb-1 -translate-y-2 xs:-translate-y-2.5 pointer-events-auto">
+          {/* 3-line text moved upwards by 20px on mobile */}
+          <div className="w-full flex justify-end -translate-y-[28px] mb-[20px]">
+            <p className="text-xs xs:text-[13px] sm:text-sm font-semibold tracking-tight text-white/90 text-right leading-snug">
               Websites, AI products<br />
               and systems build for<br />
               clarity, scale and impact
             </p>
           </div>
 
-          {/* Horizontal Action Buttons on Mobile */}
-          <div className="w-full flex flex-row flex-wrap items-center gap-2.5">
+          {/* Horizontal Action Buttons on Mobile: moved upwards by 15px */}
+          <div className="w-full flex flex-row flex-wrap items-center gap-2.5 -translate-y-[15px]">
             <StartProjectButton />
             <ExploreButton />
           </div>
 
-          <div className="w-full flex items-center justify-between pt-1.5 border-t border-[#111111]/10">
-            <a href="#about" className="group flex items-center gap-2 text-xs sm:text-sm font-medium text-[#555555] hover:text-[#111111] transition-colors cursor-pointer select-none">
+          <div className="w-full flex items-center justify-between pt-1.5 border-t border-white/15">
+            <a href="#about" className="group flex items-center gap-2 text-xs sm:text-sm font-medium text-white/70 hover:text-white transition-colors cursor-pointer select-none">
               <span>Scroll to explore</span>
               <svg className="w-3.5 h-3.5 text-coral animate-bounce" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M19 14l-7 7m0 0l-7-7m7 7V3" />
               </svg>
             </a>
 
-            <span className="text-[11px] sm:text-xs text-[#111111]/35 font-normal tracking-wider uppercase select-none">
+            <span className="text-[11px] sm:text-xs text-white/40 font-normal tracking-wider uppercase select-none">
               Drag to rotate
             </span>
           </div>
@@ -153,13 +155,13 @@ export default function Hero({ isVisible = true }) {
         <div className="max-w-3xl flex flex-col justify-center">
 
           {/* Top Subtitle Description */}
-          <p className="text-base md:text-lg text-[#333333] font-normal leading-relaxed max-w-xl mb-7 font-sans pointer-events-auto select-none">
+          <p className="text-base md:text-lg text-white/80 font-normal leading-relaxed max-w-xl mb-7 font-sans pointer-events-auto select-none">
             We transform ideas into powerful digital experiences that help<br className="hidden sm:inline" />
             {' '}brands stand out, scale faster, and move forward.
           </p>
 
           {/* Monumental Headline: Lowered size slightly as requested */}
-          <h1 className="text-6xl lg:text-[74px] xl:text-[84px] font-black text-[#111111] tracking-[-0.035em] uppercase leading-[0.95] font-sans select-none">
+          <h1 className="text-6xl lg:text-[74px] xl:text-[84px] font-black text-white tracking-[-0.035em] uppercase leading-[0.95] font-sans select-none">
             <span className="whitespace-nowrap">YOU THINK IT<span className="text-coral">/ .</span></span><br />
             <span className="whitespace-nowrap">WE MAKE IT</span><br />
             <span className="whitespace-nowrap">REAL<span className="text-coral">// .</span></span>
@@ -178,22 +180,22 @@ export default function Hero({ isVisible = true }) {
       <div className="hidden lg:block w-full max-w-7xl mx-auto relative z-10 pt-2 pb-2 flex-shrink-0 pointer-events-auto">
         {/* New text content: 3 lines, moved slightly up on desktop */}
         <div className="w-full flex justify-end pb-3 -translate-y-4 lg:-translate-y-6">
-          <p className="text-sm lg:text-[15px] font-semibold tracking-tight text-[#111111]/90 text-right leading-snug">
+          <p className="text-sm lg:text-[15px] font-semibold tracking-tight text-white/90 text-right leading-snug">
             Websites, AI products<br />
             and systems build for<br />
             clarity, scale and impact
           </p>
         </div>
 
-        <div className="flex items-center justify-between pt-2 border-t border-[#111111]/10">
-          <a href="#about" className="group flex items-center gap-2 text-xs sm:text-sm font-medium text-[#555555] hover:text-[#111111] transition-colors cursor-pointer select-none">
+        <div className="flex items-center justify-between pt-2 border-t border-white/15">
+          <a href="#about" className="group flex items-center gap-2 text-xs sm:text-sm font-medium text-white/70 hover:text-white transition-colors cursor-pointer select-none">
             <span>Scroll to explore</span>
             <svg className="w-3.5 h-3.5 text-coral animate-bounce transition-transform group-hover:translate-y-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M19 14l-7 7m0 0l-7-7m7 7V3" />
             </svg>
           </a>
 
-          <span className="text-[11px] sm:text-xs md:text-[13px] text-[#111111]/35 font-normal tracking-wider uppercase select-none">
+          <span className="text-[11px] sm:text-xs md:text-[13px] text-white/40 font-normal tracking-wider uppercase select-none">
             Drag to rotate
           </span>
         </div>

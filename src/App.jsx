@@ -5,6 +5,7 @@ import LogoSequence from './components/LogoSequence/LogoSequence';
 import Hero from './components/Hero/Hero';
 import About from './components/About/About';
 import Services from './components/Services/Services';
+import LightStreamBackground from './components/LightStream/LightStreamBackground';
 
 /**
  * SayHelloButton: CTA button with dual Desktop Hover & Mobile Touch support
@@ -52,12 +53,12 @@ export default function App() {
   const [isBackgroundDisabled, setIsBackgroundDisabled] = useState(false);
   const [isNavLogoActive, setIsNavLogoActive] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [isNavDark, setIsNavDark] = useState(false);
+  const [isNavDark, setIsNavDark] = useState(true);
 
   useEffect(() => {
-    // Keep body background strictly in sync with intro (#0B0B0B) vs home (#EDDACC)
-    document.body.style.backgroundColor = isLogoMoved ? '#EDDACC' : '#0B0B0B';
-  }, [isLogoMoved]);
+    // Keep body background strictly black (#0B0B0B)
+    document.body.style.backgroundColor = '#0B0B0B';
+  }, []);
 
   const handleSequenceComplete = useCallback(() => {
     // When final frame is reached, pause for 150ms then smoothly glide the final frame into the navbar
@@ -78,7 +79,7 @@ export default function App() {
 
   return (
     <div className={`w-full relative m-0 p-0 transition-colors duration-1000 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-      isLogoMoved ? 'bg-[#EDDACC] min-h-screen overflow-x-clip' : 'bg-[#0B0B0B] h-screen overflow-hidden'
+      isLogoMoved ? 'bg-[#0B0B0B] min-h-screen overflow-x-clip' : 'bg-[#0B0B0B] h-screen overflow-hidden'
     }`}>
       
       {/* Background: Faded Kinetic Text Stream (Active on obsidian black during intro, fades out when logo moves) */}
@@ -100,6 +101,9 @@ export default function App() {
           <div className="absolute inset-0 pointer-events-none z-[1] bg-radial-gradient from-transparent via-obsidian/30 to-obsidian/70" />
         </div>
       )}
+
+      {/* Continuous Luminous Light Stream Ribbon (Inspired by Relay.app reference video & image) */}
+      <LightStreamBackground isVisible={isLogoMoved} />
 
       {/* The Single Continuous Intro Logo Component: Plays in center on black, glides to navbar, then fades out as vector logo takes over */}
       <div
