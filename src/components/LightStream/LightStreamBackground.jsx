@@ -293,12 +293,12 @@ export default function LightStreamBackground({ isVisible = true }) {
   return (
     <canvas
       ref={canvasRef}
-      className={`fixed -inset-6 w-[calc(100%+3rem)] h-[calc(100%+3rem)] pointer-events-none z-0 transition-opacity duration-1000 ${
+      className={`fixed -inset-10 w-[calc(100%+5rem)] h-[calc(100%+5rem)] pointer-events-none z-0 transition-opacity duration-1000 ${
         isVisible ? 'opacity-100' : 'opacity-0'
       }`}
       style={{
         background: 'transparent',
-        filter: 'blur(6px)',
+        filter: 'blur(14px)',
         transform: 'translate3d(0, 0, 0)',
         willChange: 'filter',
       }}

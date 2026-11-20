@@ -6,43 +6,23 @@ import Hero from './components/Hero/Hero';
 import About from './components/About/About';
 import Services from './components/Services/Services';
 import LightStreamBackground from './components/LightStream/LightStreamBackground';
+import ChatBot from './components/ChatBot/ChatBot';
 
 /**
- * SayHelloButton: CTA button with dual Desktop Hover & Mobile Touch support
- * Default text: "Say Hello" -> Hover / Tap text: "Let's talk"
- * Inverts styling dynamically when transition completes to dark theme (isDark)
+ * SayHelloButton: Instant single-tap CTA button (no double-click needed on mobile)
  */
 function SayHelloButton({ isDark = false, className = "", onClick }) {
-  const [isTapped, setIsTapped] = useState(false);
-
-  const handleTouch = (e) => {
-    setIsTapped(true);
-    setTimeout(() => setIsTapped(false), 2000);
-    if (onClick) {
-      setTimeout(onClick, 350);
-    }
-  };
-
   return (
     <a
       href="#contact"
-      onClick={handleTouch}
-      onPointerDown={handleTouch}
-      onTouchStart={handleTouch}
-      onMouseEnter={() => setIsTapped(true)}
-      onMouseLeave={() => setIsTapped(false)}
-      className={`group inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-xs font-semibold tracking-wide transition-all duration-300 active:scale-[0.98] select-none ${
+      onClick={onClick}
+      className={`group inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-semibold tracking-wide transition-all duration-300 active:scale-[0.98] select-none ${
         isDark
           ? 'bg-white text-[#0B0B0B] hover:bg-coral hover:text-white shadow-[0_4px_18px_rgba(255,255,255,0.14)] hover:shadow-coral-glow'
           : 'bg-[#141414] text-white hover:bg-coral active:bg-coral shadow-[0_4px_14px_rgba(0,0,0,0.12)] hover:shadow-coral-glow'
       } ${className}`}
     >
-      <span className={isTapped ? "hidden" : "inline-block group-hover:hidden group-active:hidden"}>
-        Say Hello
-      </span>
-      <span className={isTapped ? "inline-block" : "hidden group-hover:inline-block group-active:inline-block"}>
-        Let's talk
-      </span>
+      <span>Say Hello</span>
       <span className="w-1.5 h-1.5 rounded-full bg-coral group-hover:bg-white group-active:bg-white animate-pulse transition-colors" />
     </a>
   );
@@ -200,6 +180,9 @@ export default function App() {
         <About isVisible={isLogoMoved} />
         <Services />
       </main>
+
+      {/* Floating AI ChatBot (Client-Side Knowledge Base, Zero API Key Required) */}
+      <ChatBot isVisible={isLogoMoved} />
     </div>
   );
 }
