@@ -52,8 +52,8 @@ export default function About({ isVisible = true }) {
     >
       <div className="w-full max-w-7xl mx-auto flex-1 flex flex-col justify-between">
         
-        {/* Top Header: Clean "ABOUT" tag anchored at top */}
-        <div className="w-full flex items-center justify-start pt-1 sm:pt-2 mb-1 sm:mb-4">
+        {/* Top Header: Clean "ABOUT" tag anchored at top with increased bottom margin on mobile */}
+        <div className="w-full flex items-center justify-start pt-1 sm:pt-2 mb-4 xs:mb-6 sm:mb-4">
           <div className="text-xs sm:text-[13px] font-bold tracking-[0.2em] uppercase text-coral select-none">
             ABOUT
           </div>
@@ -62,8 +62,8 @@ export default function About({ isVisible = true }) {
         {/* Content Area: Expanded vertical spacing across the viewport on mobile screens */}
         <div className="w-full flex-1 flex flex-col justify-between py-2 sm:py-3">
           
-          {/* Content 1: C2B Studio Kinetic Intro */}
-          <div className="w-full max-w-5xl lg:max-w-6xl mx-auto text-center pt-2 xs:pt-4 sm:pt-6 lg:pt-0 my-0 lg:my-auto">
+          {/* Content 1: C2B Studio Kinetic Intro with increased top padding for clean separation from ABOUT heading on mobile */}
+          <div className="w-full max-w-5xl lg:max-w-6xl mx-auto text-center pt-3 xs:pt-5 sm:pt-6 lg:pt-0 my-0 lg:my-auto">
             <p className="text-xl xs:text-2xl sm:text-3xl md:text-4xl lg:text-[42px] font-medium leading-[1.3] sm:leading-[1.32] tracking-[-0.02em] select-none">
               {characters.map((char, index) => {
                 // Complete 100% character reveal within first 65% of scroll range

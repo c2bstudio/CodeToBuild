@@ -22,13 +22,13 @@ function StartProjectButton() {
       onTouchStart={handleTouch}
       className="group inline-flex items-center gap-2 px-5 sm:px-7 py-3 sm:py-3 rounded-lg bg-coral hover:bg-coral-hover active:bg-coral-hover text-white font-semibold text-[13px] xs:text-sm sm:text-[13px] tracking-wide transition-all duration-200 shadow-coral-glow hover:shadow-coral-glow-lg active:scale-[0.98] select-none pointer-events-auto"
     >
-      <svg 
-        className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-active:-translate-y-0.5 group-active:translate-x-0.5" 
-        viewBox="0 0 24 24" 
-        fill="none" 
-        stroke="currentColor" 
-        strokeWidth="2" 
-        strokeLinecap="round" 
+      <svg
+        className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-active:-translate-y-0.5 group-active:translate-x-0.5"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
         strokeLinejoin="round"
       >
         <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z" />
@@ -56,13 +56,13 @@ function ExploreButton() {
       className="group inline-flex items-center gap-1.5 px-5 sm:px-7 py-3 sm:py-3 rounded-lg border border-[#111111]/30 hover:border-[#111111]/70 active:border-[#111111]/70 text-[#111111] hover:bg-black/5 active:bg-black/10 font-semibold text-[13px] xs:text-sm sm:text-[13px] tracking-wide transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] select-none pointer-events-auto"
     >
       <span>Explore</span>
-      <svg 
-        className="w-3.5 h-3.5 text-current transition-transform duration-200 group-hover:translate-x-0.5 group-active:translate-x-0.5" 
-        viewBox="0 0 24 24" 
-        fill="none" 
-        stroke="currentColor" 
-        strokeWidth="2.2" 
-        strokeLinecap="round" 
+      <svg
+        className="w-3.5 h-3.5 text-current transition-transform duration-200 group-hover:translate-x-0.5 group-active:translate-x-0.5"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap="round"
         strokeLinejoin="round"
       >
         <path d="M5 12h14M12 5l7 7-7 7" />
@@ -73,11 +73,10 @@ function ExploreButton() {
 
 export default function Hero({ isVisible = true }) {
   return (
-    <section 
+    <section
       id="home"
-      className={`relative w-full flex-shrink-0 h-[calc(100svh-3.5rem)] sm:h-[calc(100vh-4rem)] min-h-[calc(100svh-3.5rem)] sm:min-h-[calc(100vh-4rem)] max-h-[calc(100svh-3.5rem)] sm:max-h-[calc(100vh-4rem)] flex flex-col justify-between px-5 sm:px-10 lg:px-16 pt-3 sm:pt-4 pb-3 sm:pb-4 overflow-hidden transition-all duration-1000 ${
-        isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6 pointer-events-none'
-      }`}
+      className={`relative w-full flex-shrink-0 h-[calc(100svh-3.5rem)] sm:h-[calc(100vh-4rem)] min-h-[calc(100svh-3.5rem)] sm:min-h-[calc(100vh-4rem)] max-h-[calc(100svh-3.5rem)] sm:max-h-[calc(100vh-4rem)] flex flex-col justify-between px-5 sm:px-10 lg:px-16 pt-3 sm:pt-4 pb-3 sm:pb-4 overflow-hidden transition-all duration-1000 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6 pointer-events-none'
+        }`}
     >
       {/* =========================================================================
           LAYER 0 (UNDERNEATH / BACKGROUND):
@@ -98,7 +97,7 @@ export default function Hero({ isVisible = true }) {
           - Bottom: Action Buttons + Scroll Hint (100% visible, never cut off)
          ========================================================================= */}
       <div className="flex lg:hidden flex-col justify-between h-full w-full relative z-10 pointer-events-none">
-        
+
         {/* Top: Intro + Headline */}
         <div className="w-full flex flex-col pt-1">
           <p className="text-sm sm:text-base text-[#222222] font-normal leading-relaxed max-w-xl mb-2 xs:mb-2.5 font-sans select-none pointer-events-auto">
@@ -152,7 +151,7 @@ export default function Hero({ isVisible = true }) {
          ========================================================================= */}
       <div className="hidden lg:flex w-full max-w-7xl mx-auto flex-1 flex-col justify-center relative z-10 py-4 pointer-events-none">
         <div className="max-w-3xl flex flex-col justify-center">
-          
+
           {/* Top Subtitle Description */}
           <p className="text-base md:text-lg text-[#333333] font-normal leading-relaxed max-w-xl mb-7 font-sans pointer-events-auto select-none">
             We transform ideas into powerful digital experiences that help<br className="hidden sm:inline" />
