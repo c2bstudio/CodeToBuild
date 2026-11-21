@@ -1,5 +1,5 @@
 import React from 'react';
-import ParticleLogo from '../ParticleLogo/ParticleLogo';
+import Logo3D from '../Logo3D/Logo3D';
 
 /**
  * StartProjectButton: Primary CTA button (Clean, instant single-tap dummy button, semi-rounded)
@@ -66,12 +66,12 @@ export default function Hero({ isVisible = true }) {
     >
       {/* =========================================================================
           LAYER 0 (UNDERNEATH / BACKGROUND):
-          360° 3D Particle Logo canvas overlay (shifted downwards by 10px).
+          360° 3D Beveled Logo canvas overlay (shifted downwards by 10px).
           - On mobile (< lg): Centered in the middle of the viewport.
           - On desktop (>= lg): Positioned on the right side.
          ========================================================================= */}
-      <div className="absolute inset-0 z-0 flex items-center justify-center lg:justify-end pr-0 lg:pr-8 pointer-events-auto translate-y-[10px]">
-        <ParticleLogo className="w-full h-full max-w-[360px] xs:max-w-[420px] sm:max-w-[600px] lg:max-w-[880px] max-h-full" />
+      <div className="absolute inset-0 z-0 flex items-center justify-center lg:justify-end pr-0 lg:pr-8 pointer-events-auto translate-y-[10px] touch-pan-y">
+        <Logo3D className="w-full h-full max-w-[360px] xs:max-w-[420px] sm:max-w-[600px] lg:max-w-[880px] max-h-full" />
       </div>
 
       {/* =========================================================================
