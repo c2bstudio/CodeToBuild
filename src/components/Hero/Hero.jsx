@@ -6,8 +6,8 @@ import Logo3D from '../Logo3D/Logo3D';
  */
 function StartProjectButton() {
   return (
-    <button
-      type="button"
+    <a
+      href="#contact"
       className="group inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3.5 xs:px-4.5 sm:px-7 py-2.5 sm:py-3 rounded-full bg-coral hover:bg-coral-hover active:bg-coral-hover text-white font-semibold text-xs xs:text-[13px] sm:text-[13px] tracking-wide transition-all duration-200 shadow-coral-glow hover:shadow-coral-glow-lg active:scale-[0.98] select-none pointer-events-auto cursor-pointer whitespace-nowrap"
     >
       <svg
@@ -25,7 +25,7 @@ function StartProjectButton() {
         <path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5" />
       </svg>
       <span>Start a Project</span>
-    </button>
+    </a>
   );
 }
 
@@ -34,8 +34,8 @@ function StartProjectButton() {
  */
 function ScheduleMeetingButton() {
   return (
-    <button
-      type="button"
+    <a
+      href="#contact"
       className="group inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3.5 xs:px-4.5 sm:px-7 py-2.5 sm:py-3 rounded-full border border-transparent border-b-white/60 hover:border-white/80 active:border-white/80 text-white hover:bg-white/10 active:bg-white/20 font-semibold text-xs xs:text-[13px] sm:text-[13px] tracking-wide transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] select-none pointer-events-auto cursor-pointer whitespace-nowrap"
     >
       <svg
@@ -53,7 +53,7 @@ function ScheduleMeetingButton() {
         <line x1="3" y1="10" x2="21" y2="10" />
       </svg>
       <span>Schedule Meeting</span>
-    </button>
+    </a>
   );
 }
 

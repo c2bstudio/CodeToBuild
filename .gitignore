@@ -26,3 +26,8 @@ dist-ssr
 # Temporary files
 scratch
 test.webm
+
+# Environment variables
+.env
+.env.*
+!.env.example

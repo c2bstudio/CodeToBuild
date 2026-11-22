@@ -15,8 +15,8 @@ export default function Footer() {
   const handleScrollToTop = (e) => {
     e.preventDefault();
     window.scrollTo({ top: 0, behavior: 'smooth' });
-    if (window.history.pushState) {
-      window.history.pushState(null, '', '#home');
+    if (window.history.replaceState) {
+      window.history.replaceState(null, '', window.location.pathname);
     }
   };
 

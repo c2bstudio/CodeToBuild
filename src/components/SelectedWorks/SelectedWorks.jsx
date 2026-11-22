@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { PROJECTS_DATA } from './projectsData';
 
 /**
@@ -96,7 +97,7 @@ export default function SelectedWorks({ projects = PROJECTS_DATA }) {
   const card1InitialLeft = windowWidth * 0.54;
   const gapHeadingToCards = card1InitialLeft - (headingInitialLeft + headingWidth);
 
-  // Outro Text Dimensional Calculations ("A.I. DESIGN DEVELOPMENT BRANDING")
+  // Outro Text Dimensional Calculations ("A.I. DESIGN DEVELOPMENT AUTOMATION")
   const outroWidth = Math.min(840, windowWidth * 0.7);
   // Ensure outroGap is large enough so when the outro is dead-center, the final card is 100% fully overflown off-screen to the left
   const outroGap = Math.max(windowWidth * 0.42, (windowWidth * 0.5 - outroWidth * 0.5) + 200);
@@ -177,13 +178,13 @@ export default function SelectedWorks({ projects = PROJECTS_DATA }) {
               Ideas, brought into existence.
             </h2>
 
-            <a
-              href="#work"
+            <Link
+              to="/projects"
               className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.2em] text-white/60 hover:text-coral transition-colors pb-0.5 border-b border-white/20 hover:border-coral"
             >
               <span>VIEW ALL PROJECTS</span>
               <span>→</span>
-            </a>
+            </Link>
           </div>
 
           {/* Vertically Stacked Cards */}
@@ -198,8 +199,8 @@ export default function SelectedWorks({ projects = PROJECTS_DATA }) {
                     >
                       <div className="absolute w-44 h-44 rounded-full bg-coral/10 blur-3xl pointer-events-none" />
 
-                      <a
-                        href={project.link || '#'}
+                      <Link
+                        to="/projects"
                         className="group/cta relative z-10 inline-flex items-center gap-2 text-xs sm:text-sm font-mono uppercase tracking-[0.2em] text-zinc-400 hover:text-white transition-colors"
                       >
                         <span className="border-b border-zinc-600 group-hover/cta:border-white pb-0.5 transition-colors">
@@ -208,7 +209,7 @@ export default function SelectedWorks({ projects = PROJECTS_DATA }) {
                         <span className="text-coral transition-transform duration-300 group-hover/cta:translate-x-1">
                           →
                         </span>
-                      </a>
+                      </Link>
                     </div>
                   </article>
                 );
@@ -217,15 +218,18 @@ export default function SelectedWorks({ projects = PROJECTS_DATA }) {
               return (
                 <article key={project.id} className="w-full flex flex-col border-none bg-transparent">
                   {/* Visual Image Window (Aspect 2.06:1 perfectly matches screenshot) */}
-                  <div
-                    className="relative w-full rounded-2xl sm:rounded-3xl overflow-hidden shadow-[0_16px_40px_rgba(0,0,0,0.6)] bg-[#121214] border-0"
+                  <a
+                    href={project.link}
+                    target={project.link.startsWith('http') ? '_blank' : '_self'}
+                    rel={project.link.startsWith('http') ? 'noopener noreferrer' : undefined}
+                    className="block relative w-full rounded-2xl sm:rounded-3xl overflow-hidden shadow-[0_16px_40px_rgba(0,0,0,0.6)] bg-[#121214] border-0 group/img cursor-pointer"
                     style={{ aspectRatio: '2.06 / 1' }}
                   >
                     {project.image ? (
                       <img
                         src={project.image}
                         alt={project.title}
-                        className="w-full h-full object-cover object-center block"
+                        className="w-full h-full object-cover object-center block transition-transform duration-500 group-hover/img:scale-[1.03]"
                       />
                     ) : (
                       <div
@@ -236,7 +240,7 @@ export default function SelectedWorks({ projects = PROJECTS_DATA }) {
                         </span>
                       </div>
                     )}
-                  </div>
+                  </a>
 
                   {/* Metadata Footer Directly Below Image */}
                   <div className="mt-4 flex items-start justify-between gap-3 px-1">
@@ -272,7 +276,7 @@ export default function SelectedWorks({ projects = PROJECTS_DATA }) {
               <span>A.I.</span>
               <span>DESIGN</span>
               <span>DEVELOPMENT</span>
-              <span>BRANDING</span>
+              <span>AUTOMATION</span>
             </div>
 
             <div className="mt-8 flex items-center justify-center gap-2 text-[10px] sm:text-xs font-mono tracking-[0.22em] text-zinc-400 uppercase">
@@ -388,8 +392,8 @@ export default function SelectedWorks({ projects = PROJECTS_DATA }) {
                         >
                           <div className="absolute w-56 h-56 rounded-full bg-coral/10 blur-3xl pointer-events-none" />
 
-                          <a
-                            href={project.link || '#'}
+                          <Link
+                            to="/projects"
                             className="group/cta relative z-10 inline-flex items-center gap-2 text-xs sm:text-sm font-mono uppercase tracking-[0.2em] text-zinc-400 hover:text-white transition-colors"
                           >
                             <span className="border-b border-zinc-600 group-hover/cta:border-white pb-0.5 transition-colors">
@@ -398,7 +402,7 @@ export default function SelectedWorks({ projects = PROJECTS_DATA }) {
                             <span className="text-coral transition-transform duration-300 group-hover/cta:translate-x-1">
                               →
                             </span>
-                          </a>
+                          </Link>
                         </div>
 
                         {/* Invisible spacer matching other cards' metadata footer to guarantee exact baseline alignment */}
@@ -426,15 +430,18 @@ export default function SelectedWorks({ projects = PROJECTS_DATA }) {
                       }}
                     >
                       {/* Visual Image Window (2.06:1 aspect ratio) */}
-                      <div
-                        className="relative w-full rounded-2xl sm:rounded-3xl overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.55)] bg-[#121214] border-0"
+                      <a
+                        href={project.link}
+                        target={project.link.startsWith('http') ? '_blank' : '_self'}
+                        rel={project.link.startsWith('http') ? 'noopener noreferrer' : undefined}
+                        className="block relative w-full rounded-2xl sm:rounded-3xl overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.55)] bg-[#121214] border-0 group/img cursor-pointer"
                         style={{ aspectRatio: '2.06 / 1' }}
                       >
                         {project.image ? (
                           <img
                             src={project.image}
                             alt={project.title}
-                            className="w-full h-full object-cover object-center block"
+                            className="w-full h-full object-cover object-center block transition-transform duration-500 group-hover/img:scale-[1.03]"
                           />
                         ) : (
                           <div
@@ -445,7 +452,7 @@ export default function SelectedWorks({ projects = PROJECTS_DATA }) {
                             </span>
                           </div>
                         )}
-                      </div>
+                      </a>
 
                       {/* Card Metadata Footer Directly Below Image */}
                       <div className="mt-4 sm:mt-5 flex items-start justify-between gap-4 px-1">
@@ -475,7 +482,7 @@ export default function SelectedWorks({ projects = PROJECTS_DATA }) {
                 })}
               </div>
 
-              {/* Outro Grand Typographic Sculpture ("A.I. DESIGN DEVELOPMENT BRANDING") */}
+              {/* Outro Grand Typographic Sculpture ("A.I. DESIGN DEVELOPMENT AUTOMATION") */}
               <div
                 className="flex-shrink-0 flex flex-col items-center justify-center text-center select-none"
                 style={{
@@ -493,7 +500,7 @@ export default function SelectedWorks({ projects = PROJECTS_DATA }) {
                   <span>A.I.</span>
                   <span>DESIGN</span>
                   <span>DEVELOPMENT</span>
-                  <span>BRANDING</span>
+                  <span>AUTOMATION</span>
                 </div>
 
                 {/* Subtag: DESIGN WITH INTENT. BUILT TO WORK. */}

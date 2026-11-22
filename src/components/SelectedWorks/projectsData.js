@@ -15,7 +15,7 @@ export const PROJECTS_DATA = [
     id: '02',
     title: 'Prathap',
     description: 'A creative developer portfolio dedicated to fluid digital experiences and modern web applications.',
-    link: '#',
+    link: 'https://prathapdev.vercel.app/',
     exploreText: 'EXPLORE PROJECT',
     image: '/assets/images/works/project-2.png',
   },
@@ -23,7 +23,7 @@ export const PROJECTS_DATA = [
     id: '03',
     isCtaCard: true,
     title: 'Explore More Projects',
-    link: '#',
+    link: '/projects',
     ctaText: 'EXPLORE MORE PROJECTS',
   },
 ];

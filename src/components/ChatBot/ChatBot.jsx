@@ -16,8 +16,8 @@ export default function ChatBot({ isVisible = true }) {
     {
       id: 1,
       sender: 'bot',
-      text: "Hi! Welcome to **C2B Studio**.\n\nHow can we help you today? Feel free to ask about our services, pricing, timeline, or how to get started on your project.",
-      options: ["What services do you provide?", "How much does a project cost?", "Schedule a discovery call"],
+      text: "Hi! Welcome to **C2B Studio**.\n\nHow can we help you today? Feel free to ask about our services, capabilities, timeline, or how to get started on your project.",
+      options: ["What services do you provide?", "Tell me about Web Applications", "Schedule a discovery call"],
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
     },
   ]);

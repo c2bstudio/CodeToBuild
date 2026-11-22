@@ -18,63 +18,88 @@ export const FAQ_DATABASE = [
     id: "services",
     keywords: ["service", "services", "offer", "provide", "do", "capabilities", "what do you do", "skills", "features"],
     title: "Our Services & Capabilities",
-    response: `At **C2B Studio**, we bridge strategy, high-end design, and cutting-edge technology. Our 4 core disciplines are:
+    response: `At **C2B Studio**, we engineer high-performance software and digital systems. Our 5 core disciplines are:
 
-1. **Design**: UI/UX design, design systems, visual branding, and interactive digital experiences.
-2. **Development**: Modern high-performance websites, custom web applications, mobile apps, and scalable SaaS platforms.
-3. **AI & Automation**: Intelligent workflows, CRM/ERP integrations, and AI-powered operational automation.
-4. **Digital Growth**: Search positioning (SEO), conversion-focused landing pages, and strategic market positioning.
+1. **Web Applications**: Scalable full-stack systems, dynamic user portals, and responsive cloud applications.
+2. **Mobile App Development**: Cross-platform iOS & Android mobile applications built with native performance.
+3. **SaaS**: Multi-tenant architectures, subscription billing, onboarding flows, and cloud infrastructure.
+4. **CRM & ERP**: Tailor-made business management systems, automated pipelines, and operational tools.
+5. **Websites**: Editorial, high-speed marketing websites with micro-interactions and 95+ Core Web Vitals.
 
-Would you like more details on a specific service?`,
-    followUpOptions: ["Tell me about Development", "Tell me about AI & Automation", "Tell me about Design", "Schedule a meeting"],
+Would you like more details on any specific service?`,
+    followUpOptions: ["Tell me about Web Applications", "Tell me about SaaS", "Tell me about Mobile Apps", "Schedule a meeting"],
   },
   {
-    id: "development",
-    keywords: ["development", "dev", "code", "coding", "tech stack", "technologies", "tech", "react", "nextjs", "software", "web app", "saas", "mobile app", "apps"],
-    title: "Development & Tech Stack",
-    response: `We engineer fast, scalable, and resilient digital products.
+    id: "web-applications",
+    keywords: ["web application", "web applications", "web app", "web apps", "dashboard", "portal", "full stack", "react", "nextjs"],
+    title: "Web Applications",
+    response: `We engineer fast, scalable, and resilient web applications:
 
-* **Frontend**: React, Next.js, Tailwind CSS, TypeScript, WebGL/Three.js, Framer Motion.
-* **Backend & Cloud**: Node.js, Python, PostgreSQL, Supabase, AWS, Cloudflare, Serverless APIs.
-* **Mobile**: React Native & Progressive Web Apps (PWA).
+* **Frontend**: React, Next.js, Tailwind CSS, TypeScript, fluid UI state management.
+* **Backend & Cloud**: Node.js, Python, PostgreSQL, Supabase, Cloudflare Workers, REST & GraphQL APIs.
+* **Security & Auth**: Role-Based Access Control (RBAC), OAuth, JWT, and enterprise data encryption.
 
-Every build is optimized for 99+ Lighthouse performance scores, fluid 60fps animations, and enterprise-grade security.`,
-    followUpOptions: ["What is your typical timeline?", "How much does a project cost?", "Schedule a meeting"],
+Every web app is built for sub-second speeds, smooth workflows, and reliable cloud scalability.`,
+    followUpOptions: ["Tell me about SaaS", "Tell me about Mobile Apps", "Schedule a meeting"],
   },
   {
-    id: "design",
-    keywords: ["design", "ui", "ux", "ui/ux", "branding", "logo", "identity", "creative direction", "figma"],
-    title: "Design & User Experience",
-    response: `We treat design as a strategic business multiplier, not just decoration:
+    id: "mobile-apps",
+    keywords: ["mobile", "mobile app", "mobile apps", "ios", "android", "react native", "expo"],
+    title: "Mobile App Development",
+    response: `We build cross-platform iOS and Android apps using React Native and Expo:
 
-* **Product Design (UI/UX)**: User research, wireframes, interactive high-fidelity prototypes, and cohesive design systems.
-* **Brand Identity**: Logo design, typography systems, color theory, and comprehensive brand guidelines.
-* **Motion & Micro-interactions**: Bespoke animations that captivate visitors and drive user engagement.`,
-    followUpOptions: ["What is your typical timeline?", "What services do you provide?", "Schedule a meeting"],
+* **Native Feel**: Silky 60fps animations and responsive mobile ergonomics.
+* **Offline First**: Local storage with background data synchronization.
+* **Device Features**: Push notifications, biometric auth, camera, and geolocation.
+* **Store Publishing**: Complete Apple App Store and Google Play Store submission and compliance.`,
+    followUpOptions: ["Tell me about Web Applications", "What is your typical timeline?", "Schedule a meeting"],
   },
   {
-    id: "automation",
-    keywords: ["automation", "ai", "workflows", "automate", "crm", "erp", "integration", "api", "tools", "bots"],
-    title: "AI & Systems Automation",
-    response: `We eliminate repetitive manual work by connecting your tools into autonomous systems:
+    id: "saas",
+    keywords: ["saas", "software as a service", "multi tenant", "subscription", "stripe", "billing", "cloud product"],
+    title: "SaaS Platforms",
+    response: `We architect complete SaaS engines built to onboard paying users:
 
-* **Custom AI Workflows**: Automated customer support, document parsing, and dynamic content generation.
-* **Tool Integrations**: Two-way syncs between HubSpot, Salesforce, Stripe, Slack, Notion, and databases.
-* **Custom ERP / CRM**: Internal dashboards and tools tailored precisely to your company's operating logic.`,
-    followUpOptions: ["How much does a project cost?", "Tell me about Development", "Schedule a meeting"],
+* **Multi-Tenant Architecture**: Secure tenant isolation and row-level database security.
+* **Billing & Monetization**: Tiered Stripe subscriptions, usage metering, and invoice generation.
+* **Workspaces & Teams**: Role permissions, member invites, and team collaboration.
+* **Developer Ecosystem**: Public REST APIs and outbound webhook dispatchers.`,
+    followUpOptions: ["Tell me about CRM & ERP", "What is your typical timeline?", "Schedule a meeting"],
+  },
+  {
+    id: "crm-erp",
+    keywords: ["crm", "erp", "enterprise", "operations", "inventory", "management", "pipeline", "internal tools"],
+    title: "CRM & ERP Systems",
+    response: `We eliminate manual overhead with custom business management platforms:
+
+* **Custom CRM**: Visual deal pipelines, lead capture, and automated customer follow-ups.
+* **ERP & Operations**: Real-time multi-warehouse inventory, purchase orders, and financial tracking.
+* **Integrations**: Bi-directional data sync with third-party APIs, accounting tools, and legacy systems.
+* **Executive Analytics**: Live KPI dashboards, automated reporting schedules, and audit trails.`,
+    followUpOptions: ["Tell me about Websites", "How does your process work?", "Schedule a meeting"],
+  },
+  {
+    id: "websites",
+    keywords: ["website", "websites", "landing page", "marketing", "brand", "cms", "seo"],
+    title: "High-Performance Websites",
+    response: `We craft editorial marketing websites that elevate your brand and drive conversions:
+
+* **Performance**: Sub-second load times targeting 95+ Google Lighthouse scores.
+* **Design Craft**: Editorial typography, bespoke micro-interactions, and responsive layouts.
+* **Headless CMS**: Instant content editing with Sanity, Strapi, or Contentful without writing code.
+* **Technical SEO**: Complete schema markup, OpenGraph social cards, and search optimization.`,
+    followUpOptions: ["Tell me about Web Applications", "What is your typical timeline?", "Schedule a meeting"],
   },
   {
     id: "pricing",
     keywords: ["price", "pricing", "cost", "how much", "rate", "rates", "budget", "quote", "estimate", "fee", "fees", "expensive"],
-    title: "Pricing & Investment",
-    response: `We structure our engagements with transparent, fixed-scope sprint pricing or monthly retainers with zero hidden fees:
+    title: "Engagement & Proposals",
+    response: `We tailor every engagement to your exact product requirements, technical architecture, and roadmap milestones.
 
-* **High-Impact Landing Pages / Brand Websites**: Typically range from $2,500 – $6,000 depending on interactive visual complexity.
-* **Custom Web Apps & MVP SaaS**: Typically range from $7,000 – $20,000+ depending on architectural scope and integrations.
-* **Design & Dev Retainers**: Flexible monthly sprint engagements for ongoing scaling and innovation.
+Because each project has unique technical complexity, we do not use rigid generic price tags. Instead, we provide a detailed scope outline, architecture plan, and delivery schedule following a quick discovery discussion.
 
-Every project includes direct collaboration with senior leads, rigorous QA, and post-launch support.`,
-    followUpOptions: ["What is your typical timeline?", "How does your process work?", "Schedule a discovery call"],
+Would you like to discuss your project requirements with our engineering team?`,
+    followUpOptions: ["Tell me about Web Applications", "What is your typical timeline?", "Schedule a discovery call"],
   },
   {
     id: "timeline",
@@ -87,7 +112,7 @@ Every project includes direct collaboration with senior leads, rigorous QA, and 
 * **Full-scale SaaS Platforms & Web Apps**: 6 to 12 weeks for an end-to-end production MVP.
 
 We work in transparent weekly sprints with live staging links so you see continuous progress every step of the way.`,
-    followUpOptions: ["How does your process work?", "How much does a project cost?", "Schedule a meeting"],
+    followUpOptions: ["How does your process work?", "What services do you provide?", "Schedule a meeting"],
   },
   {
     id: "process",
@@ -109,7 +134,8 @@ We work in transparent weekly sprints with live staging links so you see continu
 
 You can connect directly with our founding team:
 * **Meeting**: 30-minute introductory strategy session (no sales pressure, pure value).
-* **Direct Email**: contact@c2bstudio.com
+* **Direct Email**: hello.c2bstudio@gmail.com
+* **Direct Call / WhatsApp**: +91 93619 06840
 
 Click below or leave your email right here and we'll reach out within 24 hours!`,
     isLeadPrompt: true,

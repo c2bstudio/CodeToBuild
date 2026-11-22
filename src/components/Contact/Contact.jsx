@@ -27,6 +27,7 @@ export default function Contact() {
   });
 
   const [submitted, setSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [isServiceOpen, setIsServiceOpen] = useState(false);
   const dropdownRef = useRef(null);
 
@@ -40,8 +41,52 @@ export default function Contact() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setIsSubmitting(true);
+
+    const leadPayload = {
+      ...formData,
+      timestamp: new Date().toISOString(),
+      recipient: 'hello.c2bstudio@gmail.com',
+    };
+
+    // 1. Safeguard: store lead in localStorage so no inquiry is ever lost
+    try {
+      const existing = JSON.parse(localStorage.getItem('c2b_studio_leads') || '[]');
+      existing.unshift(leadPayload);
+      localStorage.setItem('c2b_studio_leads', JSON.stringify(existing));
+    } catch {
+      // ignore storage errors
+    }
+
+    // 2. Direct Web3Forms delivery to hello.c2bstudio@gmail.com
+    const accessKey = import.meta.env.VITE_WEB3FORMS_KEY || 'c3bca1c8-600d-4ebf-ab37-576296b040c7';
+    if (accessKey) {
+      try {
+        await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+          },
+          body: JSON.stringify({
+            access_key: accessKey,
+            subject: `New Project Inquiry from ${formData.name} (${formData.service})`,
+            from_name: 'C2B Studio Client Portal',
+            name: formData.name,
+            phone: formData.phone,
+            email: formData.email,
+            service: formData.service,
+            message: formData.message,
+          }),
+        });
+      } catch {
+        // network fallback
+      }
+    }
+
+    setIsSubmitting(false);
     setSubmitted(true);
     setTimeout(() => {
       setSubmitted(false);
@@ -52,7 +97,7 @@ export default function Contact() {
         service: 'Websites',
         message: '',
       });
-    }, 5000);
+    }, 6000);
   };
 
   return (
@@ -92,7 +137,7 @@ export default function Contact() {
             
             {/* Call Us */}
             <a
-              href="tel:+12175550134"
+              href="tel:+919361906840"
               className="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-[#121214]/80 border border-white/5 hover:border-coral/30 hover:bg-[#161619] transition-all duration-300 group"
             >
               <div className="w-6 h-6 rounded-lg bg-white/5 flex items-center justify-center text-coral group-hover:bg-coral group-hover:text-white transition-colors duration-300 flex-shrink-0">
@@ -101,14 +146,14 @@ export default function Contact() {
               <div className="flex items-center gap-1.5">
                 <span className="text-[10px] font-mono tracking-wider uppercase text-zinc-500">Call:</span>
                 <span className="text-xs sm:text-[13px] font-normal text-zinc-300 group-hover:text-white transition-colors">
-                  (217) 555-0134
+                  +91 93619 06840
                 </span>
               </div>
             </a>
 
             {/* Email Us */}
             <a
-              href="mailto:hello@c2bstudio.com"
+              href="mailto:hello.c2bstudio@gmail.com"
               className="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-[#121214]/80 border border-white/5 hover:border-coral/30 hover:bg-[#161619] transition-all duration-300 group"
             >
               <div className="w-6 h-6 rounded-lg bg-white/5 flex items-center justify-center text-coral group-hover:bg-coral group-hover:text-white transition-colors duration-300 flex-shrink-0">
@@ -117,7 +162,7 @@ export default function Contact() {
               <div className="flex items-center gap-1.5">
                 <span className="text-[10px] font-mono tracking-wider uppercase text-zinc-500">Email:</span>
                 <span className="text-xs sm:text-[13px] font-normal text-zinc-300 group-hover:text-white transition-colors">
-                  hello@c2bstudio.com
+                  hello.c2bstudio@gmail.com
                 </span>
               </div>
             </a>
@@ -266,10 +311,13 @@ export default function Contact() {
                 {/* Submit Action */}
                 <button
                   type="submit"
-                  className="w-full mt-1 py-3.5 rounded-full bg-coral hover:bg-white hover:text-black text-white font-medium text-xs sm:text-sm tracking-wide transition-all duration-300 shadow-md hover:shadow-coral-glow flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99]"
+                  disabled={isSubmitting}
+                  className="w-full mt-1 py-3.5 rounded-full bg-coral hover:bg-white hover:text-black text-white font-medium text-xs sm:text-sm tracking-wide transition-all duration-300 shadow-md hover:shadow-coral-glow flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99] disabled:opacity-75 disabled:cursor-wait"
                 >
-                  <span>Start a Conversation</span>
-                  <ArrowRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-1" />
+                  <span>{isSubmitting ? 'Sending inquiry...' : 'Start a Conversation'}</span>
+                  {!isSubmitting && (
+                    <ArrowRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-1" />
+                  )}
                 </button>
               </form>
             )}

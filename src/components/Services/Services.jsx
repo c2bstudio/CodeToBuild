@@ -1,62 +1,80 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 
 const servicesData = [
   {
-    id: 'design',
-    title: 'Design',
-    category: 'UI/UX · Branding',
+    id: 'web-applications',
+    title: 'Web Applications',
+    category: 'Full-Stack · Scalable Platforms',
     bg: '#FA4501', // Vibrant signature Coral
     description:
-      'Creating thoughtful identities and digital experiences that make every interaction count.',
+      'Engineering resilient, high-speed web applications with cloud-native backends and fluid, interactive user experiences.',
     deliverables: [
-      'UI/UX Design',
-      'Branding',
-      'Creative Direction',
-      'Digital Experiences',
+      'Full-Stack Architecture (React / Next.js)',
+      'Custom Dashboards & Client Portals',
+      'Secure Auth & Role-Based Access',
+      'High-Throughput REST & GraphQL APIs',
+      'Database Modeling & Cloud Infrastructure',
     ],
   },
   {
-    id: 'development',
-    title: 'Development',
-    category: 'Web · Apps · SaaS',
-    bg: '#FB5E25', // Slightly reduced contrast, softer warm tone
+    id: 'mobile-apps',
+    title: 'Mobile App Development',
+    category: 'iOS · Android · Cross-Platform',
+    bg: '#FB581F', // Cohesive warm coral tone
     description:
-      'Turning concepts into powerful websites, applications, and scalable digital products.',
+      'Crafting fluid cross-platform mobile apps with native feel, 60fps animations, offline resilience, and hardware integrations.',
     deliverables: [
-      'Website Development',
-      'Web Applications',
-      'Mobile Apps',
-      'SaaS',
-      'Custom Software',
+      'React Native & Expo Ecosystem',
+      'iOS & Android Cross-Platform Apps',
+      'Offline-First Data Synchronization',
+      'Push Notifications & Device APIs',
+      'App Store & Google Play Launch',
     ],
   },
   {
-    id: 'automation',
-    title: 'Automation',
-    category: 'Systems · Workflows',
-    bg: '#FC7A4B', // Further faded, gentle warm coral
+    id: 'saas',
+    title: 'SaaS',
+    category: 'Multi-Tenant · Cloud Products',
+    bg: '#FC6C3C', // Balanced warm coral tone
     description:
-      'Simplifying complex operations through intelligent systems and connected workflows.',
+      'Architecting complete software-as-a-service products built for scale, automated billing, team workspaces, and high retention.',
     deliverables: [
-      'AI Automation',
-      'CRM',
-      'ERP',
-      'Business Workflows',
-      'API Integrations',
+      'Multi-Tenant Data Architecture',
+      'Subscription Billing & Stripe Gateways',
+      'Workspace & Team Management',
+      'Webhook Engines & Developer APIs',
+      'High-Availability Cloud Hosting',
     ],
   },
   {
-    id: 'digital-growth',
-    title: 'Digital Growth',
-    category: 'Marketing · Positioning',
-    bg: '#FD9671', // Softest faded coral tone
+    id: 'crm-erp',
+    title: 'CRM & ERP',
+    category: 'Enterprise · Systems · Workflows',
+    bg: '#FD825B', // Gentle warm coral tone
     description:
-      'Building stronger digital presence and creating meaningful opportunities for growth.',
+      'Custom management software and unified business operating systems that eliminate manual overhead and streamline execution.',
     deliverables: [
-      'Digital Marketing',
-      'SEO',
-      'Landing Pages',
-      'Digital Positioning',
+      'Custom CRM & Pipeline Tracking',
+      'ERP & Inventory Management Systems',
+      'Automated Invoicing & Audit Trails',
+      'Internal Operations Dashboards',
+      'Bi-Directional Third-Party Sync',
+    ],
+  },
+  {
+    id: 'websites',
+    title: 'Websites',
+    category: 'Brand Experience · High Performance',
+    bg: '#FE987A', // Softest faded coral tone
+    description:
+      'Editorial, high-impact marketing websites engineered with sub-second speeds, bespoke micro-interactions, and 95+ Core Web Vitals.',
+    deliverables: [
+      'High-Performance Brand Websites',
+      'Interactive 3D & Micro-Animations',
+      'Headless CMS & Dynamic Content',
+      'Technical SEO & OpenGraph Architecture',
+      'Sub-Second Global Edge Delivery',
     ],
   },
 ];
@@ -101,21 +119,24 @@ export default function Services() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Sequential bottom-to-top card entry:
+  // Sequential bottom-to-top card entry for 5 services:
   // Card 0: resting below headline from the start
-  // Card 1: rises from off-screen bottom during progress 0.00 -> 0.38
-  // Card 2: begins rising smoothly as Card 1 settles during progress 0.24 -> 0.64 (no empty dead space)
-  // Card 3: begins rising smoothly as Card 2 settles during progress 0.50 -> 0.88 (no empty dead space)
+  // Card 1: rises during progress 0.00 -> 0.28
+  // Card 2: begins rising as Card 1 settles: 0.20 -> 0.48
+  // Card 3: begins rising as Card 2 settles: 0.40 -> 0.68
+  // Card 4: begins rising as Card 3 settles: 0.60 -> 0.88
   const getCardTransform = (index) => {
     if (index === 0) return 'translate3d(0, 0, 0)';
 
     let p = 0;
     if (index === 1) {
-      p = Math.min(1, Math.max(0, progress / 0.38));
+      p = Math.min(1, Math.max(0, progress / 0.28));
     } else if (index === 2) {
-      p = Math.min(1, Math.max(0, (progress - 0.24) / 0.40));
+      p = Math.min(1, Math.max(0, (progress - 0.20) / 0.28));
     } else if (index === 3) {
-      p = Math.min(1, Math.max(0, (progress - 0.50) / 0.38));
+      p = Math.min(1, Math.max(0, (progress - 0.40) / 0.28));
+    } else if (index === 4) {
+      p = Math.min(1, Math.max(0, (progress - 0.60) / 0.28));
     }
 
     if (p >= 1) return 'translate3d(0, 0, 0)';
@@ -130,10 +151,10 @@ export default function Services() {
       className="relative w-full bg-transparent text-white pt-2 sm:pt-4 pb-16 sm:pb-28 px-4 sm:px-8 lg:px-16 transition-colors duration-500 overflow-visible"
     >
       <div className="w-full max-w-7xl mx-auto relative z-10">
-        {/* Scroll Stage Container: 185vh height drives clean sequential stacking */}
+        {/* Scroll Stage Container: 220vh-235vh height drives clean sequential stacking across 5 services */}
         <div
           ref={containerRef}
-          className="relative w-full h-[180vh] sm:h-[195vh]"
+          className="relative w-full h-[220vh] sm:h-[240vh]"
         >
           {/* Sticky Stage: Contains the Heading AND the Cards so the Heading stays pinned in the viewport */}
           <div className="services-stage sticky top-[60px] sm:top-[76px] w-full">
@@ -149,7 +170,7 @@ export default function Services() {
             </div>
 
             {/* Cards Stage Container: Positioned directly below the headline */}
-            <div className="relative w-full h-[530px] xs:h-[540px] sm:h-[510px] lg:h-[575px]">
+            <div className="relative w-full h-[560px] xs:h-[570px] sm:h-[530px] lg:h-[600px]">
               {servicesData.map((service, index) => {
                 return (
                   <div
@@ -157,7 +178,7 @@ export default function Services() {
                     className="absolute left-0 right-0 lg:max-w-[1040px] xl:max-w-[1060px] lg:mx-auto rounded-2xl sm:rounded-3xl border border-black/10 shadow-[0_-12px_28px_rgba(0,0,0,0.18)] px-4 xs:px-6 sm:px-10 lg:px-12 pt-3 sm:pt-4 lg:pt-6 pb-3.5 sm:pb-6 lg:pb-8 lg:min-h-[250px] transition-transform duration-75 ease-out will-change-transform"
                     style={{
                       backgroundColor: service.bg,
-                      top: `calc(var(--card-top, ${index * 42}px))`,
+                      top: `calc(var(--card-top, ${index * 38}px))`,
                       zIndex: index + 10,
                       transform: getCardTransform(index),
                     }}
@@ -184,22 +205,22 @@ export default function Services() {
                         </div>
 
                         {/* Desktop Action Link: Kept in left column */}
-                        <a
-                          href="#contact"
+                        <Link
+                          to={`/services?service=${service.id}`}
                           className="hidden lg:inline-flex items-center gap-1.5 text-xs text-[#111111] hover:text-black transition-colors group/cta uppercase tracking-wider select-none font-normal"
                         >
-                          <span>Inquire about {service.title}</span>
+                          <span>Explore {service.title}</span>
                           <span className="transition-transform duration-300 group-hover/cta:translate-x-1 group-hover/cta:-translate-y-0.5">
                             ↗
                           </span>
-                        </a>
+                        </Link>
                       </div>
 
                       {/* Right Column: Sub-Services as clean rows + Mobile Action Link */}
                       <div className="lg:col-span-6 flex flex-col">
                         <div className="mb-1 hidden xs:block">
                           <span className="text-[10px] sm:text-[11px] font-normal tracking-[0.18em] uppercase text-[#111111]/55">
-                            Capabilities & Deliverables
+                            Capabilities &amp; Deliverables
                           </span>
                         </div>
 
@@ -218,15 +239,15 @@ export default function Services() {
 
                         {/* Mobile Action Link: Placed AFTER the services deliverables with generous spacing */}
                         <div className="mt-3 xs:mt-3.5 sm:mt-4 pt-1 lg:hidden">
-                          <a
-                            href="#contact"
+                          <Link
+                            to={`/services?service=${service.id}`}
                             className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs text-[#111111] hover:text-black transition-colors group/cta uppercase tracking-wider select-none font-medium"
                           >
-                            <span>Inquire about {service.title}</span>
+                            <span>Explore {service.title}</span>
                             <span className="transition-transform duration-300 group-hover/cta:translate-x-1 group-hover/cta:-translate-y-0.5">
                               ↗
                             </span>
-                          </a>
+                          </Link>
                         </div>
                       </div>
                     </div>
@@ -234,7 +255,7 @@ export default function Services() {
                 );
               })}
 
-              {/* Collaboration Prompt: Appears in place right after the final card docks, below Card 4 with clean, generous spacing and zero overlap */}
+              {/* Collaboration Prompt: Appears in place right after the final card docks, below Card 5 with clean, generous spacing and zero overlap */}
               <div
                 className={`absolute left-0 right-0 lg:max-w-[1040px] xl:max-w-[1060px] lg:mx-auto transition-all duration-500 ease-out ${
                   progress >= 0.88
@@ -242,7 +263,7 @@ export default function Services() {
                     : 'opacity-0 translate-y-2 pointer-events-none'
                 }`}
                 style={{
-                  top: 'calc(var(--prompt-top, 415px))',
+                  top: 'calc(var(--prompt-top, 455px))',
                   zIndex: 25,
                 }}
               >
@@ -256,13 +277,13 @@ export default function Services() {
                     </p>
                   </div>
 
-                  <a
-                    href="#contact"
+                  <Link
+                    to="/services"
                     className="inline-flex items-center gap-2 px-5 sm:px-6 py-2 sm:py-2.5 rounded-lg bg-white text-[#0B0B0B] hover:bg-coral hover:text-white font-medium text-xs sm:text-sm tracking-wide shadow-md hover:shadow-coral-glow transition-all duration-300 active:scale-[0.98] select-none flex-shrink-0"
                   >
-                    <span>Discuss Your Project</span>
+                    <span>Explore All Services</span>
                     <span className="text-sm">↗</span>
-                  </a>
+                  </Link>
                 </div>
               </div>
             </div>
@@ -272,31 +293,34 @@ export default function Services() {
         {/* Embedded CSS for responsive card top tab offsets & prompt placement */}
         <style>{`
           .services-stage {
-            --prompt-top: 415px;
+            --prompt-top: 455px;
           }
           .services-stage > div:nth-child(2) > div:nth-child(1) { --card-top: 0px; }
-          .services-stage > div:nth-child(2) > div:nth-child(2) { --card-top: 42px; }
-          .services-stage > div:nth-child(2) > div:nth-child(3) { --card-top: 84px; }
-          .services-stage > div:nth-child(2) > div:nth-child(4) { --card-top: 126px; }
+          .services-stage > div:nth-child(2) > div:nth-child(2) { --card-top: 36px; }
+          .services-stage > div:nth-child(2) > div:nth-child(3) { --card-top: 72px; }
+          .services-stage > div:nth-child(2) > div:nth-child(4) { --card-top: 108px; }
+          .services-stage > div:nth-child(2) > div:nth-child(5) { --card-top: 144px; }
 
           @media (min-width: 640px) {
             .services-stage {
-              --prompt-top: 410px;
+              --prompt-top: 460px;
             }
             .services-stage > div:nth-child(2) > div:nth-child(1) { --card-top: 0px; }
-            .services-stage > div:nth-child(2) > div:nth-child(2) { --card-top: 60px; }
-            .services-stage > div:nth-child(2) > div:nth-child(3) { --card-top: 120px; }
-            .services-stage > div:nth-child(2) > div:nth-child(4) { --card-top: 180px; }
+            .services-stage > div:nth-child(2) > div:nth-child(2) { --card-top: 48px; }
+            .services-stage > div:nth-child(2) > div:nth-child(3) { --card-top: 96px; }
+            .services-stage > div:nth-child(2) > div:nth-child(4) { --card-top: 144px; }
+            .services-stage > div:nth-child(2) > div:nth-child(5) { --card-top: 192px; }
           }
 
           @media (min-width: 1024px) {
             .services-stage {
-              --prompt-top: 475px;
+              --prompt-top: 520px;
             }
             .services-stage > div:nth-child(2) > div:nth-child(1) { --card-top: 0px; }
-            .services-stage > div:nth-child(2) > div:nth-child(2) { --card-top: 65px; }
-            .services-stage > div:nth-child(2) > div:nth-child(3) { --card-top: 130px; }
-            .services-stage > div:nth-child(2) > div:nth-child(4) { --card-top: 195px; }
+            .services-stage > div:nth-child(2) > div:nth-child(2) { --card-top: 52px; }
+            .services-stage > div:nth-child(2) > div:nth-child(3) { --card-top: 104px; }
+            .services-stage > div:nth-child(2) > div:nth-child(4) { --card-top: 156px; }
+            .services-stage > div:nth-child(2) > div:nth-child(5) { --card-top: 208px; }
           }
         `}</style>
       </div>
