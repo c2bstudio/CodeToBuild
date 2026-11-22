@@ -92,20 +92,51 @@ export default function ChatBot({ isVisible = true }) {
     }, 450);
   };
 
-  const handleLeadSubmit = (e) => {
+  const handleLeadSubmit = async (e) => {
     e.preventDefault();
     if (!leadData.name || !leadData.email) return;
 
     setLeadSubmitted(true);
     setLeadMode(false);
 
-    // Save lead in localStorage for persistence
+    const leadPayload = {
+      name: leadData.name,
+      email: leadData.email,
+      message: leadData.message || 'Discovery consultation request from AI Chatbot',
+      source: 'C2B Studio Floating AI ChatBot',
+      timestamp: new Date().toISOString(),
+      recipient: 'hello.c2bstudio@gmail.com',
+    };
+
+    // 1. Save lead in localStorage for persistence
     try {
       const existingLeads = JSON.parse(localStorage.getItem('c2b_leads') || '[]');
-      existingLeads.push({ ...leadData, date: new Date().toISOString() });
+      existingLeads.unshift(leadPayload);
       localStorage.setItem('c2b_leads', JSON.stringify(existingLeads));
     } catch {
       // Ignore storage errors
+    }
+
+    // 2. Direct Web3Forms delivery to hello.c2bstudio@gmail.com
+    const accessKey = import.meta.env.VITE_WEB3FORMS_KEY || 'c3bca1c8-600d-4ebf-ab37-576296b040c7';
+    if (accessKey) {
+      try {
+        await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+          },
+          body: JSON.stringify({
+            access_key: accessKey,
+            subject: `ChatBot Lead: ${leadData.name} (${leadData.email})`,
+            from_name: 'C2B Studio AI Assistant',
+            ...leadPayload,
+          }),
+        });
+      } catch {
+        // network fallback
+      }
     }
 
     setTimeout(() => {
@@ -114,7 +145,7 @@ export default function ChatBot({ isVisible = true }) {
         {
           id: Date.now() + 2,
           sender: 'bot',
-          text: `Thank you, **${leadData.name}**! 🎉\n\nWe received your details (**${leadData.email}**). One of our partners will review your project and email you within 24 hours.`,
+          text: `Thank you, **${leadData.name}**! 🎉\n\nWe received your details (**${leadData.email}**). Our engineering leads will review your inquiry and connect with you directly within 24 hours.`,
           options: ["What services do you provide?", "How does your process work?"],
           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         },

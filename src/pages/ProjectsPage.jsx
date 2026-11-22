@@ -33,12 +33,12 @@ const ALL_PROJECTS = [
   },
   {
     id: '03',
-    title: 'Nexus Autonomous Decision Engine',
-    category: 'AI Automations',
-    tagline: 'Multi-Agent Enterprise Automation Platform',
+    title: 'Nexus Cloud Analytics',
+    category: 'SaaS',
+    tagline: 'Multi-Tenant Cloud Analytics & Decision Platform',
     description:
-      'An intelligent decision engine that automates data parsing, multi-agent task execution, and connected workflows across internal ERP and CRM ecosystems.',
-    tags: ['Python', 'FastAPI', 'OpenAI API', 'LangChain', 'React'],
+      'A scalable multi-tenant SaaS platform featuring automated Stripe subscription metering, custom workspace permissions, and real-time webhook event processing.',
+    tags: ['Next.js', 'PostgreSQL', 'Stripe Billing', 'Redis', 'Docker'],
     year: '2025',
     link: 'https://orbenyx-portfolio.vercel.app/',
     gradient: 'from-[#1a120b] via-[#24140c] to-[#0d0d0f]',
@@ -48,7 +48,7 @@ const ALL_PROJECTS = [
     id: '04',
     title: 'Pulse Luxury Headless Store',
     category: 'Websites',
-    tagline: 'High-Conversion Headless E-Commerce Experience',
+    tagline: 'High-Conversion Headless Brand Experience',
     description:
       'A sub-second headless storefront with localized currencies, real-time inventory synchronization, dynamic filtering, and custom checkout flows.',
     tags: ['Next.js 14', 'Shopify Storefront', 'Stripe', 'Tailwind'],
@@ -73,7 +73,7 @@ const ALL_PROJECTS = [
   {
     id: '06',
     title: 'Verve Enterprise ERP & Operations',
-    category: 'AI Automations',
+    category: 'CRM & ERP',
     tagline: 'Internal Operations & Automated Invoicing Suite',
     description:
       'A unified operational backbone orchestrating global supply chain inventory, staff analytics, automated compliance audits, and real-time P&L reporting.',
@@ -83,9 +83,29 @@ const ALL_PROJECTS = [
     gradient: 'from-[#18121a] via-[#201024] to-[#0d0912]',
     accentColor: '#A855F7',
   },
+  {
+    id: '07',
+    title: 'Apex Performance Mobile Suite',
+    category: 'Mobile App Development',
+    tagline: 'Cross-Platform Native Health & Biometric Tracking App',
+    description:
+      'An offline-first cross-platform mobile application engineered with fluid 60fps gesture physics, biometric FaceID security, and background cloud synchronization.',
+    tags: ['React Native', 'Expo', 'iOS', 'Android', 'SQLite'],
+    year: '2025',
+    link: 'https://prathapdev.vercel.app/',
+    gradient: 'from-[#1c1410] via-[#24160c] to-[#0a0808]',
+    accentColor: '#FB581F',
+  },
 ];
 
-const CATEGORIES = ['All', 'Websites', 'Web Applications', 'AI Automations'];
+const CATEGORIES = [
+  'All',
+  'Web Applications',
+  'Mobile App Development',
+  'SaaS',
+  'CRM & ERP',
+  'Websites',
+];
 
 export default function ProjectsPage() {
   const [activeCategory, setActiveCategory] = useState('All');

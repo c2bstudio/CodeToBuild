@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
+import { X, ShieldCheck, FileText } from 'lucide-react';
 
 /**
  * Footer Component
@@ -6,11 +7,12 @@ import React from 'react';
  * Adapted with C2B Studio UI:
  * - Brand logo & "Engineered by @C2BStudio"
  * - Interactive "Share Thoughts On X" pill
- * - Nav columns: PAGES, SOCIALS, LEGAL
- * - Massive architectural low-contrast gradient wordmark: "C2B STUDIO"
+ * - Nav columns: PAGES, SOCIALS, LEGAL (Active Privacy Policy & Terms modals)
+ * - Massive architectural low-contrast gradient wordmark: "Code2Build"
  */
 export default function Footer() {
   const currentYear = new Date().getFullYear();
+  const [activeModal, setActiveModal] = useState(null); // 'privacy' | 'terms' | null
 
   const handleScrollToTop = (e) => {
     e.preventDefault();
@@ -19,6 +21,22 @@ export default function Footer() {
       window.history.replaceState(null, '', window.location.pathname);
     }
   };
+
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') setActiveModal(null);
+    };
+    if (activeModal) {
+      document.body.style.overflow = 'hidden';
+      window.addEventListener('keydown', handleKeyDown);
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [activeModal]);
 
   return (
     <footer className="relative w-full bg-[#08080A] text-white border-t border-white/10 pt-16 sm:pt-20 lg:pt-24 pb-8 overflow-hidden select-none">
@@ -32,7 +50,7 @@ export default function Footer() {
           <div className="md:col-span-5 lg:col-span-6 flex flex-col items-start gap-4 sm:gap-5">
             {/* C2B Studio Logo Mark */}
             <a
-              href="#home"
+              href="/"
               onClick={handleScrollToTop}
               className="inline-block transition-transform hover:scale-[1.02] duration-300"
             >
@@ -47,26 +65,25 @@ export default function Footer() {
             <p className="text-xs sm:text-[13px] font-normal text-zinc-400">
               Engineered by{' '}
               <a
-                href="https://twitter.com/C2BStudio"
+                href="https://x.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-white hover:text-coral transition-colors font-medium"
+                className="text-white hover:text-coral transition-colors font-medium underline underline-offset-4 decoration-white/20 hover:decoration-coral"
               >
                 @C2BStudio
               </a>
             </p>
 
-            {/* Share Thoughts On X Pill */}
+            {/* Share Thoughts On X Pill Button */}
             <a
-              href="https://twitter.com/intent/tweet?text=Loving%20the%20digital%20experiences%20crafted%20by%20@C2BStudio"
+              href="https://x.com/intent/tweet?text=Building%20with%20@C2BStudio"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2.5 px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-coral/50 text-xs text-zinc-300 hover:text-white transition-all duration-300 shadow-sm group"
+              className="mt-1 inline-flex items-center gap-2.5 px-4 py-2 rounded-full border border-white/10 bg-[#121214] hover:bg-[#18181C] hover:border-coral/40 text-xs text-zinc-300 hover:text-white transition-all duration-300 group shadow-sm"
             >
-              <span>Share Thoughts On</span>
-              <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 fill-current text-white group-hover:text-coral transition-colors" aria-hidden="true">
-                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-              </svg>
+              <span className="w-1.5 h-1.5 rounded-full bg-coral group-hover:scale-125 transition-transform" />
+              <span className="font-medium">Share Thoughts On X</span>
+              <span className="text-zinc-500 group-hover:text-white transition-colors">↗</span>
             </a>
 
             {/* Copyright */}
@@ -75,7 +92,7 @@ export default function Footer() {
             </p>
           </div>
 
-          {/* Right Navigation Columns */}
+          {/* Right Links Columns */}
           <div className="md:col-span-7 lg:col-span-6 grid grid-cols-2 sm:grid-cols-3 gap-8 sm:gap-10">
             
             {/* Column 1: PAGES */}
@@ -85,7 +102,7 @@ export default function Footer() {
               </span>
               <ul className="flex flex-col gap-2.5 text-xs sm:text-[13px] text-zinc-400 font-normal">
                 <li>
-                  <a href="#home" onClick={handleScrollToTop} className="hover:text-white transition-colors">Home</a>
+                  <a href="/" onClick={handleScrollToTop} className="hover:text-white transition-colors">Home</a>
                 </li>
                 <li>
                   <a href="#about" className="hover:text-white transition-colors">About Us</a>
@@ -115,7 +132,7 @@ export default function Footer() {
                   <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">LinkedIn</a>
                 </li>
                 <li>
-                  <a href="https://twitter.com" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">X (Twitter)</a>
+                  <a href="https://x.com" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">X (Twitter)</a>
                 </li>
               </ul>
             </div>
@@ -127,10 +144,22 @@ export default function Footer() {
               </span>
               <ul className="flex flex-col gap-2.5 text-xs sm:text-[13px] text-zinc-400 font-normal">
                 <li>
-                  <a href="#" className="hover:text-white transition-colors">Privacy Policy</a>
+                  <button
+                    type="button"
+                    onClick={() => setActiveModal('privacy')}
+                    className="hover:text-white transition-colors text-left cursor-pointer"
+                  >
+                    Privacy Policy
+                  </button>
                 </li>
                 <li>
-                  <a href="#" className="hover:text-white transition-colors">Terms of Service</a>
+                  <button
+                    type="button"
+                    onClick={() => setActiveModal('terms')}
+                    className="hover:text-white transition-colors text-left cursor-pointer"
+                  >
+                    Terms of Service
+                  </button>
                 </li>
               </ul>
             </div>
@@ -149,6 +178,101 @@ export default function Footer() {
           Code2Build
         </span>
       </div>
+
+      {/* =========================================================================
+          LEGAL MODAL POPUP (Privacy Policy & Terms of Service)
+         ========================================================================= */}
+      {activeModal && (
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 bg-black/85 backdrop-blur-md"
+          onClick={() => setActiveModal(null)}
+        >
+          <div
+            className="relative w-full max-w-2xl max-h-[85vh] overflow-y-auto bg-[#121216] border border-white/15 rounded-2xl sm:rounded-3xl p-6 sm:p-8 shadow-2xl flex flex-col gap-5 text-zinc-300"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Modal Header */}
+            <div className="flex items-center justify-between pb-4 border-b border-white/10">
+              <div className="flex items-center gap-2.5">
+                {activeModal === 'privacy' ? (
+                  <ShieldCheck className="w-5 h-5 text-coral" />
+                ) : (
+                  <FileText className="w-5 h-5 text-coral" />
+                )}
+                <h3 className="text-lg sm:text-xl font-normal text-white uppercase tracking-wider">
+                  {activeModal === 'privacy' ? 'Privacy Policy' : 'Terms of Service'}
+                </h3>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setActiveModal(null)}
+                className="w-8 h-8 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-zinc-400 hover:text-white transition-colors cursor-pointer"
+                aria-label="Close modal"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Modal Content */}
+            {activeModal === 'privacy' ? (
+              <div className="flex flex-col gap-4 text-xs sm:text-sm font-normal leading-relaxed text-zinc-300">
+                <p>
+                  <strong>Effective Date:</strong> January 2025 · <strong>C2B Studio</strong> (Code2Build Studio).
+                </p>
+                <p>
+                  At C2B Studio, your privacy is foundational to our engineering ethos. We collect only information provided voluntarily through our project inquiry forms and chatbot—including your name, email address, phone number, and project goals.
+                </p>
+                <h4 className="text-white font-medium text-sm sm:text-base pt-2">How We Use Your Information</h4>
+                <p>
+                  Your details are used exclusively to evaluate project feasibility, prepare custom architectural proposals, and communicate regarding development milestones. We do not sell, rent, trade, or distribute your personal contact information to any third parties.
+                </p>
+                <h4 className="text-white font-medium text-sm sm:text-base pt-2">Data Security &amp; Storage</h4>
+                <p>
+                  All inquiries submitted across our platform are transmitted over encrypted TLS channels directly to our secure inbox (<a href="mailto:hello.c2bstudio@gmail.com" className="text-coral underline">hello.c2bstudio@gmail.com</a>).
+                </p>
+                <h4 className="text-white font-medium text-sm sm:text-base pt-2">Contact Us</h4>
+                <p>
+                  If you have questions regarding this Privacy Policy, reach out directly at <strong className="text-white">hello.c2bstudio@gmail.com</strong> or via phone/WhatsApp at <strong className="text-white">+91 93619 06840</strong>.
+                </p>
+              </div>
+            ) : (
+              <div className="flex flex-col gap-4 text-xs sm:text-sm font-normal leading-relaxed text-zinc-300">
+                <p>
+                  <strong>Effective Date:</strong> January 2025 · <strong>C2B Studio</strong> (Code2Build Studio).
+                </p>
+                <h4 className="text-white font-medium text-sm sm:text-base pt-2">1. Scope of Services</h4>
+                <p>
+                  C2B Studio delivers custom software engineering, web application development, cross-platform mobile apps, SaaS architectures, CRM/ERP platforms, and high-performance websites under bespoke milestone agreements agreed upon prior to project kickoff.
+                </p>
+                <h4 className="text-white font-medium text-sm sm:text-base pt-2">2. Intellectual Property Transfer</h4>
+                <p>
+                  Upon full completion of milestone deliverables and invoice settlements, 100% of all custom source code, repositories, Figma design assets, and intellectual property are transferred completely to the client with zero residual licensing lock-in.
+                </p>
+                <h4 className="text-white font-medium text-sm sm:text-base pt-2">3. Confidentiality &amp; NDA</h4>
+                <p>
+                  We treat all proprietary client algorithms, business models, database structures, and trade secrets with strict confidentiality, backed by mutual Non-Disclosure Agreements upon request.
+                </p>
+                <h4 className="text-white font-medium text-sm sm:text-base pt-2">4. Warranty &amp; Hypercare</h4>
+                <p>
+                  All bespoke builds include a dedicated post-launch hypercare warranty period ensuring bug fixes, performance tuning, and stability verification across modern production environments.
+                </p>
+              </div>
+            )}
+
+            {/* Modal Footer */}
+            <div className="pt-4 border-t border-white/10 flex justify-end">
+              <button
+                type="button"
+                onClick={() => setActiveModal(null)}
+                className="px-6 py-2.5 rounded-full bg-coral hover:bg-white hover:text-black text-white text-xs sm:text-sm font-medium transition-all shadow-coral-glow cursor-pointer"
+              >
+                Understood
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
     </footer>
   );
