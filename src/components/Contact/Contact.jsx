@@ -2,10 +2,11 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Phone, Mail, ArrowRight, CheckCircle2, ChevronDown, Check } from 'lucide-react';
 
 const SERVICES = [
-  'Websites',
-  'Web Application',
+  'Web Applications',
   'Mobile App Development',
-  'AI Automations',
+  'SaaS',
+  'CRM & ERP',
+  'Websites',
 ];
 
 /**
@@ -116,8 +117,7 @@ export default function Contact() {
         <div className="lg:col-span-5 flex flex-col justify-center items-start">
           
           {/* Section Tag */}
-          <div className="text-xs sm:text-[13px] font-bold tracking-[0.25em] uppercase text-coral select-none mb-3 flex items-center gap-2">
-            <span className="w-1.5 h-1.5 rounded-full bg-coral animate-pulse" />
+          <div className="text-xs sm:text-[13px] font-bold tracking-[0.25em] uppercase text-coral select-none mb-3">
             <span>CONTACT US</span>
           </div>
 

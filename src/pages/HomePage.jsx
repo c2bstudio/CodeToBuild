@@ -4,6 +4,7 @@ import About from '../components/About/About';
 import Services from '../components/Services/Services';
 import SelectedWorks from '../components/SelectedWorks/SelectedWorks';
 import Process from '../components/Process/Process';
+import FAQ from '../components/FAQ/FAQ';
 import Contact from '../components/Contact/Contact';
 import Footer from '../components/Footer/Footer';
 
@@ -27,6 +28,7 @@ export default function HomePage({ isVisible = true }) {
       <Services />
       <SelectedWorks />
       <Process />
+      <FAQ />
       <Contact />
       <Footer />
     </main>
