@@ -160,6 +160,15 @@ export default function Footer() {
                     Terms of Service
                   </button>
                 </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => window.dispatchEvent(new CustomEvent('c2b-open-cookie-settings'))}
+                    className="hover:text-white transition-colors text-left cursor-pointer"
+                  >
+                    Cookie Settings
+                  </button>
+                </li>
               </ul>
             </div>
 

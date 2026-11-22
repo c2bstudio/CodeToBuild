@@ -17,6 +17,8 @@ import { motionTextItems } from './components/GridMotion/textItems';
 import LogoSequence from './components/LogoSequence/LogoSequence';
 import LightStreamBackground from './components/LightStream/LightStreamBackground';
 import ChatBot from './components/ChatBot/ChatBot';
+import CookieConsent from './components/common/CookieConsent/CookieConsent';
+import { registerServiceWorker } from './lib/registerServiceWorker';
 
 export default function App() {
   const location = useLocation();
@@ -32,6 +34,8 @@ export default function App() {
   useEffect(() => {
     // Keep body background strictly black (#0B0B0B)
     document.body.style.backgroundColor = '#0B0B0B';
+    // Register Service Worker for multi-tier asset caching & offline speed
+    registerServiceWorker();
   }, []);
 
   useEffect(() => {
@@ -217,6 +221,9 @@ export default function App() {
 
       {/* Floating AI ChatBot (Client-Side Knowledge Base, Web3Forms Lead Forwarding) */}
       <ChatBot isVisible={true} />
+
+      {/* Global Cookie Consent & Privacy Manager */}
+      <CookieConsent />
     </div>
   );
 }
