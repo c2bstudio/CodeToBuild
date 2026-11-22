@@ -127,7 +127,7 @@ export default function Services() {
   return (
     <section
       id="services"
-      className="relative w-full bg-transparent text-white pt-8 sm:pt-16 lg:pt-20 pb-16 sm:pb-28 px-4 sm:px-8 lg:px-16 transition-colors duration-500 overflow-visible"
+      className="relative w-full bg-transparent text-white pt-2 sm:pt-4 pb-16 sm:pb-28 px-4 sm:px-8 lg:px-16 transition-colors duration-500 overflow-visible"
     >
       <div className="w-full max-w-7xl mx-auto relative z-10">
         {/* Scroll Stage Container: 185vh height drives clean sequential stacking */}

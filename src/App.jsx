@@ -5,6 +5,10 @@ import LogoSequence from './components/LogoSequence/LogoSequence';
 import Hero from './components/Hero/Hero';
 import About from './components/About/About';
 import Services from './components/Services/Services';
+import SelectedWorks from './components/SelectedWorks/SelectedWorks';
+import Process from './components/Process/Process';
+import Contact from './components/Contact/Contact';
+import Footer from './components/Footer/Footer';
 import LightStreamBackground from './components/LightStream/LightStreamBackground';
 import ChatBot from './components/ChatBot/ChatBot';
 
@@ -39,6 +43,68 @@ export default function App() {
     // Keep body background strictly black (#0B0B0B)
     document.body.style.backgroundColor = '#0B0B0B';
   }, []);
+
+  const scrollToSection = useCallback((targetId, smooth = true) => {
+    const behavior = smooth ? 'smooth' : 'auto';
+
+    if (!targetId || targetId === 'home') {
+      window.scrollTo({ top: 0, behavior });
+      return;
+    }
+
+    const resolvedId = targetId === 'solutions' ? 'services' : targetId;
+    const targetEl = document.getElementById(resolvedId);
+    if (!targetEl) return;
+
+    const navHeight = window.innerWidth >= 640 ? 64 : 56;
+    let targetY;
+
+    if (resolvedId === 'work' && window.innerWidth >= 1024) {
+      // Desktop SelectedWorks sticky-pinning stage requires rect.top === 0
+      targetY = window.scrollY + targetEl.getBoundingClientRect().top;
+    } else {
+      // Normal sections (about, services, approach, contact) align directly below the fixed navbar
+      targetY = window.scrollY + targetEl.getBoundingClientRect().top - navHeight;
+    }
+
+    window.scrollTo({
+      top: Math.max(0, targetY),
+      behavior,
+    });
+  }, []);
+
+  useEffect(() => {
+    const handleAnchorClick = (e) => {
+      const link = e.target.closest('a[href^="#"]');
+      if (!link) return;
+
+      const href = link.getAttribute('href');
+      if (!href || href === '#' || href === '#!') return;
+
+      const targetId = href.substring(1);
+      e.preventDefault();
+      setMobileMenuOpen(false);
+      scrollToSection(targetId, true);
+
+      if (window.history.pushState) {
+        window.history.pushState(null, '', href);
+      }
+    };
+
+    document.addEventListener('click', handleAnchorClick, { capture: true });
+
+    // Handle initial hash on page load / refresh
+    if (window.location.hash) {
+      const initialId = window.location.hash.substring(1);
+      setTimeout(() => {
+        scrollToSection(initialId, false);
+      }, 350);
+    }
+
+    return () => {
+      document.removeEventListener('click', handleAnchorClick, { capture: true });
+    };
+  }, [scrollToSection]);
 
   const handleSequenceComplete = useCallback(() => {
     // When final frame is reached, pause for 150ms then smoothly glide the final frame into the navbar
@@ -134,8 +200,9 @@ export default function App() {
           <nav className={`hidden md:flex items-center gap-5 lg:gap-7 xl:gap-8 text-xs lg:text-sm font-medium transition-colors duration-500 ${
             isNavDark ? 'text-white/80' : 'text-[#2D2D2D]'
           }`}>
-            <a href="#home" className="hover:text-coral transition-colors">Home</a>
-            <a href="#solutions" className="hover:text-coral transition-colors">Solutions</a>
+            <a href="#home" className="hover:text-coral transition-colors">
+              Home
+            </a>
             <a href="#services" className="hover:text-coral transition-colors">Services</a>
             <a href="#approach" className="hover:text-coral transition-colors">Our Approach</a>
             <a href="#work" className="hover:text-coral transition-colors">Work</a>
@@ -164,8 +231,12 @@ export default function App() {
         <div className={`fixed inset-0 z-40 pt-16 px-8 backdrop-blur-xl md:hidden flex flex-col gap-6 text-base font-medium border-b transition-colors duration-500 ${
           isNavDark ? 'bg-[#0B0B0B]/98 text-white border-white/10' : 'bg-[#EDDACC]/98 text-[#111111] border-[#111111]/10'
         }`}>
-          <a href="#home" onClick={() => setMobileMenuOpen(false)} className="hover:text-coral transition-colors">Home</a>
-          <a href="#solutions" onClick={() => setMobileMenuOpen(false)} className="hover:text-coral transition-colors">Solutions</a>
+          <a
+            href="#home"
+            className="hover:text-coral transition-colors"
+          >
+            Home
+          </a>
           <a href="#services" onClick={() => setMobileMenuOpen(false)} className="hover:text-coral transition-colors">Services</a>
           <a href="#approach" onClick={() => setMobileMenuOpen(false)} className="hover:text-coral transition-colors">Our Approach</a>
           <a href="#work" onClick={() => setMobileMenuOpen(false)} className="hover:text-coral transition-colors">Work</a>
@@ -179,6 +250,10 @@ export default function App() {
         <Hero isVisible={isLogoMoved} />
         <About isVisible={isLogoMoved} />
         <Services />
+        <SelectedWorks />
+        <Process />
+        <Contact />
+        <Footer />
       </main>
 
       {/* Floating AI ChatBot (Client-Side Knowledge Base, Zero API Key Required) */}
