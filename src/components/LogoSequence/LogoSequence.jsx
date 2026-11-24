@@ -34,7 +34,7 @@ export default function LogoSequence({
     imagesRef.current = images;
 
     const isMobile = typeof window !== 'undefined' && window.innerWidth < 640;
-    const frameStep = isMobile ? 2 : 1;
+    const frameStep = 1;
 
     const loadFrame = (i) => {
       return new Promise((resolve) => {
@@ -122,6 +122,7 @@ export default function LogoSequence({
 
     let animId = 0;
     let lastTime = performance.now();
+    let lastAdvanceTime = performance.now();
 
     // Draw starting frame
     drawFrame(frameIndexRef.current);
@@ -156,8 +157,14 @@ export default function LogoSequence({
           if (targetImg && targetImg.complete) {
             frameIndexRef.current = nextFrame;
             drawFrame(nextFrame);
+            lastAdvanceTime = now;
+          } else if (now - lastAdvanceTime > 100) {
+            // Buffer timeout failsafe: keep animation moving smoothly if single frame lags
+            frameIndexRef.current = nextFrame;
+            drawFrame(nextFrame);
+            lastAdvanceTime = now;
           } else {
-            // If frame is still buffering, hold current frame without skipping ahead
+            // Hold current frame briefly while next frame buffers
             drawFrame(frameIndexRef.current);
           }
         }
