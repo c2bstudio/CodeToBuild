@@ -46,7 +46,9 @@ export default function About({ isVisible = true }) {
     <section 
       ref={sectionRef}
       id="about" 
-      className="relative w-full flex-shrink-0 h-[calc(100svh-3.5rem)] sm:h-[calc(100vh-4rem)] min-h-[calc(100svh-3.5rem)] sm:min-h-[calc(100vh-4rem)] max-h-[calc(100svh-3.5rem)] sm:max-h-[calc(100vh-4rem)] flex flex-col justify-between px-5 sm:px-10 lg:px-16 pt-[35px] sm:pt-6 pb-6 xs:pb-7 sm:pb-8 overflow-hidden opacity-100"
+      className={`relative w-full flex-shrink-0 h-[calc(100svh-3.5rem)] sm:h-[calc(100vh-4rem)] min-h-[calc(100svh-3.5rem)] sm:min-h-[calc(100vh-4rem)] max-h-[calc(100svh-3.5rem)] sm:max-h-[calc(100vh-4rem)] flex flex-col justify-between px-5 sm:px-10 lg:px-16 pt-[35px] sm:pt-6 pb-6 xs:pb-7 sm:pb-8 overflow-hidden transition-opacity duration-1000 ${
+        isVisible ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+      }`}
     >
       <div className="w-full max-w-7xl mx-auto flex-1 flex flex-col justify-between translate-y-[20px]">
         

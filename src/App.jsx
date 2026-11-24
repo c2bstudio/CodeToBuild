@@ -203,7 +203,7 @@ export default function App() {
               />
 
               {/* Home Landing Page View (Section Composition) */}
-              <HomePage isVisible={true} />
+              <HomePage isVisible={isLogoMoved} />
             </>
           }
         />

@@ -35,7 +35,6 @@ export default function LogoSequence({
 
     const isMobile = typeof window !== 'undefined' && window.innerWidth < 640;
     const frameStep = isMobile ? 2 : 1;
-    const INITIAL_BUFFER = Math.min(isMobile ? 6 : 10, totalFrames);
 
     const loadFrame = (i) => {
       return new Promise((resolve) => {
@@ -50,7 +49,8 @@ export default function LogoSequence({
       });
     };
 
-    // Load initial frames first for rapid startup
+    // Preload an initial buffer (first 20 frames + final frame) for instantaneous smooth start
+    const INITIAL_BUFFER = Math.min(20, totalFrames);
     const initialBatch = [];
     for (let i = 0; i < INITIAL_BUFFER; i += frameStep) {
       initialBatch.push(loadFrame(i));
@@ -62,22 +62,11 @@ export default function LogoSequence({
       if (isCancelled) return;
       setIsLoaded(true);
 
-      // Stream the remaining frames in non-blocking batches
-      const streamRemaining = async () => {
-        for (let i = INITIAL_BUFFER; i < totalFrames - 1; i += (10 * frameStep)) {
-          if (isCancelled) break;
-          const batch = [];
-          for (let j = i; j < Math.min(i + (10 * frameStep), totalFrames - 1); j += frameStep) {
-            batch.push(loadFrame(j));
-          }
-          await Promise.all(batch);
+      // Concurrently stream all remaining frames without sequential blocking
+      for (let i = INITIAL_BUFFER; i < totalFrames - 1; i += frameStep) {
+        if (!isCancelled) {
+          loadFrame(i);
         }
-      };
-
-      if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
-        window.requestIdleCallback(() => streamRemaining(), { timeout: 200 });
-      } else {
-        setTimeout(streamRemaining, 20);
       }
     });
 
@@ -162,8 +151,15 @@ export default function LogoSequence({
             return;
           }
         } else {
-          frameIndexRef.current = nextFrame;
-          drawFrame(nextFrame);
+          // If the target frame is loaded, smoothly advance
+          const targetImg = imagesRef.current[nextFrame];
+          if (targetImg && targetImg.complete) {
+            frameIndexRef.current = nextFrame;
+            drawFrame(nextFrame);
+          } else {
+            // If frame is still buffering, hold current frame without skipping ahead
+            drawFrame(frameIndexRef.current);
+          }
         }
       }
 

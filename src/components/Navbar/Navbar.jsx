@@ -44,7 +44,9 @@ export default function Navbar({
             window.history.pushState(null, '', window.location.pathname);
           }
         }}
-        className="fixed z-[60] top-[28px] sm:top-[32px] -translate-y-1/2 left-[46px] sm:left-[104px] md:left-[119px] lg:left-[124px] opacity-100 pointer-events-auto"
+        className={`fixed z-[60] top-[28px] sm:top-[32px] -translate-y-1/2 left-[46px] sm:left-[104px] md:left-[119px] lg:left-[124px] transition-opacity duration-300 ${
+          isNavLogoActive ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+        }`}
         title="C2B Studio"
       >
         <img
@@ -59,11 +61,11 @@ export default function Navbar({
 
       {/* Navbar Container */}
       <header
-        className={`fixed top-0 left-0 right-0 z-50 h-14 sm:h-16 px-5 sm:px-10 flex items-center justify-between transition-colors duration-500 opacity-100 pointer-events-auto ${
+        className={`fixed top-0 left-0 right-0 z-50 h-14 sm:h-16 px-5 sm:px-10 flex items-center justify-between transition-colors duration-500 transition-opacity duration-500 ${
           isNavDark
             ? 'bg-[#0B0B0B]/45 text-white/90 backdrop-blur-md'
             : 'bg-[#EDDACC]/45 text-[#2D2D2D] backdrop-blur-md'
-        }`}
+        } ${isLogoMoved ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}
       >
         {/* Spacer reserving room for the animated logo */}
         <div className="w-48 sm:w-56 md:w-64 h-full flex-shrink-0" />
