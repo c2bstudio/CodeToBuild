@@ -69,7 +69,7 @@ export default function CookieConsent() {
           FLOATING BOTTOM COOKIE CONSENT BANNER
          ========================================================================= */}
       {showBanner && !showModal && (
-        <div className="fixed bottom-4 left-4 right-4 sm:left-6 sm:right-auto sm:max-w-md z-50 animate-fadeInUp">
+        <div className="fixed bottom-4 left-4 right-4 sm:left-6 sm:right-auto sm:max-w-md z-50 animate-fadeInUp will-change-transform" style={{ contain: 'layout paint' }}>
           <div className="p-5 sm:p-6 rounded-2xl bg-[#121216]/95 border border-white/15 backdrop-blur-xl shadow-[0_20px_50px_rgba(0,0,0,0.7)] flex flex-col gap-4 text-zinc-300">
             <div className="flex items-start gap-3">
               <div className="w-8 h-8 rounded-lg bg-coral/10 text-coral flex items-center justify-center flex-shrink-0 mt-0.5">

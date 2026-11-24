@@ -61,8 +61,7 @@ export default function Hero({ isVisible = true }) {
   return (
     <section
       id="home"
-      className={`relative w-full flex-shrink-0 h-[calc(100svh-3.5rem)] sm:h-[calc(100vh-4rem)] min-h-[calc(100svh-3.5rem)] sm:min-h-[calc(100vh-4rem)] max-h-[calc(100svh-3.5rem)] sm:max-h-[calc(100vh-4rem)] flex flex-col justify-between px-5 sm:px-10 lg:px-16 pt-3 sm:pt-4 pb-3 sm:pb-4 overflow-hidden transition-all duration-1000 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6 pointer-events-none'
-        }`}
+      className="relative w-full flex-shrink-0 h-[calc(100svh-3.5rem)] sm:h-[calc(100vh-4rem)] min-h-[calc(100svh-3.5rem)] sm:min-h-[calc(100vh-4rem)] max-h-[calc(100svh-3.5rem)] sm:max-h-[calc(100vh-4rem)] flex flex-col justify-between px-5 sm:px-10 lg:px-16 pt-3 sm:pt-4 pb-3 sm:pb-4 overflow-hidden opacity-100"
     >
       {/* =========================================================================
           LAYER 0 (UNDERNEATH / BACKGROUND):
@@ -71,7 +70,7 @@ export default function Hero({ isVisible = true }) {
           - On desktop (>= lg): Positioned on the right side.
          ========================================================================= */}
       <div className="absolute inset-0 z-0 flex items-center justify-center lg:justify-end pr-0 lg:pr-8 pointer-events-auto translate-y-[10px] touch-pan-y">
-        <Logo3D isActive={isVisible} className="w-full h-full max-w-[360px] xs:max-w-[420px] sm:max-w-[600px] lg:max-w-[880px] max-h-full" />
+        <Logo3D isActive={true} className="w-full h-full max-w-[360px] xs:max-w-[420px] sm:max-w-[600px] lg:max-w-[880px] max-h-full" />
       </div>
 
       {/* =========================================================================

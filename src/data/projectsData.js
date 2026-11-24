@@ -16,7 +16,7 @@ export const PROJECTS_DATA = [
     description: 'A creative developer portfolio dedicated to fluid digital experiences and modern web applications.',
     link: 'https://prathapdev.vercel.app/',
     exploreText: 'EXPLORE PROJECT',
-    image: '/assets/images/works/project-2.png',
+    image: '/assets/images/works/project-2.webp',
   },
   {
     id: '03',
