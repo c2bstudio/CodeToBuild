@@ -36,6 +36,7 @@ export default function Navbar({
     <>
       {/* Permanent Vector PNG Logo: Takes over seamlessly at the exact same position in the navbar */}
       <a
+        id="navbar-logo"
         href="/"
         onClick={(e) => {
           e.preventDefault();

@@ -72,7 +72,9 @@ export default function Hero({ isVisible = true }) {
           - On desktop (>= lg): Positioned on the right side.
          ========================================================================= */}
       <div className="absolute inset-0 z-0 flex items-center justify-center lg:justify-end pr-0 lg:pr-8 pointer-events-auto translate-y-[10px] touch-pan-y">
-        <Logo3D isActive={isVisible} className="w-full h-full max-w-[360px] xs:max-w-[420px] sm:max-w-[600px] lg:max-w-[880px] max-h-full" />
+        {isVisible && (
+          <Logo3D isActive={isVisible} className="w-full h-full max-w-[360px] xs:max-w-[420px] sm:max-w-[600px] lg:max-w-[880px] max-h-full" />
+        )}
       </div>
 
       {/* =========================================================================

@@ -20,21 +20,23 @@ export default function LogoSequence({
   const [isLoaded, setIsLoaded] = useState(false);
   const onCompleteRef = useRef(onComplete);
   const isFinishedRef = useRef(false);
+  const lastDrawnImgRef = useRef(null);
 
   // Keep latest onComplete in ref without re-triggering the animation loop
   useEffect(() => {
     onCompleteRef.current = onComplete;
   }, [onComplete]);
 
-  // Progressive frame buffering: On mobile, streams alternate frames to save 50% network payload
-  // and launches playback in <100ms with a lightweight initial buffer.
+  // Progressive frame buffering:
+  // On mobile (<640px), streams alternate frames (frameStep = 2) to cut 50% network payload
+  // and launches playback in <150ms with a lightweight initial buffer.
   useEffect(() => {
     let isCancelled = false;
     const images = new Array(totalFrames);
     imagesRef.current = images;
 
     const isMobile = typeof window !== 'undefined' && window.innerWidth < 640;
-    const frameStep = 1;
+    const frameStep = isMobile ? 2 : 1;
 
     const loadFrame = (i) => {
       return new Promise((resolve) => {
@@ -49,8 +51,8 @@ export default function LogoSequence({
       });
     };
 
-    // Preload an initial buffer (first 20 frames + final frame) for instantaneous smooth start
-    const INITIAL_BUFFER = Math.min(20, totalFrames);
+    // Preload an initial buffer (first few frames + final frame) for instantaneous start
+    const INITIAL_BUFFER = isMobile ? Math.min(6, totalFrames) : Math.min(18, totalFrames);
     const initialBatch = [];
     for (let i = 0; i < INITIAL_BUFFER; i += frameStep) {
       initialBatch.push(loadFrame(i));
@@ -62,11 +64,23 @@ export default function LogoSequence({
       if (isCancelled) return;
       setIsLoaded(true);
 
-      // Concurrently stream all remaining frames without sequential blocking
+      // Controlled concurrency queue: stream remaining frames in 4 parallel slots
+      // to avoid congesting the HTTP connection pool and overwhelming mobile CPU
+      const remainingFrames = [];
       for (let i = INITIAL_BUFFER; i < totalFrames - 1; i += frameStep) {
-        if (!isCancelled) {
-          loadFrame(i);
-        }
+        remainingFrames.push(i);
+      }
+
+      let queueIdx = 0;
+      const loadNext = () => {
+        if (isCancelled || queueIdx >= remainingFrames.length) return;
+        const nextIdx = remainingFrames[queueIdx++];
+        loadFrame(nextIdx).then(loadNext);
+      };
+
+      const concurrency = isMobile ? 3 : 5;
+      for (let c = 0; c < concurrency; c++) {
+        loadNext();
       }
     });
 
@@ -86,7 +100,8 @@ export default function LogoSequence({
     if (!ctx) return;
 
     const isMobile = typeof window !== 'undefined' && window.innerWidth < 640;
-    const targetFps = isMobile ? Math.min(fps, 60) : fps;
+    const frameStep = isMobile ? 2 : 1;
+    const targetFps = isMobile ? 32 : fps;
     const frameInterval = 1000 / targetFps;
 
     const drawFrame = (index) => {
@@ -101,9 +116,11 @@ export default function LogoSequence({
         }
       }
       if (!img || !img.complete) return;
+      if (lastDrawnImgRef.current === img) return; // Prevent redundant CPU canvas draw calls
+      lastDrawnImgRef.current = img;
 
-      const targetW = isMobile ? 960 : (img.naturalWidth || 1920);
-      const targetH = isMobile ? 540 : (img.naturalHeight || 1080);
+      const targetW = isMobile ? 640 : (img.naturalWidth || 1920);
+      const targetH = isMobile ? 360 : (img.naturalHeight || 1080);
 
       if (canvas.width !== targetW || canvas.height !== targetH) {
         canvas.width = targetW;
@@ -132,8 +149,8 @@ export default function LogoSequence({
 
       const delta = now - lastTime;
       if (delta >= frameInterval) {
-        // Advance frames smoothly up to 2 steps max per tick to prevent any stutter while achieving high speed
-        const steps = Math.max(1, Math.min(2, Math.floor(delta / frameInterval)));
+        // Advance frames smoothly according to elapsed time
+        const steps = Math.max(1, Math.min(2, Math.floor(delta / frameInterval))) * frameStep;
         lastTime = now - (delta % frameInterval);
 
         const nextFrame = frameIndexRef.current + steps;
@@ -152,20 +169,17 @@ export default function LogoSequence({
             return;
           }
         } else {
-          // If the target frame is loaded, smoothly advance
+          // If the target frame is loaded, advance immediately
           const targetImg = imagesRef.current[nextFrame];
           if (targetImg && targetImg.complete) {
             frameIndexRef.current = nextFrame;
             drawFrame(nextFrame);
             lastAdvanceTime = now;
-          } else if (now - lastAdvanceTime > 100) {
-            // Buffer timeout failsafe: keep animation moving smoothly if single frame lags
+          } else if (now - lastAdvanceTime >= frameInterval) {
+            // Smoothly advance without stalling or freezing
             frameIndexRef.current = nextFrame;
             drawFrame(nextFrame);
             lastAdvanceTime = now;
-          } else {
-            // Hold current frame briefly while next frame buffers
-            drawFrame(frameIndexRef.current);
           }
         }
       }

@@ -25,9 +25,17 @@ export default function App() {
   const navigate = useNavigate();
   const isHome = location.pathname === '/';
 
-  const [isLogoMoved, setIsLogoMoved] = useState(!isHome);
-  const [isBackgroundDisabled, setIsBackgroundDisabled] = useState(!isHome);
-  const [isNavLogoActive, setIsNavLogoActive] = useState(!isHome);
+  // Instant check for scroll position or hash on page load / refresh
+  const isInitialScrolled = typeof window !== 'undefined' && (
+    window.scrollY > 40 || 
+    Boolean(window.location.hash) || 
+    !isHome
+  );
+
+  const [isLogoMoved, setIsLogoMoved] = useState(isInitialScrolled);
+  const [isBackgroundDisabled, setIsBackgroundDisabled] = useState(isInitialScrolled);
+  const [isNavLogoActive, setIsNavLogoActive] = useState(isInitialScrolled);
+  const [glideTransform, setGlideTransform] = useState(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isNavDark, setIsNavDark] = useState(true);
 
@@ -57,6 +65,13 @@ export default function App() {
   // If user scrolls while intro is playing, immediately complete intro and dock to navbar
   useEffect(() => {
     if (isLogoMoved) return;
+
+    if (window.scrollY > 40 || window.location.hash) {
+      setIsLogoMoved(true);
+      setIsBackgroundDisabled(true);
+      setIsNavLogoActive(true);
+      return;
+    }
 
     const handleScroll = () => {
       if (window.scrollY > 40) {
@@ -151,7 +166,21 @@ export default function App() {
   }, [isHome, location.state, navigate, scrollToSection]);
 
   const handleSequenceComplete = useCallback(() => {
-    // When final frame is reached, pause for 150ms then smoothly glide the final frame into the navbar
+    // Calculate exact GPU transform to glide from center to navbar with ZERO layout shift
+    const navLogoEl = document.getElementById('navbar-logo');
+    const seqEl = document.getElementById('intro-sequence');
+
+    if (navLogoEl && seqEl) {
+      const navRect = navLogoEl.getBoundingClientRect();
+      const seqRect = seqEl.getBoundingClientRect();
+      const dx = (navRect.left + navRect.width / 2) - (seqRect.left + seqRect.width / 2);
+      const dy = (navRect.top + navRect.height / 2) - (seqRect.top + seqRect.height / 2);
+      const scale = navRect.width / seqRect.width;
+
+      setGlideTransform(`translate3d(${dx}px, ${dy}px, 0) scale(${scale})`);
+    }
+
+    // When final frame is reached, pause for 120ms then smoothly glide the final frame into the navbar
     setTimeout(() => {
       setIsLogoMoved(true);
 
@@ -164,7 +193,7 @@ export default function App() {
       setTimeout(() => {
         setIsNavLogoActive(true);
       }, 1000);
-    }, 150);
+    }, 120);
   }, []);
 
   return (
@@ -198,13 +227,22 @@ export default function App() {
               {/* Continuous Luminous Light Stream Ribbon */}
               <LightStreamBackground isVisible={isLogoMoved} />
 
-              {/* The Single Continuous Intro Logo Sequence (Glides seamlessly from center to navbar) */}
+              {/* The Single Continuous Intro Logo Sequence (GPU-Composited: 0 Layout Shift, 0 CLS) */}
               <div
-                className={`fixed z-[60] pointer-events-none transition-all duration-1000 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-                  isLogoMoved
-                    ? 'top-[28px] sm:top-[32px] left-[32px] sm:left-[90px] md:left-[105px] lg:left-[110px] -translate-y-1/2 translate-x-0 w-[130px] sm:w-[150px] md:w-[165px]'
-                    : 'top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[95vw] sm:w-[88vw] md:w-[85vw] max-w-4xl'
-                } ${isNavLogoActive ? 'opacity-0' : 'opacity-100'}`}
+                id="intro-sequence"
+                className={`fixed z-[60] pointer-events-none top-1/2 left-1/2 w-[95vw] sm:w-[88vw] md:w-[85vw] max-w-4xl ${
+                  isNavLogoActive ? 'opacity-0' : 'opacity-100'
+                }`}
+                style={{
+                  transform: isLogoMoved && glideTransform
+                    ? `translate3d(-50%, -50%, 0) ${glideTransform}`
+                    : 'translate3d(-50%, -50%, 0)',
+                  transition: isLogoMoved
+                    ? 'transform 1000ms cubic-bezier(0.16, 1, 0.3, 1), opacity 400ms ease'
+                    : 'none',
+                  willChange: 'transform, opacity',
+                  contain: 'layout paint',
+                }}
               >
                 <LogoSequence
                   totalFrames={94}

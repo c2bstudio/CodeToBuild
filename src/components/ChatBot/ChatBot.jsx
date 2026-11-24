@@ -214,6 +214,10 @@ export default function ChatBot({ isVisible = true }) {
             <img 
               src="/bot-icon.png" 
               alt="ChatBot" 
+              width="30"
+              height="30"
+              loading="lazy"
+              decoding="async"
               className="w-7.5 h-7.5 sm:w-7.5 sm:h-7.5 object-contain brightness-0 invert transition-transform duration-200 group-hover:scale-110 select-none pointer-events-none"
             />
           )}
@@ -237,6 +241,10 @@ export default function ChatBot({ isVisible = true }) {
                 <img
                   src="/favicon.png"
                   alt="C2B Studio Logo"
+                  width="32"
+                  height="32"
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-contain p-1 select-none"
                 />
                 <span className="absolute bottom-0 right-0 w-2 h-2 rounded-full bg-emerald-400 border border-[#141414]" />
