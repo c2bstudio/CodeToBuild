@@ -61,9 +61,7 @@ export default function Hero({ isVisible = true }) {
   return (
     <section
       id="home"
-      className={`relative w-full flex-shrink-0 h-[calc(100svh-3.5rem)] sm:h-[calc(100vh-4rem)] min-h-[calc(100svh-3.5rem)] sm:min-h-[calc(100vh-4rem)] max-h-[calc(100svh-3.5rem)] sm:max-h-[calc(100vh-4rem)] flex flex-col justify-between px-5 sm:px-10 lg:px-16 pt-3 sm:pt-4 pb-3 sm:pb-4 overflow-hidden transition-opacity duration-1000 ${
-        isVisible ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
-      }`}
+      className="relative w-full flex-shrink-0 h-[calc(100svh-3.5rem)] sm:h-[calc(100vh-4rem)] min-h-[calc(100svh-3.5rem)] sm:min-h-[calc(100vh-4rem)] max-h-[calc(100svh-3.5rem)] sm:max-h-[calc(100vh-4rem)] flex flex-col justify-between px-5 sm:px-10 lg:px-16 pt-3 sm:pt-4 pb-3 sm:pb-4 overflow-hidden opacity-100 pointer-events-auto"
     >
       {/* =========================================================================
           LAYER 0 (UNDERNEATH / BACKGROUND):

@@ -22,11 +22,9 @@ import Footer from '../components/Footer/Footer';
  */
 export default function HomePage({ isVisible = true }) {
   return (
-    <main className={`relative w-full pt-14 sm:pt-16 min-h-screen flex flex-col transition-opacity duration-1000 ${
-      isVisible ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
-    }`}>
+    <main className="relative w-full pt-14 sm:pt-16 min-h-screen flex flex-col opacity-100 pointer-events-auto">
       <Hero isVisible={isVisible} />
-      <About isVisible={isVisible} />
+      <About isVisible={true} />
       <Services />
       <SelectedWorks />
       <Process />

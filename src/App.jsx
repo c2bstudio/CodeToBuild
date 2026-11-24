@@ -208,7 +208,7 @@ export default function App() {
               {/* Background: Faded Kinetic Text Stream (Pinned to active viewport behind intro sequence) */}
               {!isBackgroundDisabled && (
                 <div
-                  className={`fixed inset-0 z-0 transition-opacity duration-1000 ease-out ${
+                  className={`fixed inset-0 z-40 bg-[#0B0B0B] transition-opacity duration-700 ease-out ${
                     isLogoMoved ? 'opacity-0 pointer-events-none' : 'opacity-100'
                   }`}
                 >

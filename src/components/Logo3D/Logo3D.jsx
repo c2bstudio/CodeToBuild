@@ -284,9 +284,26 @@ export default function Logo3D({
     canvas.addEventListener('pointerup', onPointerUp);
     canvas.addEventListener('pointercancel', onPointerCancel);
 
-    // 60FPS Render Loop
-    const render = () => {
-      if (isActiveRef.current) {
+    const isMobile = typeof window !== 'undefined' && window.innerWidth < 640;
+    let lastRenderTime = 0;
+    let inView = true;
+
+    const intersectionObserver = new IntersectionObserver(
+      (entries) => {
+        inView = entries[0].isIntersecting;
+      },
+      { threshold: 0.05 }
+    );
+    intersectionObserver.observe(container);
+
+    // Render Loop (Throttled on mobile, paused when scrolled out of view)
+    const render = (now) => {
+      animId = requestAnimationFrame(render);
+
+      if (isActiveRef.current && inView) {
+        if (isMobile && now - lastRenderTime < 32) return;
+        lastRenderTime = now;
+
         if (!isDragging) {
           rotY += velX + (autoRotate ? 0.003 : 0);
           velX *= 0.94; // Exact inertia damping
@@ -295,14 +312,13 @@ export default function Logo3D({
         modelGroup.rotation.y = rotY;
         renderer.render(scene, camera);
       }
-
-      animId = requestAnimationFrame(render);
     };
 
-    render();
+    render(performance.now());
 
     return () => {
       cancelAnimationFrame(animId);
+      intersectionObserver.disconnect();
       resizeObserver.disconnect();
       canvas.removeEventListener('pointerdown', onPointerDown);
       canvas.removeEventListener('pointermove', onPointerMove);
