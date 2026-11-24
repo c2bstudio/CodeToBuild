@@ -52,6 +52,9 @@ export default function Navbar({
         <img
           src="/assets/images/c23-studio-orange-vector-logo.png"
           alt="C2B Studio"
+          width="142"
+          height="36"
+          decoding="async"
           className="w-[115px] sm:w-[130px] md:w-[142px] h-auto object-contain select-none"
         />
       </a>

@@ -16,6 +16,7 @@ export default function Logo3D({
   className = '',
   autoRotate = true,
   interactive = true,
+  isActive = true,
   onLoaded,
 }) {
   const containerRef = useRef(null);
@@ -25,7 +26,7 @@ export default function Logo3D({
   useEffect(() => {
     const canvas = canvasRef.current;
     const container = containerRef.current;
-    if (!canvas || !container) return;
+    if (!canvas || !container || !isActive) return;
 
     let animId = 0;
     let isDragging = false;

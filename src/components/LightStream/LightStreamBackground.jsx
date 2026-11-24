@@ -19,7 +19,7 @@ export default function LightStreamBackground({ isVisible = true }) {
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    if (!canvas || !isVisible) return;
 
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
@@ -288,7 +288,7 @@ export default function LightStreamBackground({ isVisible = true }) {
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('scroll', handleScroll);
     };
-  }, []);
+  }, [isVisible]);
 
   return (
     <canvas

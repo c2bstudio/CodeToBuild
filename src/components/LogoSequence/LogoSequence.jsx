@@ -92,13 +92,20 @@ export default function LogoSequence({
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
+    const isMobile = typeof window !== 'undefined' && window.innerWidth < 640;
+    const targetFps = isMobile ? Math.min(fps, 60) : fps;
+    const frameInterval = 1000 / targetFps;
+
     const drawFrame = (index) => {
       const img = imagesRef.current[index];
       if (!img || !img.complete) return;
 
-      if (canvas.width !== img.naturalWidth || canvas.height !== img.naturalHeight) {
-        canvas.width = img.naturalWidth || 1920;
-        canvas.height = img.naturalHeight || 1080;
+      const targetW = isMobile ? 960 : (img.naturalWidth || 1920);
+      const targetH = isMobile ? 540 : (img.naturalHeight || 1080);
+
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
       }
 
       ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -113,7 +120,6 @@ export default function LogoSequence({
 
     let animId = 0;
     let lastTime = performance.now();
-    const frameInterval = 1000 / fps;
 
     // Draw starting frame
     drawFrame(frameIndexRef.current);

@@ -21,6 +21,7 @@ export default function GridMotion({
   const offsetsRef = useRef([]);
 
   const [containerWidth, setContainerWidth] = useState(0);
+  const periodsRef = useRef([]);
 
   // Distribute items across rows so each row has unique phrases
   const rowData = useMemo(() => {
@@ -38,19 +39,38 @@ export default function GridMotion({
     });
   }, [items, rows]);
 
+  // Pre-measure track dimensions and gaps ONCE per resize to prevent forced reflows inside RAF
   useEffect(() => {
     const container = containerRef.current;
     if (!container || disabled) return;
 
+    const measurePeriods = () => {
+      const width = container.clientWidth || (typeof window !== 'undefined' ? window.innerWidth : 1200);
+      setContainerWidth(width);
+
+      periodsRef.current = rowData.map((_, r) => {
+        const rowEl = rowRefs.current[r];
+        const trackEl = trackRefs.current[r];
+        if (!rowEl || !trackEl) return width;
+        const trackWidth = trackEl.getBoundingClientRect().width || width;
+        const rowStyle = window.getComputedStyle(rowEl);
+        const gap = parseFloat(rowStyle.gap) || 0;
+        return trackWidth + gap;
+      });
+    };
+
+    // Initial measurement after paint
+    measurePeriods();
+
     const observer = new ResizeObserver(() => {
-      setContainerWidth(container.clientWidth);
+      measurePeriods();
     });
     observer.observe(container);
 
     return () => {
       observer.disconnect();
     };
-  }, [disabled]);
+  }, [disabled, rowData]);
 
   useEffect(() => {
     const rowsCount = rowData.length;
@@ -70,18 +90,12 @@ export default function GridMotion({
       const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
       lastTime = now;
 
+      // Pure transform translation: ZERO getBoundingClientRect or getComputedStyle in frame loop!
       rowData.forEach((_, r) => {
         const rowEl = rowRefs.current[r];
-        const trackEl = trackRefs.current[r];
-        if (!rowEl || !trackEl) return;
+        if (!rowEl) return;
 
-        const trackRect = trackEl.getBoundingClientRect();
-        if (!trackRect.width) return;
-
-        // Measure row gap to guarantee zero seam glitch
-        const rowStyle = window.getComputedStyle(rowEl);
-        const gap = parseFloat(rowStyle.gap) || 0;
-        const totalPeriod = trackRect.width + gap;
+        const totalPeriod = periodsRef.current[r] || containerWidth || 1200;
 
         // Alternate direction: even rows move left (-1), odd rows move right (1)
         const isLeft = direction === 'left' ? true : direction === 'right' ? false : r % 2 === 0;
@@ -91,7 +105,7 @@ export default function GridMotion({
         // Constant smooth drift
         offsetsRef.current[r] += speed * dirMultiplier * paceMultiplier * dt;
 
-        // Seamless wrap using trackWidth + gap
+        // Seamless wrap using cached totalPeriod
         const x = -wrap(-offsetsRef.current[r], totalPeriod);
 
         rowEl.style.transform = `translate3d(${x.toFixed(2)}px, 0, 0)`;

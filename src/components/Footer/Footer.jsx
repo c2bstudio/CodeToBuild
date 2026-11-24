@@ -57,6 +57,10 @@ export default function Footer() {
               <img
                 src="/assets/images/c23-studio-orange-vector-logo.png"
                 alt="C2B Studio"
+                width="145"
+                height="36"
+                loading="lazy"
+                decoding="async"
                 className="w-[125px] sm:w-[145px] h-auto object-contain select-none"
               />
             </a>

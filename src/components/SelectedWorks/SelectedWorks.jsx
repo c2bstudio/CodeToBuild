@@ -229,6 +229,10 @@ export default function SelectedWorks({ projects = PROJECTS_DATA }) {
                       <img
                         src={project.image}
                         alt={project.title}
+                        width="600"
+                        height="291"
+                        loading="lazy"
+                        decoding="async"
                         className="w-full h-full object-cover object-center block transition-transform duration-500 group-hover/img:scale-[1.03]"
                       />
                     ) : (
@@ -441,6 +445,10 @@ export default function SelectedWorks({ projects = PROJECTS_DATA }) {
                           <img
                             src={project.image}
                             alt={project.title}
+                            width="600"
+                            height="291"
+                            loading="lazy"
+                            decoding="async"
                             className="w-full h-full object-cover object-center block transition-transform duration-500 group-hover/img:scale-[1.03]"
                           />
                         ) : (
