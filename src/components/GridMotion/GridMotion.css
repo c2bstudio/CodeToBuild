@@ -57,17 +57,17 @@
 /* Mobile responsive typography & track gaps for intro grid texts */
 @media (max-width: 640px) {
   .text-motion__item {
-    font-size: clamp(1.35rem, 4.4vw, 1.8rem);
+    font-size: clamp(1.6rem, 5vw, 2.2rem);
     letter-spacing: -0.01em;
     font-weight: 500;
     line-height: 1.1;
   }
 
   .text-motion__track {
-    gap: 1.75rem;
+    gap: 2rem;
   }
 
   .text-motion__row {
-    gap: 1.75rem;
+    gap: 2rem;
   }
 }

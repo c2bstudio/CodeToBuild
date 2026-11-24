@@ -27,7 +27,8 @@ export default function LightStreamBackground({ isVisible = true }) {
     let animationFrameId;
     let width = window.innerWidth;
     let height = window.innerHeight;
-    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const isMobile = typeof window !== 'undefined' && window.innerWidth < 640;
+    let dpr = isMobile ? 1 : Math.min(window.devicePixelRatio || 1, 2);
 
     // Scroll state tracking with smooth lerp
     let targetScrollY = window.scrollY || 0;
@@ -37,7 +38,7 @@ export default function LightStreamBackground({ isVisible = true }) {
     const handleResize = () => {
       width = window.innerWidth;
       height = window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = isMobile ? 1 : Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = width * dpr;
       canvas.height = height * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -51,8 +52,6 @@ export default function LightStreamBackground({ isVisible = true }) {
     window.addEventListener('resize', handleResize, { passive: true });
     window.addEventListener('scroll', handleScroll, { passive: true });
     handleResize();
-
-    const isMobile = typeof window !== 'undefined' && window.innerWidth < 640;
 
     // Floating micro-particles / luminous embers around the beam (non-white, pure amber & coral)
     const particleCount = isMobile ? 12 : 50;
@@ -292,8 +291,6 @@ export default function LightStreamBackground({ isVisible = true }) {
     };
   }, [isVisible]);
 
-  const isMobile = typeof window !== 'undefined' && window.innerWidth < 640;
-
   return (
     <canvas
       ref={canvasRef}
@@ -302,9 +299,9 @@ export default function LightStreamBackground({ isVisible = true }) {
       }`}
       style={{
         background: 'transparent',
-        filter: isMobile ? 'none' : 'blur(14px)',
+        filter: 'blur(14px)',
         transform: 'translate3d(0, 0, 0)',
-        willChange: isMobile ? 'auto' : 'filter',
+        willChange: 'filter, transform',
       }}
     />
   );

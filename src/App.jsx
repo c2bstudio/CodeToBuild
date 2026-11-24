@@ -180,20 +180,20 @@ export default function App() {
       setGlideTransform(`translate3d(${dx}px, ${dy}px, 0) scale(${scale})`);
     }
 
-    // When final frame is reached, pause for 120ms then smoothly glide the final frame into the navbar
+    // When final frame is reached, pause for 80ms then smoothly glide the final frame into the navbar
     setTimeout(() => {
       setIsLogoMoved(true);
 
       // Disable/unmount background animation after smooth fade out completes
       setTimeout(() => {
         setIsBackgroundDisabled(true);
-      }, 1000);
+      }, 500);
 
-      // Once it reaches the final navbar position (1000ms transition), enable vector PNG logo
+      // Once it reaches the final navbar position (850ms transition), enable vector PNG logo
       setTimeout(() => {
         setIsNavLogoActive(true);
-      }, 1000);
-    }, 120);
+      }, 850);
+    }, 80);
   }, []);
 
   return (
@@ -208,13 +208,13 @@ export default function App() {
               {/* Background: Faded Kinetic Text Stream (Pinned to active viewport behind intro sequence) */}
               {!isBackgroundDisabled && (
                 <div
-                  className={`fixed inset-0 z-40 bg-[#0B0B0B] transition-opacity duration-700 ease-out ${
+                  className={`fixed inset-0 z-40 bg-[#0B0B0B] transition-opacity duration-400 ease-out ${
                     isLogoMoved ? 'opacity-0 pointer-events-none' : 'opacity-100'
                   }`}
                 >
                   <GridMotion
                     items={motionTextItems}
-                    rows={typeof window !== 'undefined' && window.innerWidth < 640 ? 3 : 6}
+                    rows={6}
                     speed={20}
                     direction="alternate"
                     disabled={isBackgroundDisabled}
@@ -238,7 +238,7 @@ export default function App() {
                     ? `translate3d(-50%, -50%, 0) ${glideTransform}`
                     : 'translate3d(-50%, -50%, 0)',
                   transition: isLogoMoved
-                    ? 'transform 1000ms cubic-bezier(0.16, 1, 0.3, 1), opacity 400ms ease'
+                    ? 'transform 850ms cubic-bezier(0.16, 1, 0.3, 1), opacity 350ms ease'
                     : 'none',
                   willChange: 'transform, opacity',
                   contain: 'layout paint',
