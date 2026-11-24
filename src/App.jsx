@@ -152,10 +152,10 @@ export default function App() {
           path="/"
           element={
             <>
-              {/* Background: Faded Kinetic Text Stream */}
+              {/* Background: Faded Kinetic Text Stream (Pinned to active viewport behind intro sequence) */}
               {!isBackgroundDisabled && (
                 <div
-                  className={`absolute inset-0 z-0 transition-opacity duration-1000 ease-out ${
+                  className={`fixed inset-0 z-0 transition-opacity duration-1000 ease-out ${
                     isLogoMoved ? 'opacity-0 pointer-events-none' : 'opacity-100'
                   }`}
                 >
@@ -167,7 +167,7 @@ export default function App() {
                     disabled={isBackgroundDisabled}
                     className="w-full h-full"
                   />
-                  <div className="absolute inset-0 pointer-events-none z-[1] bg-radial-gradient from-transparent via-obsidian/30 to-obsidian/70" />
+                  <div className="absolute inset-0 pointer-events-none z-[1] bg-radial-gradient from-transparent via-obsidian/20 to-obsidian/50" />
                 </div>
               )}
 

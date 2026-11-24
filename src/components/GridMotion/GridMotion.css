@@ -47,8 +47,8 @@
   font-weight: 600;
   letter-spacing: -0.02em;
   line-height: 1.05;
-  /* Faded ambient silver-grey so it acts gracefully as a background */
-  color: rgba(229, 231, 235, 0.22);
+  /* Faded ambient silver-grey with clear visibility as an intro kinetic background */
+  color: rgba(229, 231, 235, 0.35);
   white-space: nowrap;
   pointer-events: none;
   transition: none;
