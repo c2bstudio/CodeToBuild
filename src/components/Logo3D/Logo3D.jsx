@@ -22,11 +22,20 @@ export default function Logo3D({
   const containerRef = useRef(null);
   const canvasRef = useRef(null);
   const [isLoading, setIsLoading] = useState(false);
+  const isActiveRef = useRef(isActive);
+  const handleResizeRef = useRef(null);
+
+  useEffect(() => {
+    isActiveRef.current = isActive;
+    if (isActive && handleResizeRef.current) {
+      handleResizeRef.current();
+    }
+  }, [isActive]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     const container = containerRef.current;
-    if (!canvas || !container || !isActive) return;
+    if (!canvas || !container) return;
 
     let animId = 0;
     let isDragging = false;
@@ -167,6 +176,7 @@ export default function Logo3D({
       renderer.setSize(width, height, false);
     };
 
+    handleResizeRef.current = handleResize;
     handleResize();
     const resizeObserver = new ResizeObserver(handleResize);
     resizeObserver.observe(container);
@@ -276,14 +286,16 @@ export default function Logo3D({
 
     // 60FPS Render Loop
     const render = () => {
-      if (!isDragging) {
-        rotY += velX + (autoRotate ? 0.003 : 0);
-        velX *= 0.94; // Exact inertia damping
+      if (isActiveRef.current) {
+        if (!isDragging) {
+          rotY += velX + (autoRotate ? 0.003 : 0);
+          velX *= 0.94; // Exact inertia damping
+        }
+
+        modelGroup.rotation.y = rotY;
+        renderer.render(scene, camera);
       }
 
-      modelGroup.rotation.y = rotY;
-
-      renderer.render(scene, camera);
       animId = requestAnimationFrame(render);
     };
 
