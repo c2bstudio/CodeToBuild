@@ -26,27 +26,59 @@ export default function LogoSequence({
     onCompleteRef.current = onComplete;
   }, [onComplete]);
 
-  // Preload all frames into memory
+  // Progressive frame buffering: Loads initial frames to start playback instantly,
+  // then streams subsequent frames in non-blocking batches to prevent network congestion.
   useEffect(() => {
-    let loadedCount = 0;
-    const images = [];
+    let isCancelled = false;
+    const images = new Array(totalFrames);
     imagesRef.current = images;
 
-    for (let i = 0; i < totalFrames; i++) {
-      const img = new Image();
-      const pad = String(i).padStart(3, '0');
-      img.src = `/assets/images/logo-sequence/frame_${pad}.webp`;
-      
-      img.onload = () => {
-        loadedCount++;
-        if (loadedCount === totalFrames) {
-          setIsLoaded(true);
-        }
-      };
-      images.push(img);
+    const INITIAL_BUFFER = Math.min(10, totalFrames);
+
+    const loadFrame = (i) => {
+      return new Promise((resolve) => {
+        const img = new Image();
+        const pad = String(i).padStart(3, '0');
+        img.src = `/assets/images/logo-sequence/frame_${pad}.webp`;
+        img.onload = () => {
+          if (!isCancelled) images[i] = img;
+          resolve();
+        };
+        img.onerror = () => resolve();
+      });
+    };
+
+    // Load initial 10 frames first for rapid startup
+    const initialBatch = [];
+    for (let i = 0; i < INITIAL_BUFFER; i++) {
+      initialBatch.push(loadFrame(i));
     }
 
+    Promise.all(initialBatch).then(() => {
+      if (isCancelled) return;
+      setIsLoaded(true);
+
+      // Stream the remaining frames in parallel micro-batches of 10
+      const streamRemaining = async () => {
+        for (let i = INITIAL_BUFFER; i < totalFrames; i += 10) {
+          if (isCancelled) break;
+          const batch = [];
+          for (let j = i; j < Math.min(i + 10, totalFrames); j++) {
+            batch.push(loadFrame(j));
+          }
+          await Promise.all(batch);
+        }
+      };
+
+      if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
+        window.requestIdleCallback(() => streamRemaining(), { timeout: 200 });
+      } else {
+        setTimeout(streamRemaining, 20);
+      }
+    });
+
     return () => {
+      isCancelled = true;
       imagesRef.current = [];
     };
   }, [totalFrames]);

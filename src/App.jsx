@@ -6,18 +6,18 @@ import Navbar from './components/Navbar/Navbar';
 
 // Page Views (Industry Standard Route-Level Pages)
 import HomePage from './pages/HomePage';
-import AboutPage from './pages/AboutPage';
-import ServicesPage from './pages/ServicesPage';
-import ProjectsPage from './pages/ProjectsPage';
-import ContactPage from './pages/ContactPage';
+const AboutPage = React.lazy(() => import('./pages/AboutPage'));
+const ServicesPage = React.lazy(() => import('./pages/ServicesPage'));
+const ProjectsPage = React.lazy(() => import('./pages/ProjectsPage'));
+const ContactPage = React.lazy(() => import('./pages/ContactPage'));
 
 // Common Background Animations & Widgets
 import GridMotion from './components/GridMotion/GridMotion';
 import { motionTextItems } from './components/GridMotion/textItems';
 import LogoSequence from './components/LogoSequence/LogoSequence';
 import LightStreamBackground from './components/LightStream/LightStreamBackground';
-import ChatBot from './components/ChatBot/ChatBot';
-import CookieConsent from './components/common/CookieConsent/CookieConsent';
+const ChatBot = React.lazy(() => import('./components/ChatBot/ChatBot'));
+const CookieConsent = React.lazy(() => import('./components/common/CookieConsent/CookieConsent'));
 import { registerServiceWorker } from './lib/registerServiceWorker';
 
 export default function App() {
@@ -144,12 +144,9 @@ export default function App() {
   }, []);
 
   return (
-    <div
-      className={`w-full relative m-0 p-0 transition-colors duration-1000 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-        isLogoMoved ? 'bg-[#0B0B0B] min-h-screen overflow-x-clip' : 'bg-[#0B0B0B] h-screen overflow-hidden'
-      }`}
-    >
-      <Routes>
+    <div className="w-full relative m-0 p-0 transition-colors duration-1000 ease-[cubic-bezier(0.16,1,0.3,1)] bg-[#0B0B0B] min-h-screen overflow-x-clip">
+      <React.Suspense fallback={<div className="min-h-screen bg-[#0B0B0B]" />}>
+        <Routes>
         {/* HOMEPAGE ROUTE */}
         <Route
           path="/"
@@ -219,11 +216,12 @@ export default function App() {
         <Route path="/contact" element={<ContactPage />} />
       </Routes>
 
-      {/* Floating AI ChatBot (Client-Side Knowledge Base, Web3Forms Lead Forwarding) */}
-      <ChatBot isVisible={true} />
+        {/* Floating AI ChatBot (Client-Side Knowledge Base, Web3Forms Lead Forwarding) */}
+        <ChatBot isVisible={true} />
 
-      {/* Global Cookie Consent & Privacy Manager */}
-      <CookieConsent />
+        {/* Global Cookie Consent & Privacy Manager */}
+        <CookieConsent />
+      </React.Suspense>
     </div>
   );
 }

@@ -18,6 +18,22 @@ export default defineConfig({
     port: 3002,
     strictPort: true,
     open: false
-  }
+  },
+  build: {
+    target: 'es2020',
+    cssCodeSplit: true,
+    sourcemap: false,
+    chunkSizeWarningLimit: 600,
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'three-vendor': ['three'],
+          'react-vendor': ['react', 'react-dom', 'react-router-dom'],
+          'motion-vendor': ['framer-motion'],
+          'lucide-icons': ['lucide-react'],
+        },
+      },
+    },
+  },
 })
 
