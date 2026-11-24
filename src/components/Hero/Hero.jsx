@@ -1,5 +1,5 @@
-import React from 'react';
-import Logo3D from '../Logo3D/Logo3D';
+import React, { Suspense } from 'react';
+const Logo3D = React.lazy(() => import('../Logo3D/Logo3D'));
 
 /**
  * StartProjectButton: Primary CTA button (Clean, instant single-tap dummy button, semi-rounded)
@@ -73,7 +73,9 @@ export default function Hero({ isVisible = true }) {
          ========================================================================= */}
       <div className="absolute inset-0 z-0 flex items-center justify-center lg:justify-end pr-0 lg:pr-8 pointer-events-auto translate-y-[10px] touch-pan-y">
         {isVisible && (
-          <Logo3D isActive={isVisible} className="w-full h-full max-w-[360px] xs:max-w-[420px] sm:max-w-[600px] lg:max-w-[880px] max-h-full" />
+          <Suspense fallback={null}>
+            <Logo3D isActive={isVisible} className="w-full h-full max-w-[360px] xs:max-w-[420px] sm:max-w-[600px] lg:max-w-[880px] max-h-full" />
+          </Suspense>
         )}
       </div>
 

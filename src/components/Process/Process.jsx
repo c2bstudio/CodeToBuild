@@ -114,7 +114,7 @@ export default function Process() {
           {/* Right Column: The 5 Stages (Pure Editorial Flow - Zero Cards) */}
           <div className="lg:col-span-7 flex flex-col">
             {/* Editorial Label */}
-            <div className="text-xs font-mono uppercase tracking-[0.25em] text-zinc-500 mb-8 sm:mb-12">
+            <div className="text-xs font-mono uppercase tracking-[0.25em] text-zinc-400 mb-8 sm:mb-12">
               The five stages
             </div>
 
@@ -128,7 +128,7 @@ export default function Process() {
                     key={stage.number}
                     ref={(el) => (stageRefs.current[index] = el)}
                     className={`group relative py-12 sm:py-16 lg:py-20 border-t border-white/10 transition-all duration-500 ease-out flex flex-col gap-5 ${
-                      isActive ? 'opacity-100' : 'opacity-40 hover:opacity-80'
+                      isActive ? 'opacity-100' : 'opacity-80 hover:opacity-100'
                     }`}
                   >
                     {/* Active Accent Indicator */}
@@ -142,7 +142,7 @@ export default function Process() {
                     <div className="flex flex-col sm:flex-row sm:items-baseline gap-2 sm:gap-8">
                       <span
                         className={`text-sm sm:text-base font-mono font-normal tracking-[0.2em] transition-colors duration-300 ${
-                          isActive ? 'text-coral' : 'text-zinc-500 group-hover:text-zinc-300'
+                          isActive ? 'text-coral' : 'text-zinc-400 group-hover:text-zinc-200'
                         }`}
                       >
                         {stage.number}
@@ -159,7 +159,7 @@ export default function Process() {
 
                     {/* Stage Description */}
                     <div className="sm:pl-16">
-                      <p className="text-sm sm:text-base lg:text-[17px] text-zinc-400 font-normal leading-relaxed max-w-xl">
+                      <p className="text-sm sm:text-base lg:text-[17px] text-zinc-300 font-normal leading-relaxed max-w-xl">
                         {stage.description}
                       </p>
                     </div>

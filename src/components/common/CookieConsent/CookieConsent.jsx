@@ -76,9 +76,9 @@ export default function CookieConsent() {
                 <Cookie className="w-4 h-4" />
               </div>
               <div className="flex flex-col gap-1">
-                <h4 className="text-sm font-medium text-white tracking-wide">
+                <h2 className="text-sm font-medium text-white tracking-wide">
                   Cookie &amp; Privacy Preferences
-                </h4>
+                </h2>
                 <p className="text-xs text-zinc-400 font-normal leading-relaxed">
                   We use essential cookies for core functionality and optional cookies to optimize speed and remember your preferences.
                 </p>

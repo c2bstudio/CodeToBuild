@@ -145,7 +145,7 @@ export default function Contact() {
                 <Phone className="w-3 h-3" />
               </div>
               <div className="flex items-center gap-1.5">
-                <span className="text-[10px] font-mono tracking-wider uppercase text-zinc-500">Call:</span>
+                <span className="text-[10px] font-mono tracking-wider uppercase text-zinc-400">Call:</span>
                 <span className="text-xs sm:text-[13px] font-normal text-zinc-300 group-hover:text-white transition-colors">
                   +91 93619 06840
                 </span>
@@ -161,7 +161,7 @@ export default function Contact() {
                 <Mail className="w-3 h-3" />
               </div>
               <div className="flex items-center gap-1.5">
-                <span className="text-[10px] font-mono tracking-wider uppercase text-zinc-500">Email:</span>
+                <span className="text-[10px] font-mono tracking-wider uppercase text-zinc-400">Email:</span>
                 <span className="text-xs sm:text-[13px] font-normal text-zinc-300 group-hover:text-white transition-colors">
                   hello.c2bstudio@gmail.com
                 </span>

@@ -238,7 +238,7 @@ export default function Services() {
                       {/* Right Column: Sub-Services as clean rows + Mobile Action Link */}
                       <div className="lg:col-span-6 flex flex-col">
                         <div className="mb-1 hidden xs:block">
-                          <span className="text-[10px] sm:text-[11px] font-normal tracking-[0.18em] uppercase text-[#111111]/55">
+                          <span className="text-[10px] sm:text-[11px] font-semibold tracking-[0.18em] uppercase text-[#0B0B0B]/90">
                             Capabilities &amp; Deliverables
                           </span>
                         </div>
@@ -248,9 +248,9 @@ export default function Services() {
                           {service.deliverables.map((item, idx) => (
                             <div
                               key={idx}
-                              className="flex items-center gap-2 text-[11px] sm:text-xs text-[#111111]/75 font-normal"
+                              className="flex items-center gap-2 text-[11px] sm:text-xs text-[#0B0B0B] font-medium"
                             >
-                              <span className="w-1 h-1 rounded-full bg-[#111111]/35 flex-shrink-0" />
+                              <span className="w-1 h-1 rounded-full bg-[#0B0B0B]/60 flex-shrink-0" />
                               <span>{item}</span>
                             </div>
                           ))}

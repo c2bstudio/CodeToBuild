@@ -86,11 +86,11 @@ export default function Footer() {
               className="mt-1 inline-flex items-center gap-2 px-4 py-2 rounded-full border border-white/10 bg-[#121214] hover:bg-[#18181C] hover:border-coral/40 text-xs text-zinc-300 hover:text-white transition-all duration-300 group shadow-sm"
             >
               <span className="font-medium">Share Thoughts On X</span>
-              <span className="text-zinc-500 group-hover:text-white transition-colors">↗</span>
+              <span className="text-zinc-400 group-hover:text-white transition-colors">↗</span>
             </a>
 
             {/* Copyright */}
-            <p className="text-[11px] sm:text-xs text-zinc-500 font-mono tracking-wider pt-2">
+            <p className="text-[11px] sm:text-xs text-zinc-400 font-mono tracking-wider pt-2">
               &copy; {currentYear} C2B STUDIO. All rights reserved.
             </p>
           </div>

@@ -24,11 +24,11 @@ export default {
           border: '#2E2E2E',
         },
         coral: {
-          DEFAULT: '#FA4501',
-          hover: '#E03D00',
-          muted: '#C83600',
-          light: '#FF5C1C',
-          glow: 'rgba(250, 69, 1, 0.35)',
+          DEFAULT: '#D93800', // WCAG AA 4.62:1 contrast with pure white text
+          hover: '#C43200',
+          muted: '#B02D00',
+          light: '#FA4501',
+          glow: 'rgba(217, 56, 0, 0.35)',
         },
         silver: {
           DEFAULT: '#E5E7EB',

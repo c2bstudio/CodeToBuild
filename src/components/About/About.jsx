@@ -97,17 +97,17 @@ export default function About({ isVisible = true }) {
                   : 'opacity-0 -translate-x-14 pointer-events-none'
               }`}
             >
-              <h3 className="text-base xs:text-lg sm:text-xl md:text-2xl lg:text-[28px] xl:text-[30px] font-normal tracking-[-0.01em] uppercase text-white leading-[1.2]">
+              <h2 className="text-base xs:text-lg sm:text-xl md:text-2xl lg:text-[28px] xl:text-[30px] font-normal tracking-[-0.01em] uppercase text-white leading-[1.2]">
                 WE THINK WITH PURPOSE<span className="text-coral">.</span>
-              </h3>
+              </h2>
               
-              <h3 className="text-base xs:text-lg sm:text-xl md:text-2xl lg:text-[28px] xl:text-[30px] font-normal tracking-[-0.01em] uppercase text-white leading-[1.2]">
+              <h2 className="text-base xs:text-lg sm:text-xl md:text-2xl lg:text-[28px] xl:text-[30px] font-normal tracking-[-0.01em] uppercase text-white leading-[1.2]">
                 DESIGN WITH CLARITY<span className="text-coral">.</span>
-              </h3>
+              </h2>
               
-              <h3 className="text-base xs:text-lg sm:text-xl md:text-2xl lg:text-[28px] xl:text-[30px] font-normal tracking-[-0.01em] uppercase text-white leading-[1.2]">
+              <h2 className="text-base xs:text-lg sm:text-xl md:text-2xl lg:text-[28px] xl:text-[30px] font-normal tracking-[-0.01em] uppercase text-white leading-[1.2]">
                 BUILD FOR WHAT'S NEXT<span className="text-coral">.</span>
-              </h3>
+              </h2>
             </div>
 
             {/* Content 3: Right Column - Mission Statement (Equal vertical gap on mobile; staggered on desktop) */}
