@@ -198,13 +198,13 @@ export default function App() {
               {/* Continuous Luminous Light Stream Ribbon */}
               <LightStreamBackground isVisible={isLogoMoved} />
 
-              {/* The Single Continuous Intro Logo Sequence (Composited Transform & Opacity: 0 Layout Shift) */}
+              {/* The Single Continuous Intro Logo Sequence (Glides seamlessly from center to navbar) */}
               <div
-                className={`fixed z-[60] pointer-events-none top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[95vw] sm:w-[88vw] md:w-[85vw] max-w-4xl transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                className={`fixed z-[60] pointer-events-none transition-all duration-1000 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                   isLogoMoved
-                    ? 'scale-[0.88] opacity-0 pointer-events-none'
-                    : 'scale-100 opacity-100'
-                }`}
+                    ? 'top-[28px] sm:top-[32px] left-[32px] sm:left-[90px] md:left-[105px] lg:left-[110px] -translate-y-1/2 translate-x-0 w-[130px] sm:w-[150px] md:w-[165px]'
+                    : 'top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[95vw] sm:w-[88vw] md:w-[85vw] max-w-4xl'
+                } ${isNavLogoActive ? 'opacity-0' : 'opacity-100'}`}
               >
                 <LogoSequence
                   totalFrames={94}
