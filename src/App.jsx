@@ -25,25 +25,9 @@ export default function App() {
   const navigate = useNavigate();
   const isHome = location.pathname === '/';
 
-  // Determine if the intro sequence should be skipped (e.g. refresh while in Services, About, etc.)
-  const checkShouldSkipIntro = useCallback(() => {
-    if (typeof window === 'undefined') return true;
-    if (location.pathname !== '/') return true;
-    // If scrolled down into other sections (e.g. Services, About, Selected Works)
-    if (window.scrollY > 40 || (window.pageYOffset || 0) > 40) return true;
-    // If URL has a section hash (e.g. #services, #about)
-    if (window.location.hash && window.location.hash !== '#home' && window.location.hash !== '#') return true;
-    // If user already completed the intro in this browser session
-    try {
-      if (sessionStorage.getItem('c2b_intro_seen') === 'true') return true;
-    } catch (_) {}
-    return false;
-  }, [location.pathname]);
-
-  const [initialSkip] = useState(checkShouldSkipIntro);
-  const [isLogoMoved, setIsLogoMoved] = useState(initialSkip);
-  const [isBackgroundDisabled, setIsBackgroundDisabled] = useState(initialSkip);
-  const [isNavLogoActive, setIsNavLogoActive] = useState(initialSkip);
+  const [isLogoMoved, setIsLogoMoved] = useState(!isHome);
+  const [isBackgroundDisabled, setIsBackgroundDisabled] = useState(!isHome);
+  const [isNavLogoActive, setIsNavLogoActive] = useState(!isHome);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isNavDark, setIsNavDark] = useState(true);
 
@@ -52,15 +36,23 @@ export default function App() {
     document.body.style.backgroundColor = '#0B0B0B';
     // Register Service Worker for multi-tier asset caching & offline speed
     registerServiceWorker();
-  }, []);
+
+    // Reset scroll to top on homepage refresh so intro is always experienced cleanly from top
+    if (isHome) {
+      if ('scrollRestoration' in window.history) {
+        window.history.scrollRestoration = 'manual';
+      }
+      window.scrollTo(0, 0);
+    }
+  }, [isHome]);
 
   useEffect(() => {
-    if (!isHome || checkShouldSkipIntro()) {
+    if (!isHome) {
       setIsLogoMoved(true);
       setIsBackgroundDisabled(true);
       setIsNavLogoActive(true);
     }
-  }, [isHome, checkShouldSkipIntro]);
+  }, [isHome]);
 
   // If user scrolls while intro is playing, immediately complete intro and dock to navbar
   useEffect(() => {
@@ -71,9 +63,6 @@ export default function App() {
         setIsLogoMoved(true);
         setIsBackgroundDisabled(true);
         setIsNavLogoActive(true);
-        try {
-          sessionStorage.setItem('c2b_intro_seen', 'true');
-        } catch (_) {}
       }
     };
 
@@ -162,10 +151,6 @@ export default function App() {
   }, [isHome, location.state, navigate, scrollToSection]);
 
   const handleSequenceComplete = useCallback(() => {
-    try {
-      sessionStorage.setItem('c2b_intro_seen', 'true');
-    } catch (_) {}
-
     // When final frame is reached, pause for 150ms then smoothly glide the final frame into the navbar
     setTimeout(() => {
       setIsLogoMoved(true);
@@ -214,24 +199,22 @@ export default function App() {
               <LightStreamBackground isVisible={isLogoMoved} />
 
               {/* The Single Continuous Intro Logo Sequence (Composited Transform & Opacity: 0 Layout Shift) */}
-              {!initialSkip && (
-                <div
-                  className={`fixed z-[60] pointer-events-none top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[95vw] sm:w-[88vw] md:w-[85vw] max-w-4xl transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-                    isLogoMoved
-                      ? 'scale-[0.88] opacity-0 pointer-events-none'
-                      : 'scale-100 opacity-100'
-                  }`}
-                >
-                  <LogoSequence
-                    totalFrames={94}
-                    fps={75}
-                    loop={false}
-                    autoPlay={true}
-                    onComplete={handleSequenceComplete}
-                    className="w-full aspect-video"
-                  />
-                </div>
-              )}
+              <div
+                className={`fixed z-[60] pointer-events-none top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[95vw] sm:w-[88vw] md:w-[85vw] max-w-4xl transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                  isLogoMoved
+                    ? 'scale-[0.88] opacity-0 pointer-events-none'
+                    : 'scale-100 opacity-100'
+                }`}
+              >
+                <LogoSequence
+                  totalFrames={94}
+                  fps={75}
+                  loop={false}
+                  autoPlay={true}
+                  onComplete={handleSequenceComplete}
+                  className="w-full aspect-video"
+                />
+              </div>
 
               {/* Global Navigation Header & Drawer */}
               <Navbar
