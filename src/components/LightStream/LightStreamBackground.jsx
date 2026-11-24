@@ -52,8 +52,10 @@ export default function LightStreamBackground({ isVisible = true }) {
     window.addEventListener('scroll', handleScroll, { passive: true });
     handleResize();
 
+    const isMobile = typeof window !== 'undefined' && window.innerWidth < 640;
+
     // Floating micro-particles / luminous embers around the beam (non-white, pure amber & coral)
-    const particleCount = 50;
+    const particleCount = isMobile ? 12 : 50;
     const particles = [];
     for (let i = 0; i < particleCount; i++) {
       particles.push({
@@ -69,8 +71,8 @@ export default function LightStreamBackground({ isVisible = true }) {
       });
     }
 
-    // Airy, low-density strand generator (44 strands with spaced-out breathing room)
-    const strandCount = 44;
+    // Airy, low-density strand generator (44 strands desktop, 14 mobile)
+    const strandCount = isMobile ? 14 : 44;
     const strandConfigs = [];
 
     // Varied non-identical thickness choices (substantive calibers that diffuse into lush blurred glows)
@@ -290,6 +292,8 @@ export default function LightStreamBackground({ isVisible = true }) {
     };
   }, [isVisible]);
 
+  const isMobile = typeof window !== 'undefined' && window.innerWidth < 640;
+
   return (
     <canvas
       ref={canvasRef}
@@ -298,9 +302,9 @@ export default function LightStreamBackground({ isVisible = true }) {
       }`}
       style={{
         background: 'transparent',
-        filter: 'blur(14px)',
+        filter: isMobile ? 'none' : 'blur(14px)',
         transform: 'translate3d(0, 0, 0)',
-        willChange: 'filter',
+        willChange: isMobile ? 'auto' : 'filter',
       }}
     />
   );

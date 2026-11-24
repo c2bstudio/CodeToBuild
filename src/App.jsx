@@ -214,7 +214,7 @@ export default function App() {
                 >
                   <GridMotion
                     items={motionTextItems}
-                    rows={6}
+                    rows={typeof window !== 'undefined' && window.innerWidth < 640 ? 3 : 6}
                     speed={20}
                     direction="alternate"
                     disabled={isBackgroundDisabled}

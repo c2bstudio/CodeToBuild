@@ -28,15 +28,15 @@ export default function LogoSequence({
   }, [onComplete]);
 
   // Progressive frame buffering:
-  // On mobile (<640px), streams alternate frames (frameStep = 2) to cut 50% network payload
-  // and launches playback in <150ms with a lightweight initial buffer.
+  // On mobile (<640px), uses frameStep = 4 (24 frames) at 36 FPS to complete the intro in ~0.7 seconds
+  // and load only ~25 frames total (~700 KB payload, saving 80% bandwidth & CPU).
   useEffect(() => {
     let isCancelled = false;
     const images = new Array(totalFrames);
     imagesRef.current = images;
 
     const isMobile = typeof window !== 'undefined' && window.innerWidth < 640;
-    const frameStep = isMobile ? 2 : 1;
+    const frameStep = isMobile ? 4 : 1;
 
     const loadFrame = (i) => {
       return new Promise((resolve) => {
@@ -52,7 +52,7 @@ export default function LogoSequence({
     };
 
     // Preload an initial buffer (first few frames + final frame) for instantaneous start
-    const INITIAL_BUFFER = isMobile ? Math.min(6, totalFrames) : Math.min(18, totalFrames);
+    const INITIAL_BUFFER = isMobile ? Math.min(8, totalFrames) : Math.min(18, totalFrames);
     const initialBatch = [];
     for (let i = 0; i < INITIAL_BUFFER; i += frameStep) {
       initialBatch.push(loadFrame(i));
@@ -64,8 +64,7 @@ export default function LogoSequence({
       if (isCancelled) return;
       setIsLoaded(true);
 
-      // Controlled concurrency queue: stream remaining frames in 4 parallel slots
-      // to avoid congesting the HTTP connection pool and overwhelming mobile CPU
+      // Controlled concurrency queue: stream remaining frames in 3-4 parallel slots
       const remainingFrames = [];
       for (let i = INITIAL_BUFFER; i < totalFrames - 1; i += frameStep) {
         remainingFrames.push(i);
@@ -100,8 +99,8 @@ export default function LogoSequence({
     if (!ctx) return;
 
     const isMobile = typeof window !== 'undefined' && window.innerWidth < 640;
-    const frameStep = isMobile ? 2 : 1;
-    const targetFps = isMobile ? 32 : fps;
+    const frameStep = isMobile ? 4 : 1;
+    const targetFps = isMobile ? 36 : fps;
     const frameInterval = 1000 / targetFps;
 
     const drawFrame = (index) => {
@@ -139,7 +138,6 @@ export default function LogoSequence({
 
     let animId = 0;
     let lastTime = performance.now();
-    let lastAdvanceTime = performance.now();
 
     // Draw starting frame
     drawFrame(frameIndexRef.current);
@@ -169,18 +167,8 @@ export default function LogoSequence({
             return;
           }
         } else {
-          // If the target frame is loaded, advance immediately
-          const targetImg = imagesRef.current[nextFrame];
-          if (targetImg && targetImg.complete) {
-            frameIndexRef.current = nextFrame;
-            drawFrame(nextFrame);
-            lastAdvanceTime = now;
-          } else if (now - lastAdvanceTime >= frameInterval) {
-            // Smoothly advance without stalling or freezing
-            frameIndexRef.current = nextFrame;
-            drawFrame(nextFrame);
-            lastAdvanceTime = now;
-          }
+          frameIndexRef.current = nextFrame;
+          drawFrame(nextFrame);
         }
       }
 
