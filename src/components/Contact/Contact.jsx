@@ -7,6 +7,7 @@ const SERVICES = [
   'SaaS',
   'CRM & ERP',
   'Websites',
+  'Automations',
 ];
 
 /**

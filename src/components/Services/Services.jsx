@@ -51,7 +51,7 @@ const servicesData = [
     id: 'crm-erp',
     title: 'CRM & ERP',
     category: 'Enterprise · Systems · Workflows',
-    bg: '#FD825B', // Gentle warm coral tone
+    bg: '#FD784F', // Warm coral tone
     description:
       'Custom management software and unified business operating systems that eliminate manual overhead and streamline execution.',
     deliverables: [
@@ -66,7 +66,7 @@ const servicesData = [
     id: 'websites',
     title: 'Websites',
     category: 'Brand Experience · High Performance',
-    bg: '#FE987A', // Softest faded coral tone
+    bg: '#FE8A69', // Gentle warm coral tone
     description:
       'Editorial, high-impact marketing websites engineered with sub-second speeds, bespoke micro-interactions, and 95+ Core Web Vitals.',
     deliverables: [
@@ -75,6 +75,21 @@ const servicesData = [
       'Headless CMS & Dynamic Content',
       'Technical SEO & OpenGraph Architecture',
       'Sub-Second Global Edge Delivery',
+    ],
+  },
+  {
+    id: 'automations',
+    title: 'Automations',
+    category: 'AI Agents · Workflows · Systems',
+    bg: '#FFAE97', // Softest luminous coral tone
+    description:
+      'Building autonomous AI workflows, intelligent bridges between software tools, and automated operational pipelines that eliminate repetitive work.',
+    deliverables: [
+      'Autonomous AI Agents & Decision Pipelines',
+      'Multi-Tool API & Webhook Integrations',
+      'Automated Document & Lead Routing',
+      'CRM, ERP & Database Synchronization',
+      'Custom Background Bots & Event Triggers',
     ],
   },
 ];
@@ -119,24 +134,28 @@ export default function Services() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Sequential bottom-to-top card entry for 5 services:
+  // Sequential bottom-to-top card entry for 6 services:
   // Card 0: resting below headline from the start
-  // Card 1: rises during progress 0.00 -> 0.28
-  // Card 2: begins rising as Card 1 settles: 0.20 -> 0.48
-  // Card 3: begins rising as Card 2 settles: 0.40 -> 0.68
-  // Card 4: begins rising as Card 3 settles: 0.60 -> 0.88
+  // Card 1: rises during progress 0.00 -> 0.22
+  // Card 2: begins rising at 0.16 -> 0.38
+  // Card 3: begins rising at 0.32 -> 0.54
+  // Card 4: begins rising at 0.48 -> 0.70
+  // Card 5: begins rising at 0.64 -> 0.86
+  // Collaboration prompt appears when progress >= 0.86
   const getCardTransform = (index) => {
     if (index === 0) return 'translate3d(0, 0, 0)';
 
     let p = 0;
     if (index === 1) {
-      p = Math.min(1, Math.max(0, progress / 0.28));
+      p = Math.min(1, Math.max(0, progress / 0.22));
     } else if (index === 2) {
-      p = Math.min(1, Math.max(0, (progress - 0.20) / 0.28));
+      p = Math.min(1, Math.max(0, (progress - 0.16) / 0.22));
     } else if (index === 3) {
-      p = Math.min(1, Math.max(0, (progress - 0.40) / 0.28));
+      p = Math.min(1, Math.max(0, (progress - 0.32) / 0.22));
     } else if (index === 4) {
-      p = Math.min(1, Math.max(0, (progress - 0.60) / 0.28));
+      p = Math.min(1, Math.max(0, (progress - 0.48) / 0.22));
+    } else if (index === 5) {
+      p = Math.min(1, Math.max(0, (progress - 0.64) / 0.22));
     }
 
     if (p >= 1) return 'translate3d(0, 0, 0)';
@@ -151,10 +170,10 @@ export default function Services() {
       className="relative w-full bg-transparent text-white pt-2 sm:pt-4 pb-16 sm:pb-28 px-4 sm:px-8 lg:px-16 transition-colors duration-500 overflow-visible"
     >
       <div className="w-full max-w-7xl mx-auto relative z-10">
-        {/* Scroll Stage Container: 220vh-235vh height drives clean sequential stacking across 5 services */}
+        {/* Scroll Stage Container: 250vh-270vh height drives clean sequential stacking across 6 services */}
         <div
           ref={containerRef}
-          className="relative w-full h-[220vh] sm:h-[240vh]"
+          className="relative w-full h-[250vh] sm:h-[270vh]"
         >
           {/* Sticky Stage: Contains the Heading AND the Cards so the Heading stays pinned in the viewport */}
           <div className="services-stage sticky top-[60px] sm:top-[76px] w-full">
@@ -170,7 +189,7 @@ export default function Services() {
             </div>
 
             {/* Cards Stage Container: Positioned directly below the headline */}
-            <div className="relative w-full h-[560px] xs:h-[570px] sm:h-[530px] lg:h-[600px]">
+            <div className="relative w-full h-[600px] xs:h-[610px] sm:h-[570px] lg:h-[640px]">
               {servicesData.map((service, index) => {
                 return (
                   <div
@@ -255,15 +274,15 @@ export default function Services() {
                 );
               })}
 
-              {/* Collaboration Prompt: Appears in place right after the final card docks, below Card 5 with clean, generous spacing and zero overlap */}
+              {/* Collaboration Prompt: Appears in place right after the final card docks, below Card 6 with clean, generous spacing and zero overlap */}
               <div
                 className={`absolute left-0 right-0 lg:max-w-[1040px] xl:max-w-[1060px] lg:mx-auto transition-all duration-500 ease-out ${
-                  progress >= 0.88
+                  progress >= 0.86
                     ? 'opacity-100 translate-y-0 pointer-events-auto'
                     : 'opacity-0 translate-y-2 pointer-events-none'
                 }`}
                 style={{
-                  top: 'calc(var(--prompt-top, 455px))',
+                  top: 'calc(var(--prompt-top, 485px))',
                   zIndex: 25,
                 }}
               >
@@ -293,34 +312,37 @@ export default function Services() {
         {/* Embedded CSS for responsive card top tab offsets & prompt placement */}
         <style>{`
           .services-stage {
-            --prompt-top: 455px;
+            --prompt-top: 485px;
           }
           .services-stage > div:nth-child(2) > div:nth-child(1) { --card-top: 0px; }
-          .services-stage > div:nth-child(2) > div:nth-child(2) { --card-top: 36px; }
-          .services-stage > div:nth-child(2) > div:nth-child(3) { --card-top: 72px; }
-          .services-stage > div:nth-child(2) > div:nth-child(4) { --card-top: 108px; }
-          .services-stage > div:nth-child(2) > div:nth-child(5) { --card-top: 144px; }
+          .services-stage > div:nth-child(2) > div:nth-child(2) { --card-top: 32px; }
+          .services-stage > div:nth-child(2) > div:nth-child(3) { --card-top: 64px; }
+          .services-stage > div:nth-child(2) > div:nth-child(4) { --card-top: 96px; }
+          .services-stage > div:nth-child(2) > div:nth-child(5) { --card-top: 128px; }
+          .services-stage > div:nth-child(2) > div:nth-child(6) { --card-top: 160px; }
 
           @media (min-width: 640px) {
             .services-stage {
-              --prompt-top: 460px;
+              --prompt-top: 495px;
+            }
+            .services-stage > div:nth-child(2) > div:nth-child(1) { --card-top: 0px; }
+            .services-stage > div:nth-child(2) > div:nth-child(2) { --card-top: 44px; }
+            .services-stage > div:nth-child(2) > div:nth-child(3) { --card-top: 88px; }
+            .services-stage > div:nth-child(2) > div:nth-child(4) { --card-top: 132px; }
+            .services-stage > div:nth-child(2) > div:nth-child(5) { --card-top: 176px; }
+            .services-stage > div:nth-child(2) > div:nth-child(6) { --card-top: 220px; }
+          }
+
+          @media (min-width: 1024px) {
+            .services-stage {
+              --prompt-top: 550px;
             }
             .services-stage > div:nth-child(2) > div:nth-child(1) { --card-top: 0px; }
             .services-stage > div:nth-child(2) > div:nth-child(2) { --card-top: 48px; }
             .services-stage > div:nth-child(2) > div:nth-child(3) { --card-top: 96px; }
             .services-stage > div:nth-child(2) > div:nth-child(4) { --card-top: 144px; }
             .services-stage > div:nth-child(2) > div:nth-child(5) { --card-top: 192px; }
-          }
-
-          @media (min-width: 1024px) {
-            .services-stage {
-              --prompt-top: 520px;
-            }
-            .services-stage > div:nth-child(2) > div:nth-child(1) { --card-top: 0px; }
-            .services-stage > div:nth-child(2) > div:nth-child(2) { --card-top: 52px; }
-            .services-stage > div:nth-child(2) > div:nth-child(3) { --card-top: 104px; }
-            .services-stage > div:nth-child(2) > div:nth-child(4) { --card-top: 156px; }
-            .services-stage > div:nth-child(2) > div:nth-child(5) { --card-top: 208px; }
+            .services-stage > div:nth-child(2) > div:nth-child(6) { --card-top: 240px; }
           }
         `}</style>
       </div>

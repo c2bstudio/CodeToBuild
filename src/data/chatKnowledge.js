@@ -18,16 +18,17 @@ export const FAQ_DATABASE = [
     id: "services",
     keywords: ["service", "services", "offer", "provide", "do", "capabilities", "what do you do", "skills", "features"],
     title: "Our Services & Capabilities",
-    response: `At **C2B Studio**, we engineer high-performance software and digital systems. Our 5 core disciplines are:
+    response: `At **C2B Studio**, we engineer high-performance software and digital systems. Our 6 core disciplines are:
 
 1. **Web Applications**: Scalable full-stack systems, dynamic user portals, and responsive cloud applications.
 2. **Mobile App Development**: Cross-platform iOS & Android mobile applications built with native performance.
 3. **SaaS**: Multi-tenant architectures, subscription billing, onboarding flows, and cloud infrastructure.
 4. **CRM & ERP**: Tailor-made business management systems, automated pipelines, and operational tools.
 5. **Websites**: Editorial, high-speed marketing websites with micro-interactions and 95+ Core Web Vitals.
+6. **Automations**: Autonomous AI agents, intelligent multi-tool workflows, and automated operational pipelines.
 
 Would you like more details on any specific service?`,
-    followUpOptions: ["Tell me about Web Applications", "Tell me about SaaS", "Tell me about Mobile Apps", "Schedule a meeting"],
+    followUpOptions: ["Tell me about Web Applications", "Tell me about Automations", "Tell me about SaaS", "Schedule a meeting"],
   },
   {
     id: "web-applications",
@@ -89,6 +90,18 @@ Every web app is built for sub-second speeds, smooth workflows, and reliable clo
 * **Headless CMS**: Instant content editing with Sanity, Strapi, or Contentful without writing code.
 * **Technical SEO**: Complete schema markup, OpenGraph social cards, and search optimization.`,
     followUpOptions: ["Tell me about Web Applications", "What is your typical timeline?", "Schedule a meeting"],
+  },
+  {
+    id: "automations",
+    keywords: ["automation", "automations", "ai agents", "workflow", "workflows", "bots", "n8n", "zapier", "ai automation"],
+    title: "Automations & AI Systems",
+    response: `We architect autonomous AI workflows and intelligent system integrations:
+
+* **Autonomous AI Agents**: Multi-agent pipelines capable of reasoning, document parsing, and execution.
+* **Workflow Automation**: Connecting CRM, ERP, and communication tools via high-reliability webhooks.
+* **Document & Data Extraction**: Automated unstructured file processing and lead enrichment.
+* **Custom Daemons**: Python event triggers and background task workers with automated error fallbacks.`,
+    followUpOptions: ["Tell me about Web Applications", "Tell me about SaaS", "Schedule a meeting"],
   },
   {
     id: "pricing",

@@ -105,6 +105,7 @@ const CATEGORIES = [
   'SaaS',
   'CRM & ERP',
   'Websites',
+  'Automations',
 ];
 
 export default function ProjectsPage() {

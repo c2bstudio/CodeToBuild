@@ -339,6 +339,73 @@ const SERVICES_CATALOG = {
       },
     ],
   },
+
+  automations: {
+    id: 'automations',
+    title: 'Automations',
+    category: 'AI Agents · Workflows · Systems',
+    color: '#FFAE97',
+    headline: 'Autonomous AI agents and intelligent workflows that eliminate operational bottlenecks.',
+    description:
+      'We build end-to-end automation infrastructure that connects your software stack, deploys autonomous AI agents for complex business tasks, and automates repetitive data operations with precision and reliability.',
+    techStack: ['Python', 'LangChain', 'OpenAI / Claude APIs', 'n8n', 'Zapier', 'PostgreSQL', 'Docker', 'Webhooks'],
+    deliverables: [
+      'Autonomous AI Agent Architecture & Multi-Agent Pipelines',
+      'Multi-Platform API, Webhook & Database Synchronizations',
+      'Automated Document Extraction, Parsing & Lead Enrichment',
+      'Intelligent Customer Support & Dispatch Automation Bots',
+      'CRM, ERP & Billing Workflow Trigger Systems',
+      'Automated Error Handling, Fallbacks & Alerting',
+      'Custom Python Background Daemons & Scheduled Workers',
+      'Self-Hosted or Cloud-Native Secure Execution Environments',
+    ],
+    solutions: [
+      {
+        name: 'Intelligent Workflow Automation',
+        badge: 'Immediate Efficiency',
+        turnaround: '1 — 2 weeks',
+        description: 'Connect disparate apps and eliminate manual data entry with robust, fault-tolerant webhook workflows and instant notifications.',
+        features: [
+          'Multi-app workflow mapping & webhook triggers',
+          'Automated lead intake, qualification, and routing',
+          'CRM, Slack, and email bi-directional synchronization',
+          'Document parsing and invoice data extraction',
+          'Automated error notifications and replay queues',
+          'Comprehensive workflow documentation & team handover',
+        ],
+      },
+      {
+        name: 'Autonomous AI Agent System',
+        badge: 'Next-Gen Operations',
+        popular: true,
+        turnaround: '3 — 5 weeks',
+        description: 'Deploy specialized AI agents capable of reasoning, reading internal documents, making decisions, and executing multi-step business tasks.',
+        features: [
+          'Custom LLM agent architecture with tool-calling capabilities',
+          'Internal knowledge base & document retrieval (RAG)',
+          'Automated customer support or sales triage agents',
+          'Structured JSON extraction from unstructured documents',
+          'Human-in-the-loop review and approval guardrails',
+          'Full observability, prompt tracking, and safety filters',
+          '60 days of continuous model tuning and hypercare',
+        ],
+      },
+      {
+        name: 'Enterprise Automation Retainer',
+        badge: 'Ongoing Scaling',
+        turnaround: 'Continuous delivery',
+        description: 'A dedicated automation engineering partner to continuously audit, build, optimize, and maintain automated pipelines across your company.',
+        features: [
+          'Ongoing business process automation audits',
+          'Custom integration bridges for internal software',
+          'Proactive webhook uptime and rate limit monitoring',
+          'Security hardening and token rotation routines',
+          'Dedicated senior automation engineer on call',
+          'Flexible monthly cadence with zero long-term lock-in',
+        ],
+      },
+    ],
+  },
 };
 
 export default function ServicesPage() {
