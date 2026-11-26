@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { findBestMatch, QUICK_STARTER_PROMPTS } from './chatKnowledge';
+import { dispatchLead, openScheduleModal } from '../../lib/leadAutomation';
 
 /**
  * ChatBot Component for C2B Studio
@@ -26,9 +27,28 @@ export default function ChatBot({ isVisible = true }) {
   const [leadMode, setLeadMode] = useState(false);
   const [leadData, setLeadData] = useState({ name: '', email: '', message: '' });
   const [leadSubmitted, setLeadSubmitted] = useState(false);
+  const [showNudge, setShowNudge] = useState(false);
 
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
+
+  // Proactive nudge after 22s if chat hasn't been opened or dismissed
+  useEffect(() => {
+    if (isOpen) {
+      setShowNudge(false);
+      return;
+    }
+    try {
+      if (sessionStorage.getItem('c2b_chat_nudge_dismissed') === 'true') return;
+    } catch {
+      // ignore
+    }
+
+    const timer = setTimeout(() => {
+      setShowNudge(true);
+    }, 22000);
+    return () => clearTimeout(timer);
+  }, [isOpen]);
 
   // Auto-scroll to bottom whenever messages update
   const scrollToBottom = () => {
@@ -56,6 +76,28 @@ export default function ChatBot({ isVisible = true }) {
     setMessages((prev) => [...prev, userMessage]);
     setInputText('');
     setIsTyping(true);
+
+    // Direct booking modal trigger when user asks to schedule a call
+    if (
+      query.toLowerCase().includes('schedule a discovery call') ||
+      query.toLowerCase().includes('book a call')
+    ) {
+      setTimeout(() => {
+        setIsTyping(false);
+        openScheduleModal('Web Applications');
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: Date.now() + 1,
+            sender: 'bot',
+            text: "I've opened our **15-Min Discovery Call Scheduler** for you! Pick any open slot that works best, or leave your details right here.",
+            options: ["Leave my contact details", "What services do you provide?"],
+            timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          },
+        ]);
+      }, 350);
+      return;
+    }
 
     // If user clicked or typed lead contact
     if (query.toLowerCase().includes("leave my contact") || query.toLowerCase().includes("contact details")) {
@@ -99,45 +141,12 @@ export default function ChatBot({ isVisible = true }) {
     setLeadSubmitted(true);
     setLeadMode(false);
 
-    const leadPayload = {
+    await dispatchLead({
       name: leadData.name,
       email: leadData.email,
       message: leadData.message || 'Discovery consultation request from AI Chatbot',
       source: 'C2B Studio Floating AI ChatBot',
-      timestamp: new Date().toISOString(),
-      recipient: 'hello.c2bstudio@gmail.com',
-    };
-
-    // 1. Save lead in localStorage for persistence
-    try {
-      const existingLeads = JSON.parse(localStorage.getItem('c2b_leads') || '[]');
-      existingLeads.unshift(leadPayload);
-      localStorage.setItem('c2b_leads', JSON.stringify(existingLeads));
-    } catch {
-      // Ignore storage errors
-    }
-
-    // 2. Direct Web3Forms delivery to hello.c2bstudio@gmail.com
-    const accessKey = import.meta.env.VITE_WEB3FORMS_KEY || 'c3bca1c8-600d-4ebf-ab37-576296b040c7';
-    if (accessKey) {
-      try {
-        await fetch('https://api.web3forms.com/submit', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Accept: 'application/json',
-          },
-          body: JSON.stringify({
-            access_key: accessKey,
-            subject: `ChatBot Lead: ${leadData.name} (${leadData.email})`,
-            from_name: 'C2B Studio AI Assistant',
-            ...leadPayload,
-          }),
-        });
-      } catch {
-        // network fallback
-      }
-    }
+    });
 
     setTimeout(() => {
       setMessages((prev) => [
@@ -194,7 +203,36 @@ export default function ChatBot({ isVisible = true }) {
       {/* =========================================================================
           FLOATING LAUNCHER BUTTON (Bottom-Right)
          ========================================================================= */}
-      <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 flex items-center pointer-events-auto">
+      <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 flex items-center gap-2.5 pointer-events-auto">
+        {showNudge && !isOpen && (
+          <div className="hidden sm:flex items-center gap-2 px-3.5 py-2 rounded-full bg-[#16161A]/95 border border-white/15 backdrop-blur-xl shadow-xl text-xs text-zinc-200 animate-fadeIn">
+            <button
+              type="button"
+              onClick={() => {
+                setShowNudge(false);
+                setIsOpen(true);
+              }}
+              className="hover:text-coral transition-colors cursor-pointer whitespace-nowrap"
+            >
+              Need a timeline or estimate? <span className="text-coral font-medium">Ask me →</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setShowNudge(false);
+                try {
+                  sessionStorage.setItem('c2b_chat_nudge_dismissed', 'true');
+                } catch {
+                  // ignore
+                }
+              }}
+              className="text-zinc-500 hover:text-white cursor-pointer"
+              aria-label="Dismiss chat prompt"
+            >
+              ✕
+            </button>
+          </div>
+        )}
         {/* Circular Floating Action Button: Reduced size on mobile (w-11 h-11), larger icon (w-7.5 h-7.5) */}
         <button
           type="button"

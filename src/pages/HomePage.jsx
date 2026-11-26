@@ -5,6 +5,7 @@ import Services from '../components/Services/Services';
 import SelectedWorks from '../components/SelectedWorks/SelectedWorks';
 import Process from '../components/Process/Process';
 import FAQ from '../components/FAQ/FAQ';
+import LeadMagnetBanner from '../components/LeadConversion/LeadMagnetBanner';
 import Contact from '../components/Contact/Contact';
 import Footer from '../components/Footer/Footer';
 
@@ -31,6 +32,7 @@ export default function HomePage({ isVisible = true }) {
       <SelectedWorks />
       <Process />
       <FAQ />
+      <LeadMagnetBanner />
       <Contact />
       <Footer />
     </main>

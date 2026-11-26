@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Phone, Mail, ArrowRight, CheckCircle2, ChevronDown, Check } from 'lucide-react';
+import { dispatchLead } from '../../lib/leadAutomation';
 
 const SERVICES = [
   'Web Applications',
@@ -47,46 +48,14 @@ export default function Contact() {
     e.preventDefault();
     setIsSubmitting(true);
 
-    const leadPayload = {
-      ...formData,
-      timestamp: new Date().toISOString(),
-      recipient: 'hello.c2bstudio@gmail.com',
-    };
-
-    // 1. Safeguard: store lead in localStorage so no inquiry is ever lost
-    try {
-      const existing = JSON.parse(localStorage.getItem('c2b_studio_leads') || '[]');
-      existing.unshift(leadPayload);
-      localStorage.setItem('c2b_studio_leads', JSON.stringify(existing));
-    } catch {
-      // ignore storage errors
-    }
-
-    // 2. Direct Web3Forms delivery to hello.c2bstudio@gmail.com
-    const accessKey = import.meta.env.VITE_WEB3FORMS_KEY || 'c3bca1c8-600d-4ebf-ab37-576296b040c7';
-    if (accessKey) {
-      try {
-        await fetch('https://api.web3forms.com/submit', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Accept: 'application/json',
-          },
-          body: JSON.stringify({
-            access_key: accessKey,
-            subject: `New Project Inquiry from ${formData.name} (${formData.service})`,
-            from_name: 'C2B Studio Client Portal',
-            name: formData.name,
-            phone: formData.phone,
-            email: formData.email,
-            service: formData.service,
-            message: formData.message,
-          }),
-        });
-      } catch {
-        // network fallback
-      }
-    }
+    await dispatchLead({
+      name: formData.name,
+      phone: formData.phone,
+      email: formData.email,
+      service: formData.service,
+      source: 'Contact Section Form',
+      message: formData.message,
+    });
 
     setIsSubmitting(false);
     setSubmitted(true);

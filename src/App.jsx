@@ -18,7 +18,11 @@ import LogoSequence from './components/LogoSequence/LogoSequence';
 import LightStreamBackground from './components/LightStream/LightStreamBackground';
 const ChatBot = React.lazy(() => import('./components/ChatBot/ChatBot'));
 const CookieConsent = React.lazy(() => import('./components/common/CookieConsent/CookieConsent'));
+const ScheduleMeetingModal = React.lazy(() => import('./components/LeadConversion/ScheduleMeetingModal'));
+const ProjectEstimatorModal = React.lazy(() => import('./components/LeadConversion/ProjectEstimatorModal'));
+const ExitIntentModal = React.lazy(() => import('./components/LeadConversion/ExitIntentModal'));
 import { registerServiceWorker } from './lib/registerServiceWorker';
+import { captureAttribution } from './lib/leadAutomation';
 
 export default function App() {
   const location = useLocation();
@@ -44,6 +48,8 @@ export default function App() {
     document.body.style.backgroundColor = '#0B0B0B';
     // Register Service Worker for multi-tier asset caching & offline speed
     registerServiceWorker();
+    // Capture UTM / referral attribution on first landing
+    captureAttribution();
 
     // Reset scroll to top on homepage refresh so intro is always experienced cleanly from top
     if (isHome) {
@@ -273,10 +279,18 @@ export default function App() {
         {/* DEDICATED ROUTE-LEVEL PAGES */}
         <Route path="/about" element={<AboutPage />} />
         <Route path="/services" element={<ServicesPage />} />
+        <Route path="/services/:serviceSlug" element={<ServicesPage />} />
         <Route path="/services-pricing" element={<ServicesPage />} />
         <Route path="/projects" element={<ProjectsPage />} />
         <Route path="/contact" element={<ContactPage />} />
       </Routes>
+      </React.Suspense>
+
+      {/* Conversion & Lead Automation Modals (Lazy-loaded, 0 initial bundle impact) */}
+      <React.Suspense fallback={null}>
+        <ScheduleMeetingModal />
+        <ProjectEstimatorModal />
+        <ExitIntentModal />
       </React.Suspense>
 
       {/* Floating AI ChatBot (Isolated boundary to prevent page re-render) */}

@@ -81,7 +81,7 @@ export default function Process() {
             <div className="lg:sticky lg:top-24 flex flex-col gap-6 sm:gap-8 z-10">
               {/* Section Tag */}
               <div className="text-xs sm:text-[13px] font-bold tracking-[0.25em] uppercase text-coral select-none">
-                OUR PROCESS / 01—05
+                OUR PROCESS
               </div>
 
               {/* Headline */}

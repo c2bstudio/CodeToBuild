@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Check, Sparkles, Clock, ShieldCheck, Zap, Layers, Code, Bot, TrendingUp, Phone, Mail, Globe, Smartphone, Cloud, Database, Cpu } from 'lucide-react';
 import Footer from '../components/Footer/Footer';
 import LightStreamBackground from '../components/LightStream/LightStreamBackground';
@@ -409,8 +409,9 @@ const SERVICES_CATALOG = {
 };
 
 export default function ServicesPage() {
+  const { serviceSlug } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
-  const initialService = searchParams.get('service') || 'web-applications';
+  const initialService = serviceSlug || searchParams.get('service') || 'web-applications';
   const [selectedServiceId, setSelectedServiceId] = useState(
     SERVICES_CATALOG[initialService] ? initialService : 'web-applications'
   );
@@ -432,11 +433,11 @@ export default function ServicesPage() {
   }, []);
 
   useEffect(() => {
-    const serviceFromUrl = searchParams.get('service');
+    const serviceFromUrl = serviceSlug || searchParams.get('service');
     if (serviceFromUrl && SERVICES_CATALOG[serviceFromUrl]) {
       setSelectedServiceId(serviceFromUrl);
     }
-  }, [searchParams]);
+  }, [serviceSlug, searchParams]);
 
   const activeService = SERVICES_CATALOG[selectedServiceId] || SERVICES_CATALOG['web-applications'];
 
