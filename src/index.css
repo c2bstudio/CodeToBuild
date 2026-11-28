@@ -5,7 +5,7 @@
 @tailwind utilities;
 
 :root {
-  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Montserrat', system-ui, -apple-system, sans-serif;
   --color-obsidian: #0B0B0B;
   --color-home-bg: #EDDACC;
   --color-charcoal: #1F1F1F;

@@ -59,16 +59,16 @@ export default function LeadMagnetBanner() {
 
             <div className="flex flex-wrap items-start gap-6 sm:gap-10 pt-2">
               <div className="min-w-0">
-                <div className="text-xl sm:text-2xl font-semibold text-white whitespace-nowrap">95+</div>
-                <div className="text-xs text-zinc-400 mt-0.5">Target Web Vitals</div>
+                <div className="text-xl sm:text-2xl font-mono font-medium text-white whitespace-nowrap">95+</div>
+                <div className="text-[11px] font-mono uppercase tracking-[0.14em] text-zinc-400 mt-0.5">Target Web Vitals</div>
               </div>
               <div className="min-w-0">
-                <div className="text-xl sm:text-2xl font-semibold text-coral whitespace-nowrap">&lt; 24h</div>
-                <div className="text-xs text-zinc-400 mt-0.5">Audit Turnaround</div>
+                <div className="text-xl sm:text-2xl font-mono font-medium text-coral whitespace-nowrap">&lt; 24h</div>
+                <div className="text-[11px] font-mono uppercase tracking-[0.14em] text-zinc-400 mt-0.5">Audit Turnaround</div>
               </div>
               <div className="min-w-0">
-                <div className="text-xl sm:text-2xl font-semibold text-white whitespace-nowrap">100%</div>
-                <div className="text-xs text-zinc-400 mt-0.5">Zero Obligation</div>
+                <div className="text-xl sm:text-2xl font-mono font-medium text-white whitespace-nowrap">100%</div>
+                <div className="text-[11px] font-mono uppercase tracking-[0.14em] text-zinc-400 mt-0.5">Zero Obligation</div>
               </div>
             </div>
           </div>

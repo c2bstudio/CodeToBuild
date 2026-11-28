@@ -179,11 +179,11 @@ export default function Services() {
           <div className="services-stage sticky top-[60px] sm:top-[76px] w-full">
             {/* Sticky Section Header: Stays locked in viewport above cards */}
             <div className="flex flex-col mb-4 sm:mb-6">
-              <span className="text-xs sm:text-[13px] font-bold tracking-[0.2em] uppercase text-coral select-none mb-[44px] xs:mb-[48px] lg:mb-3.5">
+              <span className="text-xs sm:text-[13px] font-mono font-bold tracking-[0.2em] uppercase text-coral select-none mb-[44px] xs:mb-[48px] lg:mb-3.5">
                 SERVICES
               </span>
 
-              <h2 className="text-lg xs:text-xl sm:text-3xl lg:text-[34px] font-medium tracking-tight text-white uppercase leading-[1.14] max-w-4xl">
+              <h2 className="text-lg xs:text-xl sm:text-3xl lg:text-[34px] font-normal tracking-tight text-white uppercase leading-[1.14] max-w-4xl">
                 Transforming visions into captivating digital experiences.
               </h2>
             </div>
@@ -226,7 +226,7 @@ export default function Services() {
                         {/* Desktop Action Link: Kept in left column */}
                         <Link
                           to={`/services?service=${service.id}`}
-                          className="hidden lg:inline-flex items-center gap-1.5 text-xs text-[#111111] hover:text-black transition-colors group/cta uppercase tracking-wider select-none font-normal"
+                          className="hidden lg:inline-flex items-center gap-1.5 text-xs font-mono text-[#111111] hover:text-black transition-colors group/cta uppercase tracking-[0.18em] select-none font-normal"
                         >
                           <span>Explore {service.title}</span>
                           <span className="transition-transform duration-300 group-hover/cta:translate-x-1 group-hover/cta:-translate-y-0.5">
@@ -260,7 +260,7 @@ export default function Services() {
                         <div className="mt-3 xs:mt-3.5 sm:mt-4 pt-1 lg:hidden">
                           <Link
                             to={`/services?service=${service.id}`}
-                            className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs text-[#111111] hover:text-black transition-colors group/cta uppercase tracking-wider select-none font-medium"
+                            className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-mono text-[#111111] hover:text-black transition-colors group/cta uppercase tracking-[0.18em] select-none font-medium"
                           >
                             <span>Explore {service.title}</span>
                             <span className="transition-transform duration-300 group-hover/cta:translate-x-1 group-hover/cta:-translate-y-0.5">
@@ -288,7 +288,7 @@ export default function Services() {
               >
                 <div className="w-full pt-3 sm:pt-3.5 border-t border-white/15 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 sm:gap-6">
                   <div className="flex flex-col">
-                    <span className="text-[10px] sm:text-[11px] font-normal uppercase tracking-[0.2em] text-white/60 mb-0.5">
+                    <span className="text-[10px] sm:text-[11px] font-mono font-normal uppercase tracking-[0.2em] text-white/60 mb-0.5">
                       HAVE A VISION IN MIND?
                     </span>
                     <p className="text-sm sm:text-base lg:text-lg font-normal text-white leading-snug">

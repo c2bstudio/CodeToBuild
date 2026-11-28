@@ -54,7 +54,7 @@ export default function About({ isVisible = true }) {
         
         {/* Top Header: Clean "ABOUT" tag anchored at top with 35px top spacing on mobile */}
         <div className="w-full flex items-center justify-start pt-0 sm:pt-2 mb-8 xs:mb-10 sm:mb-6">
-          <div className="text-xs sm:text-[13px] font-bold tracking-[0.2em] uppercase text-coral select-none">
+          <div className="text-xs sm:text-[13px] font-mono font-bold tracking-[0.2em] uppercase text-coral select-none">
             ABOUT
           </div>
         </div>
@@ -119,7 +119,7 @@ export default function About({ isVisible = true }) {
               }`}
             >
               <div className="pl-0 sm:pl-4 py-0.5 sm:py-1">
-                <span className="block text-xs sm:text-[13px] font-bold tracking-widest uppercase text-coral mb-1.5 sm:mb-2">
+                <span className="block text-xs sm:text-[13px] font-mono font-bold tracking-[0.2em] uppercase text-coral mb-1.5 sm:mb-2">
                   OUR MISSION
                 </span>
                 <p className="text-[13px] xs:text-sm sm:text-[15px] md:text-base text-white/80 font-normal leading-relaxed">

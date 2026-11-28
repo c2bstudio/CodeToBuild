@@ -70,7 +70,7 @@ export default function FAQ() {
             
             {/* Tag */}
             <div className="mb-3 sm:mb-4 select-none">
-              <span className="text-xs sm:text-[13px] font-bold tracking-[0.25em] uppercase text-coral">
+              <span className="text-xs sm:text-[13px] font-mono font-bold tracking-[0.25em] uppercase text-coral">
                 BEFORE WE BEGIN
               </span>
             </div>
