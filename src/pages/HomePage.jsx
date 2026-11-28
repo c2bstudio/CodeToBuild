@@ -1,4 +1,5 @@
 import React from 'react';
+import { usePageMeta } from '../lib/seo';
 import Hero from '../components/Hero/Hero';
 import About from '../components/About/About';
 import Services from '../components/Services/Services';
@@ -22,6 +23,13 @@ import Footer from '../components/Footer/Footer';
  * - Footer (Wordmark & legal modals)
  */
 export default function HomePage({ isVisible = true }) {
+  usePageMeta({
+    title: 'C2B Studio | Next-Gen Tech Innovation',
+    description:
+      'C2B Studio (Code2Build) engineers high-performance web applications, cross-platform mobile apps, scalable SaaS platforms, custom CRM & ERP systems, and AI workflow automations.',
+    path: '/',
+  });
+
   return (
     <main className={`relative w-full pt-14 sm:pt-16 min-h-screen flex flex-col transition-opacity duration-500 ease-out ${
       isVisible ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'

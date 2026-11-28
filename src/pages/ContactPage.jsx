@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Phone, Mail, Check, MessageSquare, Clock, ShieldCheck } from 'lucide-react';
 import Footer from '../components/Footer/Footer';
 import LightStreamBackground from '../components/LightStream/LightStreamBackground';
+import { usePageMeta } from '../lib/seo';
 
 const SERVICES_LIST = [
   'Web Applications',
@@ -14,6 +15,21 @@ const SERVICES_LIST = [
 ];
 
 export default function ContactPage() {
+  usePageMeta({
+    title: 'Contact C2B Studio | Start a Project or Book a Strategy Call',
+    description:
+      'Get in touch with C2B Studio (Code2Build) for custom web applications, mobile apps, SaaS MVPs, CRM/ERP systems, and AI workflow automations. 24-hour response guarantee.',
+    path: '/contact',
+    schema: {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://c2b-studio.vercel.app/' },
+        { '@type': 'ListItem', position: 2, name: 'Contact', item: 'https://c2b-studio.vercel.app/contact' },
+      ],
+    },
+  });
+
   const [formData, setFormData] = useState({
     name: '',
     phone: '',

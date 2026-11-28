@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ExternalLink, ArrowLeft, ArrowRight, Sparkles, Code2, Globe, Cpu, Layers } from 'lucide-react';
 import Footer from '../components/Footer/Footer';
 import LightStreamBackground from '../components/LightStream/LightStreamBackground';
+import { usePageMeta } from '../lib/seo';
 
 const ALL_PROJECTS = [
   {
@@ -109,6 +110,21 @@ const CATEGORIES = [
 ];
 
 export default function ProjectsPage() {
+  usePageMeta({
+    title: 'Selected Projects & Case Studies | C2B Studio (Code2Build)',
+    description:
+      'Explore production web applications, 3D interactive websites, SaaS platforms, and custom software built by C2B Studio.',
+    path: '/projects',
+    schema: {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://c2b-studio.vercel.app/' },
+        { '@type': 'ListItem', position: 2, name: 'Projects', item: 'https://c2b-studio.vercel.app/projects' },
+      ],
+    },
+  });
+
   const [activeCategory, setActiveCategory] = useState('All');
 
   useEffect(() => {

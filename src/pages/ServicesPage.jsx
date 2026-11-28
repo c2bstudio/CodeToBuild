@@ -3,6 +3,7 @@ import { Link, useSearchParams, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Check, Sparkles, Clock, ShieldCheck, Zap, Layers, Code, Bot, TrendingUp, Phone, Mail, Globe, Smartphone, Cloud, Database, Cpu } from 'lucide-react';
 import Footer from '../components/Footer/Footer';
 import LightStreamBackground from '../components/LightStream/LightStreamBackground';
+import { usePageMeta } from '../lib/seo';
 
 const SERVICES_CATALOG = {
   'web-applications': {
@@ -440,6 +441,37 @@ export default function ServicesPage() {
   }, [serviceSlug, searchParams]);
 
   const activeService = SERVICES_CATALOG[selectedServiceId] || SERVICES_CATALOG['web-applications'];
+
+  usePageMeta({
+    title: `${activeService.title} | C2B Studio (Code2Build)`,
+    description: `${activeService.headline} ${activeService.description}`,
+    path: `/services/${activeService.id}`,
+    schema: {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'Service',
+          name: activeService.title,
+          serviceType: activeService.category,
+          description: activeService.description,
+          provider: {
+            '@type': 'Organization',
+            name: 'C2B Studio',
+            url: 'https://c2b-studio.vercel.app/',
+          },
+          url: `https://c2b-studio.vercel.app/services/${activeService.id}`,
+        },
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://c2b-studio.vercel.app/' },
+            { '@type': 'ListItem', position: 2, name: 'Services', item: 'https://c2b-studio.vercel.app/services' },
+            { '@type': 'ListItem', position: 3, name: activeService.title, item: `https://c2b-studio.vercel.app/services/${activeService.id}` },
+          ],
+        },
+      ],
+    },
+  });
 
   const handleSelectService = (id) => {
     setSelectedServiceId(id);

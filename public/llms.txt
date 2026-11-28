@@ -1,0 +1,26 @@
+# C2B Studio (Code2Build)
+
+> C2B Studio (also known as Code2Build) is a software engineering and digital product studio specializing in high-performance web applications, cross-platform mobile apps, multi-tenant SaaS platforms, custom CRM & ERP systems, modern websites, and AI workflow automations.
+
+## Core Identity
+- **Studio Name:** C2B Studio (Code2Build)
+- **Website:** https://c2b-studio.vercel.app/
+- **Email:** hello.c2bstudio@gmail.com
+- **Phone / WhatsApp:** +91 93619 06840
+- **Tagline:** You think it. We make it real.
+
+## Services & Capabilities
+- [Web Applications](https://c2b-studio.vercel.app/services/web-applications): Full-stack React & Next.js platforms, client portals, role-based access control (RBAC), REST & GraphQL APIs, and cloud-native PostgreSQL architectures.
+- [Mobile App Development](https://c2b-studio.vercel.app/services/mobile-apps): Cross-platform iOS & Android applications built with React Native & Expo, offline-first sync, and native device integrations.
+- [SaaS Platforms & MVPs](https://c2b-studio.vercel.app/services/saas): Multi-tenant SaaS engineering, Stripe subscription billing, workspace management, and webhook engines.
+- [CRM & ERP Systems](https://c2b-studio.vercel.app/services/crm-erp): Custom enterprise operations software, inventory & pipeline tracking, automated invoicing, and third-party ERP sync.
+- [Websites](https://c2b-studio.vercel.app/services/websites): Sub-second brand websites engineered for 95+ Core Web Vitals, interactive 3D/motion experiences, headless CMS, and technical SEO.
+- [AI & Workflow Automations](https://c2b-studio.vercel.app/services/automations): Autonomous AI agents, n8n/webhook integrations, automated lead routing, and CRM/ERP synchronization.
+
+## Key Pages & Resources
+- [Home](https://c2b-studio.vercel.app/): Overview, 3D showcase, process, FAQ, and free site audit / MVP blueprint.
+- [About C2B Studio](https://c2b-studio.vercel.app/about): Engineering philosophy, reliability targets (99.9% uptime, <1s edge response), and 100% IP transfer.
+- [Selected Projects](https://c2b-studio.vercel.app/projects): Portfolio including Orbenyx Technologies and Prathap Creative Development.
+- [Contact & Discovery Call](https://c2b-studio.vercel.app/contact): Direct project inquiry portal and 30-minute Google Meet strategy call booking.
+- [SaaS & MVP Launch Blueprint (PDF)](https://c2b-studio.vercel.app/C2B-Studio-SaaS-MVP-Blueprint.pdf): Free 2-page founder playbook covering scope prioritization, architecture, performance, and launch readiness.
+- [Full AI Context](https://c2b-studio.vercel.app/llms-full.txt): Detailed service specifications, 5-stage process, and FAQ answers.

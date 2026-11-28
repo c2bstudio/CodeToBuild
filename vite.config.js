@@ -5,15 +5,23 @@ import { fileURLToPath } from 'url'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
-// Lightweight plugin to eliminate render-blocking CSS warning in Lighthouse
+// Lightweight plugin to eliminate render-blocking CSS warning in Lighthouse & inject GSC token if set
 function nonBlockingCss() {
   return {
     name: 'non-blocking-css',
     transformIndexHtml(html) {
-      return html.replace(
+      let out = html.replace(
         /<link rel="stylesheet" crossorigin href="([^"]+)">/g,
         '<link rel="preload" href="$1" as="style"><link rel="stylesheet" href="$1" media="print" onload="this.media=\'all\'"><noscript><link rel="stylesheet" href="$1"></noscript>'
       );
+      const gscToken = process.env.VITE_GSC_VERIFICATION;
+      if (gscToken) {
+        out = out.replace(
+          '</head>',
+          `  <meta name="google-site-verification" content="${gscToken}" />\n  </head>`
+        );
+      }
+      return out;
     },
   };
 }

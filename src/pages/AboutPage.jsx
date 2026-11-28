@@ -3,8 +3,24 @@ import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Sparkles, Shield, Cpu, Target, Compass, Award } from 'lucide-react';
 import Footer from '../components/Footer/Footer';
 import LightStreamBackground from '../components/LightStream/LightStreamBackground';
+import { usePageMeta } from '../lib/seo';
 
 export default function AboutPage() {
+  usePageMeta({
+    title: 'About C2B Studio (Code2Build) | Engineering Philosophy & Standards',
+    description:
+      'Learn how C2B Studio engineers 99.9% uptime software, sub-second global web experiences, and 100% client-owned IP across SaaS, mobile apps, and AI automations.',
+    path: '/about',
+    schema: {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://c2b-studio.vercel.app/' },
+        { '@type': 'ListItem', position: 2, name: 'About', item: 'https://c2b-studio.vercel.app/about' },
+      ],
+    },
+  });
+
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);

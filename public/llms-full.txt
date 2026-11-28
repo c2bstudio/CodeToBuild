@@ -1,0 +1,69 @@
+# C2B Studio (Code2Build) — Comprehensive Studio Reference
+
+C2B Studio (Code2Build) is a creative software and digital innovation studio that designs, engineers, and scales production software for startups and growing enterprises.
+
+- **Official URL:** https://c2b-studio.vercel.app/
+- **Contact Email:** hello.c2bstudio@gmail.com
+- **Phone / WhatsApp:** +91 93619 06840
+- **Source Code & IP:** 100% ownership transferred to clients upon delivery.
+- **Performance Standard:** Engineered for 95+ Lighthouse Core Web Vitals, sub-second global edge delivery, and 0.000 Cumulative Layout Shift.
+
+---
+
+## Detailed Service Offerings
+
+### 1. Web Applications (`/services/web-applications`)
+Engineering resilient, high-speed web applications with cloud-native backends and fluid, interactive user experiences.
+- **Tech Stack:** React, Next.js, Node.js, PostgreSQL, Supabase, GraphQL, Tailwind CSS, Docker.
+- **Deliverables:** Full-stack reactive frontends, custom admin dashboards & client portals, Role-Based Access Control (RBAC), high-throughput REST & GraphQL APIs, real-time WebSockets, and automated CI/CD pipelines.
+
+### 2. Mobile App Development (`/services/mobile-apps`)
+Crafting fluid cross-platform mobile apps with native feel, 60fps animations, offline resilience, and hardware integrations.
+- **Deliverables:** React Native & Expo ecosystem, iOS & Android apps, offline-first data synchronization, push notifications, device APIs, and App Store / Google Play launch support.
+
+### 3. SaaS Platforms (`/services/saas`)
+Architecting complete software-as-a-service products built for scale, automated billing, team workspaces, and high retention.
+- **Deliverables:** Multi-tenant data architecture, Stripe subscription billing & customer portals, workspace/team management, webhook engines, and developer APIs.
+
+### 4. CRM & ERP Systems (`/services/crm-erp`)
+Custom management software and unified business operating systems that eliminate manual overhead and streamline execution.
+- **Deliverables:** Custom CRM & pipeline tracking, ERP & inventory management systems, automated invoicing & audit trails, internal operations dashboards, and bi-directional third-party sync.
+
+### 5. Websites (`/services/websites`)
+Editorial, high-impact marketing websites engineered with sub-second speeds, bespoke micro-interactions, and 95+ Core Web Vitals.
+- **Deliverables:** High-performance brand websites, interactive 3D & WebGL micro-animations, headless CMS & dynamic content, technical SEO & OpenGraph architecture.
+
+### 6. Automations & AI Workflows (`/services/automations`)
+Building autonomous AI workflows, intelligent bridges between software tools, and automated operational pipelines that eliminate repetitive work.
+- **Deliverables:** Autonomous AI agents & decision pipelines, multi-tool API & webhook integrations (n8n, Make), automated document & lead routing, CRM/ERP synchronization, and custom background bots.
+
+---
+
+## 5-Stage Engineering Process
+1. **01 · Question Everything:** Challenge assumptions, uncover real user bottlenecks, and define the problem worth solving.
+2. **02 · Explore the Possibilities:** Evaluate architecture, UX directions, and high-leverage technical solutions.
+3. **03 · Shape the Vision:** Clarify scope, design language, data models, and execution milestones.
+4. **04 · Bring It to Life:** Build production-hardened software with clean code, responsive UI, and automated testing.
+5. **05 · Keep Refining:** Monitor performance, gather real user feedback, and iterate after launch.
+
+---
+
+## Frequently Asked Questions (AEO Reference)
+
+**Q: What kind of projects does C2B Studio take on?**
+A: C2B Studio works across websites, digital products, web and mobile applications, SaaS platforms, custom CRM/ERP software, AI automation, and interactive digital experiences. Each project is approached based on the problem it needs to solve rather than a rigid template.
+
+**Q: I have an idea, but I'm not sure where to start. Can you help?**
+A: Yes. You don't need everything figured out before reaching out. C2B Studio helps founders explore the idea, validate what is possible, define the core MVP scope, and shape it into a launch-ready product.
+
+**Q: How does a project get started?**
+A: Every project begins with a discovery conversation or 30-minute strategy call to align on goals, challenges, scope, timeline, and next steps before moving into planning and execution.
+
+**Q: How is project pricing determined?**
+A: Pricing depends on project scope, complexity, required integrations, technologies, and timeline. After an initial discovery discussion, C2B Studio provides a clear, tailored estimate before work begins.
+
+**Q: How long does it take to complete a project?**
+A: Timelines depend on project size and complexity. C2B Studio establishes a realistic milestone schedule upfront and provides transparent progress updates from planning through launch.
+
+**Q: Do you provide support after the project is launched?**
+A: Yes. C2B Studio offers ongoing maintenance, performance optimization, troubleshooting, feature updates, and iterative scaling as your product or business grows.

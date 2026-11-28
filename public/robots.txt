@@ -1,4 +1,30 @@
 User-agent: *
 Allow: /
 
+# Explicitly welcome search & AI answer engines (GEO / AEO)
+User-agent: Googlebot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
 Sitemap: https://c2b-studio.vercel.app/sitemap.xml
+# AI-readable context: https://c2b-studio.vercel.app/llms.txt
