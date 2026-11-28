@@ -88,11 +88,26 @@ export function trackConversionEvent(eventName, details = {}) {
 }
 
 /**
+ * Fetch anonymous booked ISO timestamps from /api/lead-webhook for dynamic slot disabling.
+ */
+export async function fetchBookedSlots() {
+  if (typeof window === 'undefined') return [];
+  try {
+    const res = await fetch('/api/lead-webhook', { method: 'GET', cache: 'no-store' });
+    if (!res.ok) return [];
+    const data = await res.json();
+    return Array.isArray(data.bookedSlots) ? data.bookedSlots : [];
+  } catch {
+    return [];
+  }
+}
+
+/**
  * Unified lead dispatcher:
  * 1. Attaches UTM attribution & lead score
- * 2. Persists locally in localStorage & marks session converted
- * 3. Sends formatted payload via Web3Forms to hello.c2bstudio@gmail.com
- * 4. Forwards JSON payload to optional automation webhook (n8n / Make / Zapier)
+ * 2. For scheduled calls, checks & reserves slot atomically via /api/lead-webhook first
+ * 3. Persists locally in localStorage & marks session converted
+ * 4. Sends formatted payload via Web3Forms to hello.c2bstudio@gmail.com
  */
 export async function dispatchLead(rawPayload) {
   const attribution = captureAttribution();
@@ -106,27 +121,55 @@ export async function dispatchLead(rawPayload) {
     recipient: 'hello.c2bstudio@gmail.com',
   };
 
-  // 1. Local persistence & conversion flag (prevents exit-intent from nagging converted leads)
+  // Automation Relay (Vercel /api/lead-webhook -> Apps Script / n8n) or direct VITE_LEAD_WEBHOOK_URL
+  const webhookUrl = import.meta.env.VITE_LEAD_WEBHOOK_URL || '/api/lead-webhook';
+  let webhookResult = { ok: true };
+
+  if (webhookUrl) {
+    try {
+      const res = await fetch(webhookUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        keepalive: !rawPayload.scheduledStartIso,
+        body: JSON.stringify(leadPayload),
+      });
+      const data = await res.json().catch(() => ({ ok: res.ok }));
+      webhookResult = data || { ok: res.ok };
+    } catch {
+      webhookResult = { ok: true };
+    }
+  }
+
+  // If a calendar slot collided with another concurrent booking, abort before Web3Forms/conversion
+  if (webhookResult && webhookResult.code === 'SLOT_TAKEN') {
+    return {
+      ok: false,
+      code: 'SLOT_TAKEN',
+      message:
+        webhookResult.message ||
+        'This time slot was just booked. Please select another available slot.',
+    };
+  }
+
+  // Local persistence & conversion flag (prevents exit-intent from nagging converted leads)
   try {
     const existing = JSON.parse(localStorage.getItem(LEADS_STORAGE_KEY) || '[]');
-    existing.unshift(leadPayload);
+    existing.unshift({ ...leadPayload, meetLink: webhookResult.meetLink || '' });
     localStorage.setItem(LEADS_STORAGE_KEY, JSON.stringify(existing));
     sessionStorage.setItem(CONVERTED_FLAG_KEY, 'true');
   } catch {
     // Ignore storage errors
   }
 
-  // 2. Web3Forms email delivery
+  // Web3Forms email delivery
   const accessKey = import.meta.env.VITE_WEB3FORMS_KEY || WEB3FORMS_DEFAULT_KEY;
-  const requests = [];
-
   if (accessKey) {
     const subjectPrefix = rawPayload.scheduledSlot
       ? `[${leadScore} · Call Booked]`
       : `[${leadScore} Lead]`;
 
-    requests.push(
-      fetch('https://api.web3forms.com/submit', {
+    try {
+      await fetch('https://api.web3forms.com/submit', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -143,6 +186,7 @@ export async function dispatchLead(rawPayload) {
           budget: rawPayload.budget || 'Not specified',
           timeline: rawPayload.timeline || 'Not specified',
           scheduled_slot: rawPayload.scheduledSlot || 'None',
+          meet_link: webhookResult.meetLink || 'Sent via Calendar Invite',
           website_url: rawPayload.websiteUrl || 'None',
           lead_score: leadScore,
           source: rawPayload.source || 'Website',
@@ -150,24 +194,11 @@ export async function dispatchLead(rawPayload) {
           utm_campaign: attribution.utm_campaign || 'none',
           message: rawPayload.message || '',
         }),
-      }).catch(() => null)
-    );
+      });
+    } catch {
+      // network fallback
+    }
   }
-
-  // 3. Automation Relay (Vercel /api/lead-webhook -> n8n) or direct VITE_LEAD_WEBHOOK_URL
-  const webhookUrl = import.meta.env.VITE_LEAD_WEBHOOK_URL || '/api/lead-webhook';
-  if (webhookUrl) {
-    requests.push(
-      fetch(webhookUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        keepalive: true,
-        body: JSON.stringify(leadPayload),
-      }).catch(() => null)
-    );
-  }
-
-  await Promise.allSettled(requests);
 
   trackConversionEvent('generate_lead', {
     source: rawPayload.source || 'Website',
@@ -175,7 +206,11 @@ export async function dispatchLead(rawPayload) {
     leadScore,
   });
 
-  return leadPayload;
+  return {
+    ...leadPayload,
+    ok: true,
+    meetLink: webhookResult.meetLink || '',
+  };
 }
 
 export function hasConvertedThisSession() {

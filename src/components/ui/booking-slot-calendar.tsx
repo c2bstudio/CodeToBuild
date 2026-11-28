@@ -87,16 +87,29 @@ function isBeforeDay(date: Date, day: Date) {
 export type BookingSlotCalendarProps = Readonly<
   {
     slots?: readonly string[];
+    isSlotBooked?: (date: Date, slot: string) => boolean;
     onBook?: (date: Date, slot: string) => void;
   } & ComponentPropsWithoutRef<"div">
 >;
+
+function isSlotInPast(date: Date, slot: string) {
+  const [timePart, meridiem] = slot.split(" ");
+  const [rawHours, rawMinutes] = timePart.split(":").map(Number);
+  let hours = rawHours;
+  if (meridiem === "PM" && hours !== 12) hours += 12;
+  if (meridiem === "AM" && hours === 12) hours = 0;
+
+  const slotTime = new Date(date);
+  slotTime.setHours(hours, rawMinutes, 0, 0);
+  return slotTime.getTime() <= Date.now() + 15 * 60 * 1000;
+}
 
 // Booking calendar — Google Calendar-style appointment picker: pick a day,
 // then tap an available time slot.
 export const BookingSlotCalendar = forwardRef<
   HTMLDivElement,
   BookingSlotCalendarProps
->(({ className, slots = SLOTS, onBook, ...props }, ref) => {
+>(({ className, slots = SLOTS, isSlotBooked, onBook, ...props }, ref) => {
   const today = useMemo(() => startOfDay(new Date()), []);
   const [weekStart, setWeekStart] = useState(() => startOfWeek(today));
   const [selectedDay, setSelectedDay] = useState(today);
@@ -278,8 +291,8 @@ export const BookingSlotCalendar = forwardRef<
           className="grid grid-cols-2 gap-2 opacity-100 transition-all duration-300 ease-[cubic-bezier(0.25,0.46,0.45,0.94)] starting:translate-y-1 starting:opacity-0"
         >
           {slots.map((slot) => {
-            const taken = slot === "10:30 AM" || slot === "2:30 PM";
-            const active = selectedSlot === slot;
+            const taken = Boolean(isSlotBooked?.(selectedDay, slot)) || isSlotInPast(selectedDay, slot);
+            const active = selectedSlot === slot && !taken;
 
             return (
               <button

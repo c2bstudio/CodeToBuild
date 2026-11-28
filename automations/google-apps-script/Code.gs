@@ -1,21 +1,17 @@
 /**
- * C2B Studio (Code2Build) — $0/Month Automated Lead & Audit Engine
+ * C2B Studio (Code2Build) — $0/Month Automated Lead, Calendar & Audit Engine
  *
- * Attach this script directly to your Google Sheet:
- *   Extensions -> Apps Script -> Paste this file -> Save -> Deploy -> Web app
- *
- * Features:
- *  1. Auto-creates the "Leads" tab & header row if missing
- *  2. Logs every website lead from /api/lead-webhook with UTM & Lead Score
- *  3. Sends instant (< 1 min) personalized HTML auto-replies from your Gmail
- *  4. Runs automated 5-Point Google PageSpeed Audits & emails the report
- *  5. Optional Telegram instant alerts
- *  6. 48-hour follow-up drip via send48HourFollowUps() time trigger
+ * Setup in Google Apps Script (Extensions -> Apps Script):
+ *  1. Paste this file into Code.gs and Save
+ *  2. In left sidebar -> Services (+) -> Add "Google Calendar API" (for real Meet links)
+ *  3. Run setupSheet() once
+ *  4. Deploy -> New deployment -> Web app (Execute as: Me, Who has access: Anyone)
  */
 
 const SHEET_NAME = 'Leads';
 const STUDIO_NAME = 'C2B Studio (Code2Build)';
 const STUDIO_URL = 'https://c2b-studio.vercel.app';
+const CALL_DURATION_MIN = 30;
 
 // Optional: Add Telegram Bot Token & Chat ID for instant phone alerts (leave blank to skip)
 const TELEGRAM_BOT_TOKEN = '';
@@ -32,6 +28,8 @@ const HEADERS = [
   'service',
   'timeline',
   'scheduledSlot',
+  'scheduledStartIso',
+  'meetLink',
   'websiteUrl',
   'leadScore',
   'source',
@@ -63,10 +61,141 @@ function setupSheet() {
 }
 
 /**
- * Webhook endpoint called by Vercel's /api/lead-webhook
+ * Collects anonymous booked ISO start timestamps from:
+ *  1. Leads sheet (scheduledStartIso column)
+ *  2. Your default Google Calendar (next 30 days)
+ * Returns ONLY ISO timestamps—zero client names, emails, or PII.
+ */
+function getBookedStartIsos() {
+  const booked = [];
+  const nowMs = Date.now();
+  const windowEnd = new Date(nowMs + 30 * 24 * 60 * 60 * 1000);
+
+  // 1. Check Leads sheet
+  const sheet = getOrCreateLeadsSheet();
+  const data = sheet.getDataRange().getValues();
+  if (data.length > 1) {
+    const startCol = data[0].indexOf('scheduledStartIso');
+    if (startCol !== -1) {
+      for (let i = 1; i < data.length; i++) {
+        const iso = data[i][startCol];
+        if (iso) {
+          const ts = new Date(iso).getTime();
+          if (!Number.isNaN(ts) && ts >= nowMs - 60 * 60 * 1000) {
+            booked.push(new Date(ts).toISOString());
+          }
+        }
+      }
+    }
+  }
+
+  // 2. Check Google Calendar events (blocks manual events on your calendar too)
+  try {
+    const events = CalendarApp.getDefaultCalendar().getEvents(new Date(nowMs), windowEnd);
+    for (let i = 0; i < events.length; i++) {
+      if (!events[i].isAllDayEvent()) {
+        booked.push(events[i].getStartTime().toISOString());
+      }
+    }
+  } catch (_err) {
+    // Ignore if calendar scope is not yet authorized
+  }
+
+  return booked;
+}
+
+function isSlotAlreadyBooked(startIso) {
+  const targetStart = new Date(startIso).getTime();
+  if (Number.isNaN(targetStart)) return false;
+  const targetEnd = targetStart + CALL_DURATION_MIN * 60 * 1000;
+
+  const existing = getBookedStartIsos();
+  for (let i = 0; i < existing.length; i++) {
+    const bookedStart = new Date(existing[i]).getTime();
+    const bookedEnd = bookedStart + CALL_DURATION_MIN * 60 * 1000;
+    if (targetStart < bookedEnd && targetEnd > bookedStart) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * Creates a Google Calendar event + real Google Meet link and invites the client.
+ * Requires Advanced Service "Google Calendar API" (Calendar) for Meet link;
+ * falls back to CalendarApp invite if Advanced Service is not yet enabled.
+ */
+function createCalendarMeetEvent(name, email, topic, startIso) {
+  const startDate = new Date(startIso);
+  const endDate = new Date(startDate.getTime() + CALL_DURATION_MIN * 60 * 1000);
+  const summary = `C2B Studio Strategy Call — ${name} (${topic})`;
+  const description = `30-minute Discovery & Architecture Call with ${STUDIO_NAME}.\nTopic: ${topic}\nClient: ${name} (${email})`;
+
+  // 1. Try Advanced Google Calendar API (generates real meet.google.com link)
+  try {
+    if (typeof Calendar !== 'undefined' && Calendar.Events) {
+      const event = Calendar.Events.insert(
+        {
+          summary: summary,
+          description: description,
+          start: { dateTime: startDate.toISOString() },
+          end: { dateTime: endDate.toISOString() },
+          attendees: [{ email: email, displayName: name }],
+          conferenceData: {
+            createRequest: {
+              requestId: 'c2b-' + Date.now() + '-' + Math.floor(Math.random() * 10000),
+              conferenceSolutionKey: { type: 'hangoutsMeet' },
+            },
+          },
+        },
+        'primary',
+        { conferenceDataVersion: 1, sendUpdates: 'all' }
+      );
+
+      return event.hangoutLink || '';
+    }
+  } catch (_err) {
+    // Fall back to CalendarApp below
+  }
+
+  // 2. Fallback: standard CalendarApp event + email invite
+  try {
+    CalendarApp.getDefaultCalendar().createEvent(summary, startDate, endDate, {
+      description: description,
+      guests: email,
+      sendInvites: true,
+    });
+  } catch (_err) {
+    // Ignore if calendar permission not granted
+  }
+
+  return '';
+}
+
+/**
+ * GET endpoint: returns ONLY anonymous booked ISO timestamps for dynamic slot disabling.
+ */
+function doGet() {
+  try {
+    const bookedSlots = getBookedStartIsos();
+    return ContentService.createTextOutput(
+      JSON.stringify({ ok: true, bookedSlots: bookedSlots })
+    ).setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(
+      JSON.stringify({ ok: false, bookedSlots: [], error: String(err) })
+    ).setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+/**
+ * POST endpoint: called by Vercel's /api/lead-webhook
  */
 function doPost(e) {
+  const lock = LockService.getScriptLock();
   try {
+    lock.waitLock(10000);
+
     const raw = (e && e.postData && e.postData.contents) || '{}';
     const body = JSON.parse(raw);
 
@@ -88,6 +217,7 @@ function doPost(e) {
     const service = String(body.service || 'General Inquiry');
     const timeline = String(body.timeline || 'Flexible');
     const scheduledSlot = String(body.scheduledSlot || '');
+    const scheduledStartIso = String(body.scheduledStartIso || '');
     const websiteUrl = String(body.websiteUrl || '');
     const leadScore = String(body.leadScore || 'Warm');
     const source = String(body.source || 'Website');
@@ -98,7 +228,24 @@ function doPost(e) {
     const createdAt = String(body.timestamp || new Date().toISOString());
     const message = String(body.message || '');
 
-    // 1. Append lead to Google Sheets CRM
+    // 1. Atomic double-booking check if this is a calendar slot booking
+    let meetLink = '';
+    if (scheduledStartIso) {
+      if (isSlotAlreadyBooked(scheduledStartIso)) {
+        return ContentService.createTextOutput(
+          JSON.stringify({
+            ok: false,
+            code: 'SLOT_TAKEN',
+            message: 'This time slot was just booked. Please select another available slot.',
+          })
+        ).setMimeType(ContentService.MimeType.JSON);
+      }
+
+      // Reserve slot on Google Calendar & generate Google Meet link
+      meetLink = createCalendarMeetEvent(name, email, service, scheduledStartIso);
+    }
+
+    // 2. Append lead to Google Sheets CRM
     const sheet = getOrCreateLeadsSheet();
     sheet.appendRow([
       createdAt,
@@ -108,6 +255,8 @@ function doPost(e) {
       service,
       timeline,
       scheduledSlot,
+      scheduledStartIso,
+      meetLink,
       websiteUrl,
       leadScore,
       source,
@@ -117,14 +266,14 @@ function doPost(e) {
       message,
     ]);
 
-    // 2. Send instant client auto-reply or automated PageSpeed audit
+    // 3. Send instant client auto-reply or automated PageSpeed audit
     if (websiteUrl) {
       runAndEmailSiteAudit(email, name, websiteUrl);
     } else {
-      sendInstantAutoReply(email, name, service, timeline, scheduledSlot);
+      sendInstantAutoReply(email, name, service, timeline, scheduledSlot, meetLink);
     }
 
-    // 3. Optional Telegram instant alert
+    // 4. Optional Telegram instant alert
     sendTelegramAlert({
       leadScore,
       name,
@@ -133,6 +282,7 @@ function doPost(e) {
       service,
       timeline,
       scheduledSlot,
+      meetLink,
       websiteUrl,
       source,
       utmSource,
@@ -141,26 +291,35 @@ function doPost(e) {
     });
 
     return ContentService.createTextOutput(
-      JSON.stringify({ ok: true, status: 'processed' })
+      JSON.stringify({ ok: true, status: 'processed', meetLink: meetLink })
     ).setMimeType(ContentService.MimeType.JSON);
   } catch (err) {
     return ContentService.createTextOutput(
       JSON.stringify({ ok: false, error: String(err) })
     ).setMimeType(ContentService.MimeType.JSON);
+  } finally {
+    try {
+      lock.releaseLock();
+    } catch (_err) {}
   }
 }
 
-function sendInstantAutoReply(email, name, service, timeline, scheduledSlot) {
+function sendInstantAutoReply(email, name, service, timeline, scheduledSlot, meetLink) {
   let subject = `We received your inquiry — ${STUDIO_NAME}`;
   let htmlBody = '';
 
   if (scheduledSlot) {
     subject = `Confirmed: Strategy Call on ${scheduledSlot} — ${STUDIO_NAME}`;
+    const meetSection = meetLink
+      ? `<p><a href="${meetLink}" style="display:inline-block;padding:10px 18px;background:#FA4501;color:#ffffff;text-decoration:none;border-radius:999px;font-weight:600;">Join Google Meet</a></p><p style="font-size:12px;color:#52525b;">Meeting link: <a href="${meetLink}">${meetLink}</a></p>`
+      : `<p>Your Google Calendar invitation has been sent to this email address.</p>`;
+
     htmlBody = `
       <div style="font-family:sans-serif;max-width:580px;color:#18181b;line-height:1.6;">
         <p>Hi ${name},</p>
-        <p>Thanks for scheduling a <strong>30-minute Google Meet strategy call</strong> for <strong>${scheduledSlot}</strong> regarding <strong>${service}</strong>.</p>
-        <p>We will send your calendar invite &amp; meeting link shortly. Feel free to reply with any links or context ahead of our call.</p>
+        <p>Your <strong>30-minute Strategy &amp; Architecture Call</strong> with <strong>${STUDIO_NAME}</strong> is confirmed for <strong>${scheduledSlot}</strong> regarding <strong>${service}</strong>.</p>
+        ${meetSection}
+        <p>Feel free to reply with any links or context ahead of our call.</p>
         <p>Best regards,<br/><strong>${STUDIO_NAME}</strong><br/><a href="${STUDIO_URL}">${STUDIO_URL}</a></p>
       </div>`;
   } else {
@@ -237,8 +396,7 @@ function runAndEmailSiteAudit(email, name, websiteUrl) {
       htmlBody: htmlReport,
     });
   } catch (_err) {
-    // Fallback confirmation if PageSpeed times out on a slow target site
-    sendInstantAutoReply(email, name, 'Free 5-Point Site & Speed Audit (' + targetUrl + ')', '24h Turnaround', '');
+    sendInstantAutoReply(email, name, 'Free 5-Point Site & Speed Audit (' + targetUrl + ')', '24h Turnaround', '', '');
   }
 }
 
@@ -253,6 +411,7 @@ function sendTelegramAlert(lead) {
     'Service: ' + lead.service,
     'Timeline: ' + lead.timeline,
     lead.scheduledSlot ? 'Call Slot: ' + lead.scheduledSlot : null,
+    lead.meetLink ? 'Google Meet: ' + lead.meetLink : null,
     lead.websiteUrl ? 'Audit URL: ' + lead.websiteUrl : null,
     'Source: ' + lead.source,
     'UTM: ' + lead.utmSource + ' / ' + lead.utmCampaign,
@@ -281,15 +440,21 @@ function send48HourFollowUps() {
 
   const now = Date.now();
   const fortyEightHoursMs = 48 * 60 * 60 * 1000;
-  const statusColIndex = HEADERS.indexOf('status') + 1;
+  const headerRow = data[0];
+  const nameCol = headerRow.indexOf('name');
+  const emailCol = headerRow.indexOf('email');
+  const serviceCol = headerRow.indexOf('service');
+  const statusCol = headerRow.indexOf('status');
+
+  if (emailCol === -1 || statusCol === -1) return;
 
   for (let i = 1; i < data.length; i++) {
     const row = data[i];
     const createdAt = new Date(row[0]).getTime();
-    const name = row[1] || 'there';
-    const email = row[2];
-    const service = row[4] || 'your project';
-    const status = row[12];
+    const name = (nameCol !== -1 && row[nameCol]) || 'there';
+    const email = row[emailCol];
+    const service = (serviceCol !== -1 && row[serviceCol]) || 'your project';
+    const status = row[statusCol];
 
     if (status === 'New' && email && createdAt > 0 && now - createdAt >= fortyEightHoursMs) {
       MailApp.sendEmail({
@@ -304,7 +469,7 @@ function send48HourFollowUps() {
           </div>`,
       });
 
-      sheet.getRange(i + 1, statusColIndex).setValue('Followed Up');
+      sheet.getRange(i + 1, statusCol + 1).setValue('Followed Up');
     }
   }
 }

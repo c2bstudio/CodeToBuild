@@ -1,17 +1,41 @@
 /**
  * Vercel Serverless Function: /api/lead-webhook
  *
- * Securely validates and forwards website leads from C2B Studio
- * to your private n8n Webhook without exposing n8n URLs or secrets in client JS.
+ * - GET: Fetches anonymous booked ISO timestamps from Google Apps Script
+ *        so ScheduleMeetingModal disables already-booked slots in real time.
+ * - POST: Validates and forwards website leads/bookings to N8N_WEBHOOK_URL
+ *         (Google Apps Script or n8n) and relays status + meetLink back.
  */
 export default async function handler(req, res) {
+  const webhookUrl = process.env.N8N_WEBHOOK_URL;
+
+  if (req.method === 'GET') {
+    res.setHeader('Cache-Control', 'no-store');
+    if (!webhookUrl) {
+      return res.status(200).json({ ok: true, bookedSlots: [] });
+    }
+
+    try {
+      const separator = webhookUrl.includes('?') ? '&' : '?';
+      const upstream = await fetch(`${webhookUrl}${separator}action=availability`, {
+        method: 'GET',
+        redirect: 'follow',
+      });
+      const data = await upstream.json().catch(() => ({ ok: true, bookedSlots: [] }));
+      return res.status(200).json({
+        ok: true,
+        bookedSlots: Array.isArray(data.bookedSlots) ? data.bookedSlots : [],
+      });
+    } catch {
+      return res.status(200).json({ ok: true, bookedSlots: [] });
+    }
+  }
+
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  const n8nWebhookUrl = process.env.N8N_WEBHOOK_URL;
-  if (!n8nWebhookUrl) {
-    // Gracefully acknowledge when n8n is not yet connected
+  if (!webhookUrl) {
     return res.status(200).json({ ok: true, forwarded: false, reason: 'N8N_WEBHOOK_URL not configured' });
   }
 
@@ -35,17 +59,23 @@ export default async function handler(req, res) {
       headers['x-c2b-secret'] = process.env.N8N_WEBHOOK_SECRET;
     }
 
-    const upstream = await fetch(n8nWebhookUrl, {
+    const upstream = await fetch(webhookUrl, {
       method: 'POST',
       headers,
+      redirect: 'follow',
       body: JSON.stringify(enrichedPayload),
     });
 
+    const upstreamData = await upstream.json().catch(() => ({ ok: upstream.ok }));
+
     if (!upstream.ok) {
-      return res.status(502).json({ error: 'Upstream n8n webhook error', status: upstream.status });
+      return res.status(502).json({ error: 'Upstream webhook error', status: upstream.status });
     }
 
-    return res.status(200).json({ ok: true, forwarded: true });
+    return res.status(200).json({
+      forwarded: true,
+      ...upstreamData,
+    });
   } catch (err) {
     return res.status(500).json({ error: 'Failed to forward lead', details: err.message });
   }

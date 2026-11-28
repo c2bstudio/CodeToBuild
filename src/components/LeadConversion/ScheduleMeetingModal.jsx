@@ -1,7 +1,7 @@
-import React, { useState, useEffect, useMemo } from 'react';
-import { Calendar, X, CheckCircle2, ArrowRight, Download } from 'lucide-react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import { Calendar, X, CheckCircle2, ArrowRight, Download, Video, AlertCircle } from 'lucide-react';
 import { BookingSlotCalendar } from '@/components/ui/booking-slot-calendar';
-import { dispatchLead } from '../../lib/leadAutomation';
+import { dispatchLead, fetchBookedSlots } from '../../lib/leadAutomation';
 
 const TOPICS = [
   'Web Applications',
@@ -11,7 +11,7 @@ const TOPICS = [
   'AI & Workflow Automations',
 ];
 
-function buildCalendarDates(dateObj, timeSlot) {
+function parseSlotDate(dateObj, timeSlot) {
   const [timePart, meridiem] = timeSlot.split(' ');
   const [rawHours, rawMinutes] = timePart.split(':').map(Number);
   let hours = rawHours;
@@ -20,12 +20,17 @@ function buildCalendarDates(dateObj, timeSlot) {
 
   const start = new Date(dateObj);
   start.setHours(hours, rawMinutes, 0, 0);
+  return start;
+}
+
+function buildCalendarDates(dateObj, timeSlot) {
+  const start = parseSlotDate(dateObj, timeSlot);
   const end = new Date(start.getTime() + 30 * 60 * 1000);
 
   const toUtcCompact = (d) =>
     d.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
 
-  return { startCompact: toUtcCompact(start), endCompact: toUtcCompact(end) };
+  return { start, startCompact: toUtcCompact(start), endCompact: toUtcCompact(end) };
 }
 
 export default function ScheduleMeetingModal() {
@@ -38,6 +43,7 @@ export default function ScheduleMeetingModal() {
     }
   }, []);
 
+  const [bookedSlots, setBookedSlots] = useState([]);
   const [selectedDate, setSelectedDate] = useState(null);
   const [selectedSlot, setSelectedSlot] = useState(null);
   const [topic, setTopic] = useState(TOPICS[0]);
@@ -46,8 +52,15 @@ export default function ScheduleMeetingModal() {
   const [phone, setPhone] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
+  const [meetLink, setMeetLink] = useState('');
+  const [slotError, setSlotError] = useState('');
 
   const embedUrl = import.meta.env.VITE_BOOKING_EMBED_URL;
+
+  const refreshBookedSlots = useCallback(async () => {
+    const slots = await fetchBookedSlots();
+    setBookedSlots(slots);
+  }, []);
 
   useEffect(() => {
     const handleOpen = (e) => {
@@ -55,12 +68,33 @@ export default function ScheduleMeetingModal() {
         setTopic(e.detail.service);
       }
       setConfirmed(false);
+      setMeetLink('');
+      setSlotError('');
+      setSelectedSlot(null);
       setIsOpen(true);
+      refreshBookedSlots();
     };
 
     window.addEventListener('c2b-open-schedule-modal', handleOpen);
     return () => window.removeEventListener('c2b-open-schedule-modal', handleOpen);
-  }, []);
+  }, [refreshBookedSlots]);
+
+  const isSlotBooked = useCallback(
+    (dateObj, slot) => {
+      if (!bookedSlots.length) return false;
+      const slotStartMs = parseSlotDate(dateObj, slot).getTime();
+      const slotEndMs = slotStartMs + 30 * 60 * 1000;
+
+      return bookedSlots.some((iso) => {
+        const bookedStartMs = new Date(iso).getTime();
+        if (Number.isNaN(bookedStartMs)) return false;
+        const bookedEndMs = bookedStartMs + 30 * 60 * 1000;
+        // True if the 30-minute windows overlap
+        return slotStartMs < bookedEndMs && slotEndMs > bookedStartMs;
+      });
+    },
+    [bookedSlots]
+  );
 
   if (!isOpen) return null;
 
@@ -75,26 +109,46 @@ export default function ScheduleMeetingModal() {
   const handleConfirm = async (e) => {
     e.preventDefault();
     if (!selectedDate || !selectedSlot || !name.trim() || !email.trim()) return;
+
+    setSlotError('');
     setIsSubmitting(true);
 
+    const { start } = buildCalendarDates(selectedDate, selectedSlot);
+    const scheduledStartIso = start.toISOString();
     const slotLabel = `${formattedDate} at ${selectedSlot} (${timezone})`;
-    await dispatchLead({
+
+    const result = await dispatchLead({
       name: name.trim(),
       email: email.trim(),
       phone: phone.trim(),
       service: topic,
       scheduledSlot: slotLabel,
+      scheduledStartIso,
       source: 'Discovery Call Scheduler',
       message: `30-min Google Meet Discovery Call booked for ${slotLabel}. Topic: ${topic}.`,
     });
 
     setIsSubmitting(false);
+
+    if (result?.code === 'SLOT_TAKEN') {
+      setSlotError(
+        result.message ||
+          'This time slot was just booked by another client. Please select another available slot.'
+      );
+      setSelectedSlot(null);
+      await refreshBookedSlots();
+      return;
+    }
+
+    setMeetLink(result?.meetLink || '');
+    setBookedSlots((prev) => [...prev, scheduledStartIso]);
     setConfirmed(true);
   };
 
   const handleDownloadIcs = () => {
     if (!selectedDate || !selectedSlot) return;
     const { startCompact, endCompact } = buildCalendarDates(selectedDate, selectedSlot);
+    const locationLine = meetLink || 'Google Meet (Link sent via email)';
     const icsContent = [
       'BEGIN:VCALENDAR',
       'VERSION:2.0',
@@ -105,8 +159,8 @@ export default function ScheduleMeetingModal() {
       `DTSTART:${startCompact}`,
       `DTEND:${endCompact}`,
       `SUMMARY:C2B Studio Discovery Call (${topic})`,
-      `DESCRIPTION:30-minute Google Meet strategy & architecture call with C2B Studio. Contact: hello.c2bstudio@gmail.com`,
-      'LOCATION:Google Meet (Link sent via email)',
+      `DESCRIPTION:30-minute Google Meet strategy & architecture call with C2B Studio. ${meetLink ? 'Join: ' + meetLink : ''} Contact: hello.c2bstudio@gmail.com`,
+      `LOCATION:${locationLine}`,
       'END:VEVENT',
       'END:VCALENDAR',
     ].join('\r\n');
@@ -127,8 +181,8 @@ export default function ScheduleMeetingModal() {
       action: 'TEMPLATE',
       text: `C2B Studio Discovery Call — ${topic}`,
       dates: `${startCompact}/${endCompact}`,
-      details: `30-minute Google Meet strategy call with C2B Studio (hello.c2bstudio@gmail.com).`,
-      location: 'Google Meet',
+      details: `30-minute Google Meet strategy call with C2B Studio (hello.c2bstudio@gmail.com).${meetLink ? '\nGoogle Meet: ' + meetLink : ''}`,
+      location: meetLink || 'Google Meet',
     });
     return `https://calendar.google.com/calendar/render?${params.toString()}`;
   };
@@ -183,11 +237,22 @@ export default function ScheduleMeetingModal() {
               </h4>
               <p className="text-xs sm:text-sm text-zinc-400 max-w-md leading-relaxed">
                 We reserved <strong className="text-white">{formattedDate}</strong> at{' '}
-                <strong className="text-coral">{selectedSlot}</strong> ({timezone}). A Google Meet invite will arrive at <strong className="text-white">{email}</strong> shortly.
+                <strong className="text-coral">{selectedSlot}</strong> ({timezone}). A Google Calendar invite has been sent to <strong className="text-white">{email}</strong>.
               </p>
             </div>
 
             <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+              {meetLink && (
+                <a
+                  href={meetLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-semibold transition-all"
+                >
+                  <Video className="w-3.5 h-3.5" />
+                  <span>Join Google Meet</span>
+                </a>
+              )}
               <a
                 href={getGoogleCalendarUrl()}
                 target="_blank"
@@ -213,7 +278,9 @@ export default function ScheduleMeetingModal() {
             <div className="md:col-span-6 flex justify-center">
               <BookingSlotCalendar
                 className="w-full max-w-[330px]"
+                isSlotBooked={isSlotBooked}
                 onBook={(date, slot) => {
+                  setSlotError('');
                   setSelectedDate(date);
                   setSelectedSlot(slot);
                 }}
@@ -222,6 +289,13 @@ export default function ScheduleMeetingModal() {
 
             {/* Right: Topic + Details + Confirmation */}
             <form onSubmit={handleConfirm} className="md:col-span-6 flex flex-col gap-4">
+              {slotError && (
+                <div className="p-3 rounded-xl bg-coral/15 border border-coral/40 text-xs text-white flex items-start gap-2">
+                  <AlertCircle className="w-4 h-4 text-coral flex-shrink-0 mt-0.5" />
+                  <span>{slotError}</span>
+                </div>
+              )}
+
               <div>
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-[11px] font-mono uppercase tracking-wider text-zinc-400">
