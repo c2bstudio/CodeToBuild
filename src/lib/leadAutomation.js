@@ -121,34 +121,92 @@ export async function dispatchLead(rawPayload) {
     recipient: 'hello.c2bstudio@gmail.com',
   };
 
-  // Automation Relay (Vercel /api/lead-webhook -> Apps Script / n8n) or direct VITE_LEAD_WEBHOOK_URL
   const webhookUrl = import.meta.env.VITE_LEAD_WEBHOOK_URL || '/api/lead-webhook';
+  const accessKey = import.meta.env.VITE_WEB3FORMS_KEY || WEB3FORMS_DEFAULT_KEY;
+  const isBooking = Boolean(rawPayload.scheduledStartIso);
+
+  const sendWeb3Forms = (meetLinkValue = '') => {
+    if (!accessKey) return Promise.resolve();
+    const subjectPrefix = rawPayload.scheduledSlot
+      ? `[${leadScore} · Call Booked]`
+      : `[${leadScore} Lead]`;
+
+    return fetch('https://api.web3forms.com/submit', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      keepalive: true,
+      body: JSON.stringify({
+        access_key: accessKey,
+        subject: `${subjectPrefix} ${rawPayload.name || rawPayload.email} — ${rawPayload.service || rawPayload.source || 'Inquiry'}`,
+        from_name: 'C2B Studio Growth Engine',
+        name: rawPayload.name || 'Website Visitor',
+        email: rawPayload.email,
+        phone: rawPayload.phone || 'Not provided',
+        service: rawPayload.service || 'General',
+        budget: rawPayload.budget || 'Not specified',
+        timeline: rawPayload.timeline || 'Not specified',
+        scheduled_slot: rawPayload.scheduledSlot || 'None',
+        meet_link: meetLinkValue || 'Sent via Calendar Invite',
+        website_url: rawPayload.websiteUrl || 'None',
+        lead_score: leadScore,
+        source: rawPayload.source || 'Website',
+        utm_source: attribution.utm_source || 'direct',
+        utm_campaign: attribution.utm_campaign || 'none',
+        message: rawPayload.message || '',
+      }),
+    }).catch(() => null);
+  };
+
   let webhookResult = { ok: true };
 
-  if (webhookUrl) {
-    try {
-      const res = await fetch(webhookUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        keepalive: !rawPayload.scheduledStartIso,
-        body: JSON.stringify(leadPayload),
-      });
-      const data = await res.json().catch(() => ({ ok: res.ok }));
-      webhookResult = data || { ok: res.ok };
-    } catch {
-      webhookResult = { ok: true };
+  if (isBooking) {
+    // Bookings must await the server check to catch SLOT_TAKEN and receive meetLink
+    if (webhookUrl) {
+      try {
+        const res = await fetch(webhookUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(leadPayload),
+        });
+        const data = await res.json().catch(() => ({ ok: res.ok }));
+        webhookResult = data || { ok: res.ok };
+      } catch {
+        webhookResult = { ok: true };
+      }
     }
-  }
 
-  // If a calendar slot collided with another concurrent booking, abort before Web3Forms/conversion
-  if (webhookResult && webhookResult.code === 'SLOT_TAKEN') {
-    return {
-      ok: false,
-      code: 'SLOT_TAKEN',
-      message:
-        webhookResult.message ||
-        'This time slot was just booked. Please select another available slot.',
-    };
+    if (webhookResult && webhookResult.code === 'SLOT_TAKEN') {
+      return {
+        ok: false,
+        code: 'SLOT_TAKEN',
+        message:
+          webhookResult.message ||
+          'This time slot was just booked. Please select another available slot.',
+      };
+    }
+
+    // Fire Web3Forms in background so confirmation appears immediately once slot is reserved
+    sendWeb3Forms(webhookResult.meetLink || '');
+  } else {
+    // Non-booking forms (Start a Project, Contact, ChatBot, Audit):
+    // Fire both in parallel with keepalive and cap UI wait at 900ms for snappy mobile UX
+    const webhookPromise = webhookUrl
+      ? fetch(webhookUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          keepalive: true,
+          body: JSON.stringify(leadPayload),
+        }).catch(() => null)
+      : Promise.resolve();
+
+    const web3Promise = sendWeb3Forms('');
+    await Promise.race([
+      Promise.allSettled([webhookPromise, web3Promise]),
+      new Promise((resolve) => setTimeout(resolve, 900)),
+    ]);
   }
 
   // Local persistence & conversion flag (prevents exit-intent from nagging converted leads)
@@ -159,45 +217,6 @@ export async function dispatchLead(rawPayload) {
     sessionStorage.setItem(CONVERTED_FLAG_KEY, 'true');
   } catch {
     // Ignore storage errors
-  }
-
-  // Web3Forms email delivery
-  const accessKey = import.meta.env.VITE_WEB3FORMS_KEY || WEB3FORMS_DEFAULT_KEY;
-  if (accessKey) {
-    const subjectPrefix = rawPayload.scheduledSlot
-      ? `[${leadScore} · Call Booked]`
-      : `[${leadScore} Lead]`;
-
-    try {
-      await fetch('https://api.web3forms.com/submit', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
-        body: JSON.stringify({
-          access_key: accessKey,
-          subject: `${subjectPrefix} ${rawPayload.name || rawPayload.email} — ${rawPayload.service || rawPayload.source || 'Inquiry'}`,
-          from_name: 'C2B Studio Growth Engine',
-          name: rawPayload.name || 'Website Visitor',
-          email: rawPayload.email,
-          phone: rawPayload.phone || 'Not provided',
-          service: rawPayload.service || 'General',
-          budget: rawPayload.budget || 'Not specified',
-          timeline: rawPayload.timeline || 'Not specified',
-          scheduled_slot: rawPayload.scheduledSlot || 'None',
-          meet_link: webhookResult.meetLink || 'Sent via Calendar Invite',
-          website_url: rawPayload.websiteUrl || 'None',
-          lead_score: leadScore,
-          source: rawPayload.source || 'Website',
-          utm_source: attribution.utm_source || 'direct',
-          utm_campaign: attribution.utm_campaign || 'none',
-          message: rawPayload.message || '',
-        }),
-      });
-    } catch {
-      // network fallback
-    }
   }
 
   trackConversionEvent('generate_lead', {
