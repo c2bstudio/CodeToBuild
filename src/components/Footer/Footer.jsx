@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { X, ShieldCheck, FileText } from 'lucide-react';
 
 /**
@@ -105,22 +106,22 @@ export default function Footer() {
               </span>
               <ul className="flex flex-col gap-2.5 text-xs sm:text-[13px] text-zinc-400 font-normal">
                 <li>
-                  <a href="/" onClick={handleScrollToTop} className="hover:text-white transition-colors">Home</a>
+                  <Link to="/" onClick={handleScrollToTop} className="hover:text-white transition-colors">Home</Link>
                 </li>
                 <li>
-                  <a href="#about" className="hover:text-white transition-colors">About Us</a>
+                  <Link to="/about" className="hover:text-white transition-colors">About Us</Link>
                 </li>
                 <li>
-                  <a href="#services" className="hover:text-white transition-colors">Services</a>
+                  <Link to="/services" className="hover:text-white transition-colors">Services</Link>
                 </li>
                 <li>
-                  <a href="#approach" className="hover:text-white transition-colors">Our Process</a>
+                  <Link to="/services/saas" className="hover:text-white transition-colors">SaaS Platforms</Link>
                 </li>
                 <li>
-                  <a href="#work" className="hover:text-white transition-colors">Selected Works</a>
+                  <Link to="/projects" className="hover:text-white transition-colors">Selected Works</Link>
                 </li>
                 <li>
-                  <a href="#contact" className="hover:text-coral transition-colors font-medium">Lets talk</a>
+                  <Link to="/contact" className="hover:text-coral transition-colors font-medium">Contact Us</Link>
                 </li>
               </ul>
             </div>
