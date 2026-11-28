@@ -1,0 +1,93 @@
+{
+  "name": "C2B Studio - Inbound Lead Pipeline (CRM + Auto-Reply + Alert)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "c2b-lead",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "webhook-trigger",
+      "name": "C2B Lead Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $input.first().json.body || $input.first().json;\n\nconst name = (body.name || 'there').trim();\nconst email = (body.email || '').trim().toLowerCase();\nconst phone = body.phone || 'Not provided';\nconst service = body.service || 'General Inquiry';\nconst timeline = body.timeline || 'Flexible';\nconst scheduledSlot = body.scheduledSlot || '';\nconst websiteUrl = body.websiteUrl || '';\nconst leadScore = body.leadScore || 'Warm';\nconst source = body.source || 'Website';\nconst utm = body.attribution || {};\n\nconst isCallBooked = Boolean(scheduledSlot);\nconst isAuditRequest = Boolean(websiteUrl);\n\nlet replySubject = `We received your inquiry — C2B Studio (Code2Build)`;\nlet replyHtml = '';\n\nif (isCallBooked) {\n  replySubject = `Confirmed: Strategy Call on ${scheduledSlot} — C2B Studio`;\n  replyHtml = `<p>Hi ${name},</p><p>Thanks for booking a <strong>30-minute strategy call</strong> for <strong>${scheduledSlot}</strong> regarding <strong>${service}</strong>.</p><p>We will send your Google Meet link shortly. Meanwhile, feel free to reply with any links or brief notes.</p><p>Best,<br/><strong>C2B Studio (Code2Build)</strong><br/>https://c2b-studio.vercel.app/</p>`;\n} else if (isAuditRequest) {\n  replySubject = `Your Free 5-Point Site Audit is running — C2B Studio`;\n  replyHtml = `<p>Hi ${name},</p><p>We received your audit request for <strong>${websiteUrl}</strong>. Our engineering team is reviewing Core Web Vitals, SEO, and conversion opportunities and will send your teardown shortly.</p><p>Best,<br/><strong>C2B Studio (Code2Build)</strong></p>`;\n} else {\n  replyHtml = `<p>Hi ${name},</p><p>Thank you for reaching out to <strong>C2B Studio (Code2Build)</strong> regarding <strong>${service}</strong> (${timeline}).</p><p>An engineering lead is reviewing your scope and will reply within 2 hours. Want to fast-track? Reply with your preferred time or visit https://c2b-studio.vercel.app/contact.</p><p>Best,<br/><strong>C2B Studio (Code2Build)</strong></p>`;\n}\n\nconst alertText = [\n  `${leadScore === 'Hot' ? '🔥 HOT LEAD' : '📩 NEW LEAD'} — C2B Studio`,\n  `Name: ${name}`,\n  `Email: ${email}`,\n  `Phone: ${phone}`,\n  `Service: ${service}`,\n  `Timeline: ${timeline}`,\n  scheduledSlot ? `Call Slot: ${scheduledSlot}` : null,\n  websiteUrl ? `Audit URL: ${websiteUrl}` : null,\n  `Source: ${source}`,\n  `UTM: ${utm.utm_source || 'direct'} / ${utm.utm_campaign || 'none'}`,\n  `Message: ${body.message || '-'}`\n].filter(Boolean).join('\\n');\n\nreturn [{\n  json: {\n    name,\n    email,\n    phone,\n    service,\n    timeline,\n    scheduledSlot,\n    websiteUrl,\n    leadScore,\n    source,\n    utmSource: utm.utm_source || 'direct',\n    utmCampaign: utm.utm_campaign || 'none',\n    status: isCallBooked ? 'Call Booked' : 'New',\n    createdAt: body.timestamp || new Date().toISOString(),\n    replySubject,\n    replyHtml,\n    alertText,\n    isAuditRequest\n  }\n}];"
+      },
+      "id": "normalize-lead",
+      "name": "Normalize & Score Lead",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_GOOGLE_SHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Leads"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      },
+      "id": "crm-sheet",
+      "name": "Append to CRM (Google Sheets)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.4,
+      "position": [720, 140]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.email }}",
+        "subject": "={{ $json.replySubject }}",
+        "message": "={{ $json.replyHtml }}",
+        "options": {}
+      },
+      "id": "auto-reply-email",
+      "name": "Instant Client Auto-Reply",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [720, 300]
+    },
+    {
+      "parameters": {
+        "chatId": "YOUR_TELEGRAM_CHAT_ID",
+        "text": "={{ $json.alertText }}",
+        "additionalFields": {}
+      },
+      "id": "team-alert",
+      "name": "Instant Team Alert (Telegram)",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [720, 460]
+    }
+  ],
+  "connections": {
+    "C2B Lead Webhook": {
+      "main": [[{ "node": "Normalize & Score Lead", "type": "main", "index": 0 }]]
+    },
+    "Normalize & Score Lead": {
+      "main": [
+        [
+          { "node": "Append to CRM (Google Sheets)", "type": "main", "index": 0 },
+          { "node": "Instant Client Auto-Reply", "type": "main", "index": 0 },
+          { "node": "Instant Team Alert (Telegram)", "type": "main", "index": 0 }
+        ]
+      ]
+    }
+  },
+  "settings": { "executionOrder": "v1" }
+}

@@ -154,8 +154,8 @@ export async function dispatchLead(rawPayload) {
     );
   }
 
-  // 3. Optional n8n / Make / Zapier Webhook for CRM + WhatsApp/Email auto-responder
-  const webhookUrl = import.meta.env.VITE_LEAD_WEBHOOK_URL;
+  // 3. Automation Relay (Vercel /api/lead-webhook -> n8n) or direct VITE_LEAD_WEBHOOK_URL
+  const webhookUrl = import.meta.env.VITE_LEAD_WEBHOOK_URL || '/api/lead-webhook';
   if (webhookUrl) {
     requests.push(
       fetch(webhookUrl, {
