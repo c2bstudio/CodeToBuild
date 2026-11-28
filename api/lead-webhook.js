@@ -24,6 +24,7 @@ export default async function handler(req, res) {
 
     const enrichedPayload = {
       ...payload,
+      ...(process.env.N8N_WEBHOOK_SECRET ? { secret: process.env.N8N_WEBHOOK_SECRET } : {}),
       receivedAt: new Date().toISOString(),
       userAgent: req.headers['user-agent'] || '',
       origin: req.headers.origin || '',
