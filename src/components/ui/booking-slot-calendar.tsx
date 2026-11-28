@@ -88,6 +88,7 @@ export type BookingSlotCalendarProps = Readonly<
   {
     slots?: readonly string[];
     isSlotBooked?: (date: Date, slot: string) => boolean;
+    isSlotDisabled?: (date: Date, slot: string) => boolean;
     onBook?: (date: Date, slot: string) => void;
   } & ComponentPropsWithoutRef<"div">
 >;
@@ -109,7 +110,7 @@ function isSlotInPast(date: Date, slot: string) {
 export const BookingSlotCalendar = forwardRef<
   HTMLDivElement,
   BookingSlotCalendarProps
->(({ className, slots = SLOTS, isSlotBooked, onBook, ...props }, ref) => {
+>(({ className, slots = SLOTS, isSlotBooked, isSlotDisabled, onBook, ...props }, ref) => {
   const today = useMemo(() => startOfDay(new Date()), []);
   const [weekStart, setWeekStart] = useState(() => startOfWeek(today));
   const [selectedDay, setSelectedDay] = useState(today);
@@ -291,7 +292,9 @@ export const BookingSlotCalendar = forwardRef<
           className="grid grid-cols-2 gap-2 opacity-100 transition-all duration-300 ease-[cubic-bezier(0.25,0.46,0.45,0.94)] starting:translate-y-1 starting:opacity-0"
         >
           {slots.map((slot) => {
-            const taken = Boolean(isSlotBooked?.(selectedDay, slot)) || isSlotInPast(selectedDay, slot);
+            const taken =
+              Boolean(isSlotBooked?.(selectedDay, slot)) ||
+              (isSlotDisabled ? isSlotDisabled(selectedDay, slot) : isSlotInPast(selectedDay, slot));
             const active = selectedSlot === slot && !taken;
 
             return (

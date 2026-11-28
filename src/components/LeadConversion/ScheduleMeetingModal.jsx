@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
-import { Calendar, X, CheckCircle2, ArrowRight, Download, Video, AlertCircle } from 'lucide-react';
+import { Calendar, X, CheckCircle2, ArrowRight, Download, Video, AlertCircle, Globe } from 'lucide-react';
 import { BookingSlotCalendar } from '@/components/ui/booking-slot-calendar';
 import { dispatchLead, fetchBookedSlots } from '../../lib/leadAutomation';
 
@@ -11,20 +11,73 @@ const TOPICS = [
   'AI & Workflow Automations',
 ];
 
-function parseSlotDate(dateObj, timeSlot) {
+const COMMON_TIMEZONES = [
+  { value: 'America/New_York', label: 'New York (EST/EDT · UTC-5/-4)' },
+  { value: 'America/Chicago', label: 'Chicago (CST/CDT · UTC-6/-5)' },
+  { value: 'America/Los_Angeles', label: 'Los Angeles (PST/PDT · UTC-8/-7)' },
+  { value: 'America/Toronto', label: 'Toronto (EST/EDT)' },
+  { value: 'Europe/London', label: 'London (GMT/BST · UTC+0/+1)' },
+  { value: 'Europe/Berlin', label: 'Berlin / Paris (CET/CEST · UTC+1/+2)' },
+  { value: 'Asia/Dubai', label: 'Dubai (GST · UTC+4)' },
+  { value: 'Asia/Kolkata', label: 'India (IST · UTC+5:30)' },
+  { value: 'Asia/Singapore', label: 'Singapore (SGT · UTC+8)' },
+  { value: 'Asia/Tokyo', label: 'Tokyo (JST · UTC+9)' },
+  { value: 'Australia/Sydney', label: 'Sydney (AEST/AEDT · UTC+10/+11)' },
+  { value: 'UTC', label: 'UTC (Coordinated Universal Time)' },
+];
+
+function getTimeInZoneParts(utcMs, timeZone) {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).formatToParts(new Date(utcMs));
+
+  const map = {};
+  for (const p of parts) {
+    if (p.type !== 'literal') map[p.type] = Number(p.value);
+  }
+  const hour = map.hour === 24 ? 0 : map.hour;
+  return Date.UTC(map.year, map.month - 1, map.day, hour, map.minute, 0);
+}
+
+/**
+ * Converts a wall-clock date + slot string in any IANA timeZone to an exact UTC Date.
+ */
+function zonedSlotToUtcDate(dateObj, timeSlot, timeZone) {
   const [timePart, meridiem] = timeSlot.split(' ');
   const [rawHours, rawMinutes] = timePart.split(':').map(Number);
   let hours = rawHours;
   if (meridiem === 'PM' && hours !== 12) hours += 12;
   if (meridiem === 'AM' && hours === 12) hours = 0;
 
-  const start = new Date(dateObj);
-  start.setHours(hours, rawMinutes, 0, 0);
-  return start;
+  const year = dateObj.getFullYear();
+  const month = dateObj.getMonth();
+  const day = dateObj.getDate();
+
+  const targetWallUtc = Date.UTC(year, month, day, hours, rawMinutes, 0);
+  let guess = targetWallUtc;
+
+  try {
+    // Two-pass offset refinement handles DST transitions accurately
+    for (let i = 0; i < 2; i++) {
+      const zonedWall = getTimeInZoneParts(guess, timeZone);
+      guess += targetWallUtc - zonedWall;
+    }
+    return new Date(guess);
+  } catch {
+    const fallback = new Date(dateObj);
+    fallback.setHours(hours, rawMinutes, 0, 0);
+    return fallback;
+  }
 }
 
-function buildCalendarDates(dateObj, timeSlot) {
-  const start = parseSlotDate(dateObj, timeSlot);
+function buildCalendarDates(dateObj, timeSlot, timeZone) {
+  const start = zonedSlotToUtcDate(dateObj, timeSlot, timeZone);
   const end = new Date(start.getTime() + 30 * 60 * 1000);
 
   const toUtcCompact = (d) =>
@@ -35,14 +88,24 @@ function buildCalendarDates(dateObj, timeSlot) {
 
 export default function ScheduleMeetingModal() {
   const [isOpen, setIsOpen] = useState(false);
-  const timezone = useMemo(() => {
+  const detectedTimezone = useMemo(() => {
     try {
-      return Intl.DateTimeFormat().resolvedOptions().timeZone || 'Local Time';
+      return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
     } catch {
-      return 'Local Time';
+      return 'UTC';
     }
   }, []);
 
+  const timezoneOptions = useMemo(() => {
+    const exists = COMMON_TIMEZONES.some((tz) => tz.value === detectedTimezone);
+    if (exists) return COMMON_TIMEZONES;
+    return [
+      { value: detectedTimezone, label: `${detectedTimezone.replace(/_/g, ' ')} (Local)` },
+      ...COMMON_TIMEZONES,
+    ];
+  }, [detectedTimezone]);
+
+  const [timezone, setTimezone] = useState(detectedTimezone);
   const [bookedSlots, setBookedSlots] = useState([]);
   const [selectedDate, setSelectedDate] = useState(null);
   const [selectedSlot, setSelectedSlot] = useState(null);
@@ -82,18 +145,25 @@ export default function ScheduleMeetingModal() {
   const isSlotBooked = useCallback(
     (dateObj, slot) => {
       if (!bookedSlots.length) return false;
-      const slotStartMs = parseSlotDate(dateObj, slot).getTime();
+      const slotStartMs = zonedSlotToUtcDate(dateObj, slot, timezone).getTime();
       const slotEndMs = slotStartMs + 30 * 60 * 1000;
 
       return bookedSlots.some((iso) => {
         const bookedStartMs = new Date(iso).getTime();
         if (Number.isNaN(bookedStartMs)) return false;
         const bookedEndMs = bookedStartMs + 30 * 60 * 1000;
-        // True if the 30-minute windows overlap
         return slotStartMs < bookedEndMs && slotEndMs > bookedStartMs;
       });
     },
-    [bookedSlots]
+    [bookedSlots, timezone]
+  );
+
+  const isSlotPastInSelectedTz = useCallback(
+    (dateObj, slot) => {
+      const slotStartMs = zonedSlotToUtcDate(dateObj, slot, timezone).getTime();
+      return slotStartMs <= Date.now() + 15 * 60 * 1000;
+    },
+    [timezone]
   );
 
   if (!isOpen) return null;
@@ -106,6 +176,18 @@ export default function ScheduleMeetingModal() {
       })
     : '';
 
+  const studioIstEquivalent =
+    selectedDate && selectedSlot
+      ? zonedSlotToUtcDate(selectedDate, selectedSlot, timezone).toLocaleString('en-US', {
+          timeZone: 'Asia/Kolkata',
+          weekday: 'short',
+          month: 'short',
+          day: 'numeric',
+          hour: 'numeric',
+          minute: '2-digit',
+        }) + ' IST'
+      : '';
+
   const handleConfirm = async (e) => {
     e.preventDefault();
     if (!selectedDate || !selectedSlot || !name.trim() || !email.trim()) return;
@@ -113,7 +195,7 @@ export default function ScheduleMeetingModal() {
     setSlotError('');
     setIsSubmitting(true);
 
-    const { start } = buildCalendarDates(selectedDate, selectedSlot);
+    const { start } = buildCalendarDates(selectedDate, selectedSlot, timezone);
     const scheduledStartIso = start.toISOString();
     const slotLabel = `${formattedDate} at ${selectedSlot} (${timezone})`;
 
@@ -122,10 +204,10 @@ export default function ScheduleMeetingModal() {
       email: email.trim(),
       phone: phone.trim(),
       service: topic,
-      scheduledSlot: slotLabel,
+      scheduledSlot: `${slotLabel} · ${studioIstEquivalent}`,
       scheduledStartIso,
       source: 'Discovery Call Scheduler',
-      message: `30-min Google Meet Discovery Call booked for ${slotLabel}. Topic: ${topic}.`,
+      message: `30-min Google Meet Discovery Call booked for ${slotLabel} (${studioIstEquivalent}). Topic: ${topic}.`,
     });
 
     setIsSubmitting(false);
@@ -147,7 +229,7 @@ export default function ScheduleMeetingModal() {
 
   const handleDownloadIcs = () => {
     if (!selectedDate || !selectedSlot) return;
-    const { startCompact, endCompact } = buildCalendarDates(selectedDate, selectedSlot);
+    const { startCompact, endCompact } = buildCalendarDates(selectedDate, selectedSlot, timezone);
     const locationLine = meetLink || 'Google Meet (Link sent via email)';
     const icsContent = [
       'BEGIN:VCALENDAR',
@@ -176,7 +258,7 @@ export default function ScheduleMeetingModal() {
 
   const getGoogleCalendarUrl = () => {
     if (!selectedDate || !selectedSlot) return '#';
-    const { startCompact, endCompact } = buildCalendarDates(selectedDate, selectedSlot);
+    const { startCompact, endCompact } = buildCalendarDates(selectedDate, selectedSlot, timezone);
     const params = new URLSearchParams({
       action: 'TEMPLATE',
       text: `C2B Studio Discovery Call — ${topic}`,
@@ -279,6 +361,7 @@ export default function ScheduleMeetingModal() {
               <BookingSlotCalendar
                 className="w-full max-w-[330px]"
                 isSlotBooked={isSlotBooked}
+                isSlotDisabled={isSlotPastInSelectedTz}
                 onBook={(date, slot) => {
                   setSlotError('');
                   setSelectedDate(date);
@@ -287,7 +370,7 @@ export default function ScheduleMeetingModal() {
               />
             </div>
 
-            {/* Right: Topic + Details + Confirmation */}
+            {/* Right: Timezone + Topic + Details + Confirmation */}
             <form onSubmit={handleConfirm} className="md:col-span-6 flex flex-col gap-4">
               {slotError && (
                 <div className="p-3 rounded-xl bg-coral/15 border border-coral/40 text-xs text-white flex items-start gap-2">
@@ -296,13 +379,37 @@ export default function ScheduleMeetingModal() {
                 </div>
               )}
 
+              {/* Timezone Selector */}
               <div>
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-[11px] font-mono uppercase tracking-wider text-zinc-400">
-                    Discussion Focus
-                  </span>
-                  <span className="text-[10px] font-mono text-zinc-500">{timezone}</span>
-                </div>
+                <label
+                  htmlFor="schedule-timezone"
+                  className="text-[11px] font-mono uppercase tracking-wider text-zinc-400 flex items-center gap-1.5 mb-1.5"
+                >
+                  <Globe className="w-3.5 h-3.5 text-coral" />
+                  <span>Your Timezone</span>
+                </label>
+                <select
+                  id="schedule-timezone"
+                  value={timezone}
+                  onChange={(e) => {
+                    setTimezone(e.target.value);
+                    setSelectedSlot(null);
+                    setSlotError('');
+                  }}
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#18181B] border border-white/10 text-xs sm:text-sm text-white focus:outline-none focus:border-coral cursor-pointer"
+                >
+                  {timezoneOptions.map((tz) => (
+                    <option key={tz.value} value={tz.value}>
+                      {tz.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <span className="text-[11px] font-mono uppercase tracking-wider text-zinc-400 block mb-2">
+                  Discussion Focus
+                </span>
                 <div className="flex flex-wrap gap-1.5">
                   {TOPICS.map((item) => {
                     const active = item === topic;
@@ -352,10 +459,17 @@ export default function ScheduleMeetingModal() {
 
               <div className="p-3 rounded-xl bg-white/[0.03] border border-white/10 text-xs text-zinc-400">
                 {selectedDate && selectedSlot ? (
-                  <span>
-                    Selected slot: <strong className="text-white">{formattedDate}</strong> at{' '}
-                    <strong className="text-coral">{selectedSlot}</strong>
-                  </span>
+                  <div className="flex flex-col gap-0.5">
+                    <span>
+                      Your time: <strong className="text-white">{formattedDate}</strong> at{' '}
+                      <strong className="text-coral">{selectedSlot}</strong> ({timezone})
+                    </span>
+                    {timezone !== 'Asia/Kolkata' && (
+                      <span className="text-[11px] text-zinc-500">
+                        Studio time: {studioIstEquivalent}
+                      </span>
+                    )}
+                  </div>
                 ) : (
                   <span>Select a day and time slot on the calendar to continue.</span>
                 )}
