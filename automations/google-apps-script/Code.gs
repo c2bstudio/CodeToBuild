@@ -10,7 +10,7 @@
 
 const SHEET_NAME = 'Leads';
 const STUDIO_NAME = 'C2B Studio (Code2Build)';
-const STUDIO_URL = 'https://c2b-studio.vercel.app';
+const STUDIO_URL = 'https://code-to-build-dun.vercel.app';
 const CALL_DURATION_MIN = 30;
 
 // Optional: Add Telegram Bot Token & Chat ID for instant phone alerts (leave blank to skip)

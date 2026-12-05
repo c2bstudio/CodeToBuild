@@ -129,7 +129,7 @@ export function seoPages() {
       outDir = path.resolve(config.root, config.build.outDir);
     },
     closeBundle() {
-      const siteUrl = (process.env.VITE_SITE_URL || 'https://c2b-studio.vercel.app').replace(/\/$/, '');
+      const siteUrl = (process.env.VITE_SITE_URL || 'https://code-to-build-dun.vercel.app').replace(/\/$/, '');
       const templatePath = path.join(outDir, 'index.html');
       const template = fs.readFileSync(templatePath, 'utf8');
 

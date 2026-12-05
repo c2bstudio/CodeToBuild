@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 
-export const SITE_URL = (import.meta.env.VITE_SITE_URL || 'https://c2b-studio.vercel.app').replace(/\/$/, '');
+export const SITE_URL = (import.meta.env.VITE_SITE_URL || 'https://code-to-build-dun.vercel.app').replace(/\/$/, '');
 const DEFAULT_TITLE = 'C2B Studio | Next-Gen Tech Innovation';
 const DEFAULT_DESCRIPTION =
   'C2B Studio (Code2Build) engineers high-performance web applications, cross-platform mobile apps, scalable SaaS platforms, custom CRM & ERP systems, and AI workflow automations.';
