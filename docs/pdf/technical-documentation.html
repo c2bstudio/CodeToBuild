@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Technical Architecture Document — C2B Studio</title>
+  <meta name="author" content="C2B Studio (Code2Build)" />
+  <link rel="stylesheet" href="template.css" />
+  <style>@page { @top-right { content: 'Technical Architecture'; } }</style>
+</head>
+<body>
+
+  <section class="cover">
+    <div class="cover__top">
+      <img class="cover__logo" src="../../public/assets/images/c23-studio-orange-vector-logo.png" alt="C2B Studio" />
+      <span class="cover__ref">Internal · Technical Reference</span>
+    </div>
+
+    <div class="cover__body">
+      <div class="cover__rule"></div>
+      <p class="cover__eyebrow">Technical Architecture Document</p>
+      <h1 class="cover__title">Solution-driven design &amp; <b>technical documentation.</b></h1>
+      <p class="cover__lede">A complete system reference covering product architecture, visual and motion design, conversion funnels, zero-cost Google Apps Script and n8n automations, and search, answer-engine and generative-engine optimisation.</p>
+    </div>
+
+    <dl class="cover__meta">
+      <div><dt>System</dt><dd>c2b-studio.vercel.app</dd></div>
+      <div><dt>Stack</dt><dd>React 18 · Vite 5<br />Vercel Functions</dd></div>
+      <div><dt>Revision</dt><dd>December 2026</dd></div>
+      <div><dt>Owner</dt><dd>C2B Studio<br />Engineering</dd></div>
+    </dl>
+  </section>
+
+  <section class="toc">
+    <div class="section__head">
+      <span class="section__num">—</span>
+      <div><span class="section__kicker">Overview</span><h2>Contents</h2></div>
+    </div>
+    <ol>
+      <li><span class="n">01</span><span>Solution-driven architecture</span><span class="d">Engineering philosophy</span></li>
+      <li><span class="n">02</span><span>Technology stack</span><span class="d">Frameworks &amp; infrastructure</span></li>
+      <li><span class="n">03</span><span>Application routes</span><span class="d">Page structure</span></li>
+      <li><span class="n">04</span><span>Visual design system</span><span class="d">Colour &amp; typography</span></li>
+      <li><span class="n">05</span><span>Motion &amp; interactive components</span><span class="d">Intro &amp; sections</span></li>
+      <li><span class="n">06</span><span>Speed &amp; Core Web Vitals</span><span class="d">Performance engineering</span></li>
+      <li><span class="n">07</span><span>On-site lead conversion funnels</span><span class="d">Capture touchpoints</span></li>
+      <li><span class="n">08</span><span>End-to-end automation pipeline</span><span class="d">Dispatch, locking, CRM</span></li>
+      <li><span class="n">09</span><span>Indexing, sitelinks, AEO &amp; GEO</span><span class="d">Search &amp; AI engines</span></li>
+      <li><span class="n">10</span><span>Security, privacy &amp; environment</span><span class="d">Hardening &amp; config</span></li>
+    </ol>
+  </section>
+
+  <section class="section">
+    <div class="section__head">
+      <span class="section__num">01</span>
+      <div><span class="section__kicker">Solution-driven architecture</span><h2>Engineering philosophy</h2></div>
+    </div>
+    <div class="section__body">
+      <p class="lede">C2B Studio (Code2Build) is architected around commercial problem-solving rather than decorative templates — combining high-craft interactive presentation with sub-second load performance and an automated lead-to-meeting pipeline.</p>
+      <ul class="list">
+        <li><strong>Conversion without friction.</strong> Multiple intent-matched entry points: instant three-step project scoping, live timezone-aware Google Meet booking, a proactive assistant, a free PageSpeed audit and desktop exit-intent.</li>
+        <li><strong>Zero-bloat performance.</strong> Heavy WebGL (<code>three.js</code>) and conversion modals are code-split with <code>React.lazy()</code>; CSS is non-blocking; static assets use one-year immutable caching plus a Service Worker.</li>
+        <li><strong>$0 / month automation.</strong> A server-side Vercel relay (<code>/api/lead-webhook</code>) connects to Google Apps Script (free) or n8n workflows without exposing secrets in client bundles.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section__head">
+      <span class="section__num">02</span>
+      <div><span class="section__kicker">Technology stack</span><h2>Core frameworks, libraries &amp; infrastructure</h2></div>
+    </div>
+    <div class="section__body">
+      <table>
+        <thead><tr><th style="width:24%">Layer</th><th style="width:36%">Technology</th><th>Role</th></tr></thead>
+        <tbody>
+          <tr><td>UI &amp; routing</td><td>React 18.3, React Router 7.18</td><td>SPA composition, lazy-loaded route pages, clean URLs</td></tr>
+          <tr><td>Build &amp; styling</td><td>Vite 5.4, Tailwind CSS 3.4</td><td>Manual vendor chunking, non-blocking CSS plugin, responsive design</td></tr>
+          <tr><td>3D &amp; motion</td><td>Three.js 0.187, Framer Motion</td><td>Interactive 3D bevelled logo (<code>Logo3D</code>) and GPU-composited transitions</td></tr>
+          <tr><td>UI primitives</td><td>TypeScript, clsx, tailwind-merge, lucide-react</td><td>Self-contained <code>BookingSlotCalendar</code> in <code>src/components/ui/</code></td></tr>
+          <tr><td>Serverless &amp; CRM</td><td>Vercel Functions, Apps Script, n8n, Web3Forms</td><td>Lead scoring, Calendar + Meet links, Sheets CRM, PageSpeed audits</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section section--break">
+    <div class="section__head">
+      <span class="section__num">03</span>
+      <div><span class="section__kicker">Application routes</span><h2>Route &amp; page structure</h2></div>
+    </div>
+    <div class="section__body">
+      <table>
+        <thead><tr><th style="width:30%">Route</th><th style="width:20%">Component</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td><code>/</code></td><td>HomePage</td><td>Intro sequence, Hero, About, Services, Selected Works, Process, FAQ, Lead Magnet, Contact</td></tr>
+          <tr><td><code>/about</code></td><td>AboutPage</td><td>Studio pillars, uptime and IP-ownership commitments</td></tr>
+          <tr><td><code>/services</code>, <code>/services/:slug</code></td><td>ServicesPage</td><td>Dedicated SEO pages for web applications, mobile apps, SaaS, CRM &amp; ERP, websites and automations</td></tr>
+          <tr><td><code>/projects</code></td><td>ProjectsPage</td><td>Filterable portfolio showcase</td></tr>
+          <tr><td><code>/contact</code></td><td>ContactPage</td><td>Full-page inquiry portal routed through <code>dispatchLead()</code></td></tr>
+          <tr><td><code>*</code></td><td>NotFoundPage</td><td>Branded 404 with <code>noindex</code>, replacing blank unknown routes</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section__head">
+      <span class="section__num">04</span>
+      <div><span class="section__kicker">Visual design system</span><h2>Colour tokens &amp; editorial typography</h2></div>
+    </div>
+    <div class="section__body">
+      <p>Configured in <code>tailwind.config.js</code> and <code>src/index.css</code> for high-contrast accessibility (WCAG AA 4.62:1, white on coral) and a cohesive, restrained aesthetic.</p>
+      <div class="swatches">
+        <div><div class="swatch__chip" style="background:#0B0B0B"></div><div class="swatch__name">Obsidian</div><div class="swatch__hex">#0B0B0B</div></div>
+        <div><div class="swatch__chip" style="background:#D93800"></div><div class="swatch__name">Coral AA</div><div class="swatch__hex">#D93800</div></div>
+        <div><div class="swatch__chip" style="background:#FA4501"></div><div class="swatch__name">Coral Light</div><div class="swatch__hex">#FA4501</div></div>
+        <div><div class="swatch__chip" style="background:#1F1F1F"></div><div class="swatch__name">Charcoal</div><div class="swatch__hex">#1F1F1F</div></div>
+        <div><div class="swatch__chip" style="background:#EDDACC"></div><div class="swatch__name">Linen</div><div class="swatch__hex">#EDDACC</div></div>
+        <div><div class="swatch__chip" style="background:#E5E7EB"></div><div class="swatch__name">Silver</div><div class="swatch__hex">#E5E7EB</div></div>
+      </div>
+      <ul class="list">
+        <li><strong>Display &amp; body font.</strong> Self-hosted <code>Montserrat-Variable.woff2</code> (weights 100–900, <code>font-display: swap</code>, preloaded in <code>index.html</code>).</li>
+        <li><strong>Editorial pairing.</strong> Large headlines use weight 400 with tight tracking, paired with uppercase monospace labels at <code>0.2em</code> tracking for section tags, indices and action links.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--break">
+    <div class="section__head">
+      <span class="section__num">05</span>
+      <div><span class="section__kicker">Motion &amp; interactive components</span><h2>Choreographed intro &amp; section architecture</h2></div>
+    </div>
+    <div class="section__body">
+      <div class="cols-2">
+        <ul class="list">
+          <li><strong>LogoSequence + GPU glide.</strong> A 94-frame intro; on completion it computes the exact delta to <code>#navbar-logo</code> and glides via <code>translate3d()</code> over 850 ms with zero layout shift.</li>
+          <li><strong>GridMotion.</strong> Six rows of kinetic typography that dissolve in 400 ms as the Hero emerges.</li>
+          <li><strong>LightStreamBackground.</strong> A canvas ribbon (44 strands desktop, 14 mobile) sweeping down the page with a 14 px blur.</li>
+        </ul>
+        <ul class="list">
+          <li><strong>Logo3D.</strong> Three.js bevelled emblem; lazy-loaded, paused via <code>IntersectionObserver</code> off-screen, capped at 30 fps on mobile.</li>
+          <li><strong>Services &amp; Selected Works.</strong> Scroll-driven sticky stacked service cards and a portfolio showcase linking to <code>/services/:slug</code>.</li>
+          <li><strong>Process, FAQ, Footer.</strong> Five-stage sticky narrative, six-item accordion, crawlable route links and the cookie consent manager.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section__head">
+      <span class="section__num">06</span>
+      <div><span class="section__kicker">Speed &amp; Core Web Vitals</span><h2>Performance engineering highlights</h2></div>
+    </div>
+    <div class="section__body">
+      <ul class="list">
+        <li><strong>Non-blocking stylesheets.</strong> A custom <code>nonBlockingCss()</code> Vite plugin converts production CSS links to <code>rel="preload"</code> with an async <code>media</code> swap.</li>
+        <li><strong>Code-split conversion UI.</strong> ScheduleMeetingModal, ProjectEstimatorModal, ExitIntentModal, ChatBot and CookieConsent all load outside the critical path.</li>
+        <li><strong>Multi-tier caching.</strong> Service Worker (<code>public/sw.js</code>) plus one-year immutable headers for assets, fonts and images, while <code>/api/*</code> stays <code>no-store</code> for live slot availability.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--break">
+    <div class="section__head">
+      <span class="section__num">07</span>
+      <div><span class="section__kicker">On-site lead conversion funnels</span><h2>Visitor capture touchpoints</h2></div>
+    </div>
+    <div class="section__body">
+      <table>
+        <thead><tr><th style="width:30%">Component</th><th style="width:24%">Trigger</th><th>Behaviour &amp; qualification</th></tr></thead>
+        <tbody>
+          <tr><td>ProjectEstimatorModal</td><td>Hero · Start a Project</td><td>Three steps — project type, timeline, contact — with no pre-selected option and no pricing barrier</td></tr>
+          <tr><td>ScheduleMeetingModal</td><td>Hero · Schedule / ChatBot</td><td>BookingSlotCalendar, global timezone selector, live slot check and Meet link; fails closed if the booking cannot be confirmed</td></tr>
+          <tr><td>LeadMagnetBanner</td><td>Above <code>#contact</code></td><td>Free five-point site audit, or the SaaS &amp; MVP Blueprint PDF</td></tr>
+          <tr><td>ChatBot</td><td>Floating button · 22 s nudge</td><td>Rule-based knowledge base, proactive prompt, direct booking trigger and lead form</td></tr>
+          <tr><td>ExitIntentModal</td><td>Desktop top-edge exit</td><td>Once per session if not converted; offers a free 15-minute scope review</td></tr>
+          <tr><td>Contact</td><td><code>#contact</code>, <code>/contact</code>, <code>/services</code></td><td>Inquiry forms with honeypot field, all routed through <code>dispatchLead()</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section__head">
+      <span class="section__num">08</span>
+      <div><span class="section__kicker">End-to-end automation pipeline</span><h2>Dispatch, locking, calendar &amp; CRM flow</h2></div>
+    </div>
+    <div class="section__body">
+      <div class="flow">
+        <div><span class="k">1 · Frontend</span>  leadAutomation.js → captureAttribution(UTMs) + scoreLead(Hot / Warm / Nurture)</div>
+        <div><span class="k">2a · Forms</span>     parallel POST to /api/lead-webhook + Web3Forms (keepalive, 900 ms UI cap)</div>
+        <div><span class="k">2b · Bookings</span>  POST /api/lead-webhook → Apps Script doPost() under LockService</div>
+        <div class="sub">· overlapping 30-min slot → SLOT_TAKEN, visitor picks another slot</div>
+        <div class="sub">· free slot → Calendar.Events.insert(hangoutsMeet) + Sheet row + Meet invite</div>
+        <div class="sub">· any failure → BOOKING_FAILED, no false confirmation shown</div>
+      </div>
+      <ul class="list">
+        <li><strong>Global timezone support.</strong> <code>zonedSlotToUtcDate()</code> converts wall-clock times in any IANA zone with two-pass <code>Intl.DateTimeFormat</code> refinement, showing both client time and studio time (IST).</li>
+        <li><strong>Automated five-point PageSpeed audit.</strong> A submitted URL is validated, run through the PageSpeed Insights API (mobile performance, SEO, accessibility, LCP / FCP / TBT / CLS and top savings) and emailed as an HTML report.</li>
+        <li><strong>48-hour follow-up &amp; n8n parity.</strong> <code>send48HourFollowUps()</code> runs every six hours; equivalent n8n workflows live in <code>automations/n8n/</code>.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section__head">
+      <span class="section__num">09</span>
+      <div><span class="section__kicker">Indexing, sitelinks, AEO &amp; GEO</span><h2>Search &amp; AI answer-engine optimisation</h2></div>
+    </div>
+    <div class="section__body">
+      <div class="cols-2">
+        <ul class="list">
+          <li><strong>Search Console.</strong> Verified via an HTML file in <code>public/</code>, plus optional <code>VITE_GSC_VERIFICATION</code> build injection.</li>
+          <li><strong>Sitemaps &amp; canonicals.</strong> <code>sitemap.xml</code> indexes every route and the Blueprint PDF; <code>usePageMeta()</code> updates per-route canonicals.</li>
+          <li><strong>Sitelinks readiness.</strong> Crawlable footer links paired with a <code>SiteNavigationElement</code> ItemList schema.</li>
+        </ul>
+        <ul class="list">
+          <li><strong>Structured data.</strong> Static JSON-LD graph (Organization, WebSite, FAQPage) plus dynamic Service and BreadcrumbList schemas.</li>
+          <li><strong>AI crawlers.</strong> <code>robots.txt</code> explicitly permits Googlebot, Google-Extended, OAI-SearchBot, PerplexityBot, ClaudeBot and Applebot-Extended.</li>
+          <li><strong>LLM context files.</strong> <code>llms.txt</code> and <code>llms-full.txt</code> are linked in <code>&lt;head&gt;</code> for accurate citations.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section__head">
+      <span class="section__num">10</span>
+      <div><span class="section__kicker">Security, privacy &amp; environment</span><h2>Hardening &amp; configuration</h2></div>
+    </div>
+    <div class="section__body">
+      <ul class="list">
+        <li><strong>Authenticated automation.</strong> Apps Script rejects every POST unless the shared <code>WEBHOOK_SECRET</code> matches — no secret, no emails or invites.</li>
+        <li><strong>Abuse controls on the relay.</strong> Origin allow-list, honeypot field, per-IP and per-email rate limits, strict field allow-list and length caps.</li>
+        <li><strong>Output safety.</strong> Visitor input is HTML-escaped in every email, guarded against spreadsheet formula injection, and audit URLs are validated.</li>
+        <li><strong>No PII in the browser.</strong> Availability checks return anonymous timestamps only, and lead details are never persisted to <code>localStorage</code>.</li>
+        <li><strong>Consent-aware analytics.</strong> <code>trackConversionEvent()</code> checks cookie preferences before dispatching gtag, fbq or lintrk events.</li>
+      </ul>
+      <table>
+        <thead><tr><th style="width:32%">Variable</th><th style="width:18%">Scope</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td><code>N8N_WEBHOOK_URL</code></td><td>Server</td><td>Apps Script <code>/exec</code> URL or n8n production webhook</td></tr>
+          <tr><td><code>N8N_WEBHOOK_SECRET</code></td><td>Server</td><td>Required shared secret validated by Code.gs / n8n</td></tr>
+          <tr><td><code>ALLOWED_ORIGINS</code></td><td>Server</td><td>Extra origins allowed to POST (preview domains)</td></tr>
+          <tr><td><code>VITE_SITE_URL</code></td><td>Build</td><td>Canonical domain</td></tr>
+          <tr><td><code>VITE_BOOKING_EMBED_URL</code></td><td>Build</td><td>Optional Cal.com / Calendly embed override</td></tr>
+          <tr><td><code>VITE_GSC_VERIFICATION</code></td><td>Build</td><td>Optional Search Console meta tag token</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</body>
+</html>

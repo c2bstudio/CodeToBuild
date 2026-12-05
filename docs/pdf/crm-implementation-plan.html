@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>CRM Implementation Plan — C2B Studio</title>
+  <meta name="author" content="C2B Studio (Code2Build)" />
+  <link rel="stylesheet" href="template.css" />
+  <style>@page { @top-right { content: 'CRM Implementation Plan'; } }</style>
+</head>
+<body>
+
+  <section class="cover">
+    <div class="cover__top">
+      <img class="cover__logo" src="../../public/assets/images/c23-studio-orange-vector-logo.png" alt="C2B Studio" />
+      <span class="cover__ref">Internal · Implementation Plan</span>
+    </div>
+
+    <div class="cover__body">
+      <div class="cover__rule"></div>
+      <p class="cover__eyebrow">CRM Implementation Plan</p>
+      <h1 class="cover__title">A complete CRM, automation &amp; <b>document suite.</b></h1>
+      <p class="cover__lede">An end-to-end blueprint combining HubSpot-style attribution, Pipedrive-style Kanban stages, Attio-style enrichment, Close-style auto-stop sequences and a six-document PDF generator — at $0 per month.</p>
+    </div>
+
+    <dl class="cover__meta">
+      <div><dt>Scope</dt><dd>CRM · Automations<br />Documents</dd></div>
+      <div><dt>Backend</dt><dd>Google Sheets<br />Apps Script</dd></div>
+      <div><dt>Status</dt><dd>Proposed</dd></div>
+      <div><dt>Owner</dt><dd>C2B Studio<br />Engineering</dd></div>
+    </dl>
+  </section>
+
+  <section class="toc">
+    <div class="section__head">
+      <span class="section__num">—</span>
+      <div><span class="section__kicker">Overview</span><h2>Contents</h2></div>
+    </div>
+    <ol>
+      <li><span class="n">01</span><span>CRM architecture &amp; database schema</span><span class="d">Sheets backend &amp; proxy</span></li>
+      <li><span class="n">02</span><span>Private /crm workspace</span><span class="d">Password-gated dashboard</span></li>
+      <li><span class="n">03</span><span>End-to-end automation engine</span><span class="d">Eight workflows</span></li>
+      <li><span class="n">04</span><span>Client document suite</span><span class="d">Six printable documents</span></li>
+      <li><span class="n">05</span><span>Security, safety modes &amp; speed</span><span class="d">Guardrails</span></li>
+      <li><span class="n">06</span><span>Rollout &amp; environment</span><span class="d">Execution checklist</span></li>
+    </ol>
+  </section>
+
+  <section class="section">
+    <div class="section__head">
+      <span class="section__num">01</span>
+      <div><span class="section__kicker">CRM architecture &amp; database schema</span><h2>Google Sheets three-tab backend &amp; protected Vercel proxy</h2></div>
+    </div>
+    <div class="section__body">
+      <table>
+        <thead><tr><th style="width:26%">Tab</th><th>Columns &amp; purpose</th></tr></thead>
+        <tbody>
+          <tr><td>Leads</td><td>id, createdAt, name, email, phone, service, timeline, scheduledSlot, scheduledStartIso, meetLink, websiteUrl, leadScore, source, utmSource, utmCampaign, status, dealValue, lossReason, notes, lastContactedAt, followUpStage, reminderSent, driveFolderUrl, message</td></tr>
+          <tr><td>Outbound_Targets</td><td>niche, city, status, lastRunAt — the queue of target industries and locations for automated discovery</td></tr>
+          <tr><td>Outbound_Prospects</td><td>createdAt, businessName, websiteUrl, email, phone, rating, perfScore, seoScore, pitchSubject, status, notes</td></tr>
+        </tbody>
+      </table>
+      <ul class="list">
+        <li><strong>Serverless proxy (<code>/api/crm.js</code>).</strong> Validates <code>CRM_ADMIN_PASSWORD</code> and attaches <code>CRM_ADMIN_KEY</code> on the server before calling Apps Script, keeping credentials entirely out of the browser.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section__head">
+      <span class="section__num">02</span>
+      <div><span class="section__kicker">Private /crm workspace</span><h2>Password-gated React dashboard</h2></div>
+    </div>
+    <div class="section__body">
+      <p>Lazy-loaded at <code>/crm</code> with <code>noindex, nofollow</code>, adding nothing to the homepage's initial load.</p>
+      <ul class="list">
+        <li><strong>KPI strip.</strong> Live total pipeline value, total leads, hot leads, calls booked, win rate and top-converting channel.</li>
+        <li><strong>Pipeline Kanban.</strong> New → Call Booked → Discovery Done → Proposal Sent → Won → Lost. Move deal stages, log deal value and loss reasons, open Meet or Drive folders, generate documents, or launch one-click WhatsApp.</li>
+        <li><strong>Leads, outbound &amp; manual triggers.</strong> Search and filter leads with UTMs, review scraped businesses with PageSpeed scores, and run the inbox assistant or business scraper on demand.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--break">
+    <div class="section__head">
+      <span class="section__num">03</span>
+      <div><span class="section__kicker">End-to-end automation engine</span><h2>Eight combined workflows</h2></div>
+    </div>
+    <div class="section__body">
+      <table>
+        <thead><tr><th style="width:27%">Workflow</th><th style="width:22%">Trigger</th><th>Automated actions</th></tr></thead>
+        <tbody>
+          <tr><td>Inbound capture &amp; locking</td><td>Form, chat, audit, booking</td><td>Captures UTMs, scores Hot / Warm / Nurture, uses <code>LockService</code> to block double-bookings and logs to Leads</td></tr>
+          <tr><td>Meet + 1-hour reminders</td><td>Booking · 30-min timer</td><td>Creates the Calendar event with a real Meet link and emails a reminder about an hour before the call</td></tr>
+          <tr><td>Inbox responder</td><td>5–10 min Gmail timer</td><td>Reads unread studio email, skips bots, drafts contextual replies, labels <code>C2B-AutoReplied</code> and pauses drips</td></tr>
+          <tr><td>Value follow-up sequence</td><td>6-hour timer</td><td>Day 2 case study → Day 6 MVP Blueprint → Day 12 polite loop, then Nurture; auto-skips on reply or booking</td></tr>
+          <tr><td>Stagnation alerts</td><td>6-hour timer</td><td>Flags Call Booked or Proposal Sent deals idle for more than five days and sends a Telegram digest</td></tr>
+          <tr><td>Closed-won onboarding</td><td>Stage → Won</td><td>Creates a shared Drive workspace (Brand Assets, Architecture, Deliverables), saves the URL and emails a welcome notice</td></tr>
+          <tr><td>Outbound scraper &amp; pitch</td><td>Manual · daily timer</td><td>Queries Places for each target, runs PageSpeed and drafts speed-focused pitches (15 per day cap)</td></tr>
+          <tr><td>WhatsApp integration</td><td>Booking &amp; CRM cards</td><td>One-click pre-filled <code>wa.me</code> links, plus an optional WhatsApp Cloud API template trigger</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section section--break">
+    <div class="section__head">
+      <span class="section__num">04</span>
+      <div><span class="section__kicker">Client document suite</span><h2>Six automated, printable client documents</h2></div>
+    </div>
+    <div class="section__body">
+      <p>Available from the CRM top bar or any lead card. Each document auto-fills client name, email, service and deal value, and supports instant print-to-PDF or a one-click email attachment via Apps Script.</p>
+      <table>
+        <thead><tr><th style="width:24%">Document</th><th style="width:34%">Key fields</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td>Quotation</td><td>Reference, valid-until, line items, quantity / rate, tax, payment terms</td><td>Itemised scope pricing sent before commitment</td></tr>
+          <tr><td>Invoice</td><td>Invoice number, issue &amp; due dates, subtotal, tax, total due</td><td>Kick-off deposits (50%) and milestone or final payments</td></tr>
+          <tr><td>Project proposal</td><td>Executive scope, five-stage roadmap, investment summary</td><td>Also generated automatically when a deal moves to Proposal Sent</td></tr>
+          <tr><td>Welcome notice</td><td>Kick-off checklist, Drive folder, support channels &amp; SLA</td><td>Sent automatically when a deal moves to Won</td></tr>
+          <tr><td>Contract</td><td>Scope, payment terms, IP transfer, NDA, revisions, signatures</td><td>Master service agreement protecting both parties</td></tr>
+          <tr><td>Handover certificate</td><td>Deliverables sign-off, IP transfer confirmation, client signature</td><td>Formal completion and production handover record</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section__head">
+      <span class="section__num">05</span>
+      <div><span class="section__kicker">Security, safety modes &amp; speed</span><h2>Guardrails built into the system</h2></div>
+    </div>
+    <div class="section__body">
+      <div class="cols-2">
+        <ul class="list">
+          <li><strong>No public PII.</strong> <code>doGet()</code> returns only anonymous future timestamps unless authenticated with <code>ADMIN_API_KEY</code>.</li>
+          <li><strong>Server-only secrets.</strong> <code>CRM_ADMIN_PASSWORD</code>, <code>CRM_ADMIN_KEY</code> and the webhook URL and secret live only on Vercel and Apps Script.</li>
+        </ul>
+        <ul class="list">
+          <li><strong>Safe draft defaults.</strong> <code>INBOX_AI_MODE</code> and <code>OUTBOUND_MODE</code> start as <code>DRAFT</code>, so every email is reviewed in Gmail before switching to <code>SEND</code>.</li>
+          <li><strong>Zero homepage impact.</strong> The CRM page and document generator are lazy-loaded only on <code>/crm</code>.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section__head">
+      <span class="section__num">06</span>
+      <div><span class="section__kicker">Rollout &amp; environment</span><h2>Execution checklist</h2></div>
+    </div>
+    <div class="section__body">
+      <ol class="list">
+        <li><strong>Approve the implementation.</strong> Create <code>api/crm.js</code>, <code>src/pages/CrmPage.jsx</code> and <code>DocumentGeneratorModal.jsx</code>; update <code>Code.gs</code>, <code>App.jsx</code>, <code>ScheduleMeetingModal.jsx</code> and <code>.env.example</code>.</li>
+        <li><strong>Configure Vercel.</strong> Set <code>CRM_ADMIN_PASSWORD</code> and <code>CRM_ADMIN_KEY</code> alongside the existing <code>N8N_WEBHOOK_URL</code> and <code>N8N_WEBHOOK_SECRET</code>.</li>
+        <li><strong>Initialise Sheets &amp; Apps Script.</strong> Paste the updated <code>Code.gs</code>, set <code>WEBHOOK_SECRET</code> and <code>ADMIN_API_KEY</code> as Script Properties (plus optional Gemini / Places keys), run <code>setupSheet()</code> and deploy a new web-app version.</li>
+        <li><strong>Add three triggers.</strong> <code>processIncomingClientEmails</code> (5–10 min), <code>sendScheduledCallReminders</code> (30 min) and <code>runValueFollowUpSequences</code> (6 h).</li>
+        <li><strong>Verify on <code>/crm</code>.</strong> Sign in, move a test lead to Proposal Sent and Won, generate each of the six documents and review the first Gmail drafts.</li>
+      </ol>
+    </div>
+  </section>
+
+</body>
+</html>
