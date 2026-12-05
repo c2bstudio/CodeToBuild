@@ -170,22 +170,22 @@ export default function ScheduleMeetingModal() {
 
   const formattedDate = selectedDate
     ? selectedDate.toLocaleDateString('en-US', {
-        weekday: 'short',
-        month: 'short',
-        day: 'numeric',
-      })
+      weekday: 'short',
+      month: 'short',
+      day: 'numeric',
+    })
     : '';
 
   const studioIstEquivalent =
     selectedDate && selectedSlot
       ? zonedSlotToUtcDate(selectedDate, selectedSlot, timezone).toLocaleString('en-US', {
-          timeZone: 'Asia/Kolkata',
-          weekday: 'short',
-          month: 'short',
-          day: 'numeric',
-          hour: 'numeric',
-          minute: '2-digit',
-        }) + ' IST'
+        timeZone: 'Asia/Kolkata',
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
+      }) + ' IST'
       : '';
 
   const handleConfirm = async (e) => {
@@ -212,13 +212,21 @@ export default function ScheduleMeetingModal() {
 
     setIsSubmitting(false);
 
-    if (result?.code === 'SLOT_TAKEN') {
+    if (result?.code === 'SLOT_TAKEN' || result?.code === 'INVALID_SLOT') {
       setSlotError(
         result.message ||
-          'This time slot was just booked by another client. Please select another available slot.'
+        'This time slot was just booked by another client. Please select another available slot.'
       );
       setSelectedSlot(null);
       await refreshBookedSlots();
+      return;
+    }
+
+    if (!result?.ok) {
+      setSlotError(
+        result?.message ||
+        "We couldn't confirm this booking. Please try again, or email hello.c2bstudio@gmail.com."
+      );
       return;
     }
 
@@ -418,11 +426,10 @@ export default function ScheduleMeetingModal() {
                         key={item}
                         type="button"
                         onClick={() => setTopic(item)}
-                        className={`px-3 py-1.5 rounded-full text-xs border transition-all cursor-pointer ${
-                          active
-                            ? 'bg-white text-black border-white font-medium'
-                            : 'bg-white/[0.04] border-white/10 text-zinc-300 hover:border-white/25'
-                        }`}
+                        className={`px-3 py-1.5 rounded-full text-xs border transition-all cursor-pointer ${active
+                          ? 'bg-white text-black border-white font-medium'
+                          : 'bg-white/[0.04] border-white/10 text-zinc-300 hover:border-white/25'
+                          }`}
                       >
                         {item}
                       </button>

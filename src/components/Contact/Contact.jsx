@@ -55,6 +55,7 @@ export default function Contact() {
       service: formData.service,
       source: 'Contact Section Form',
       message: formData.message,
+      company_website: e.target.elements.company_website?.value || '',
     });
 
     setIsSubmitting(false);
@@ -160,6 +161,8 @@ export default function Contact() {
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="flex flex-col gap-3.5">
+                  {/* Honeypot: invisible to people, bots fill it and get silently dropped */}
+                  <input type="text" name="company_website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] w-px h-px opacity-0" />
                 
                 {/* Name */}
                 <div className="flex flex-col gap-1.5">
