@@ -128,22 +128,22 @@ export default function LightStreamBackground({ isVisible = true }) {
       const p = Math.max(0, Math.min(1, worldY / (totalHeight || 1)));
 
       // Wide, sweeping horizontal path across the screen:
-      // Hero (0.00 - 0.28): Starts far left (0.16) and sweeps wide across to the right (0.84)
-      // About (0.28 - 0.65): Sweeps back across from right (0.84) across center to left (0.16)
-      // Services (0.65 - 1.00): Swoops back from left (0.16) across to right-center (0.68)
+      // Hero (0.00 - 0.28): Starts right-of-center (0.72) with breathing room from right edge and sweeps to left (0.18)
+      // About (0.28 - 0.65): Sweeps back across from left (0.18) across center to right (0.80)
+      // Services (0.65 - 1.00): Swoops back from right (0.80) across to left-center (0.32)
       let baseX;
       if (p < 0.28) {
         const localP = p / 0.28;
         const smooth = localP * localP * (3 - 2 * localP);
-        baseX = 0.16 + smooth * 0.68;
+        baseX = 0.72 - smooth * 0.54;
       } else if (p < 0.65) {
         const localP = (p - 0.28) / 0.37;
         const smooth = localP * localP * (3 - 2 * localP);
-        baseX = 0.84 - smooth * 0.68;
+        baseX = 0.18 + smooth * 0.62;
       } else {
         const localP = (p - 0.65) / 0.35;
         const smooth = localP * localP * (3 - 2 * localP);
-        baseX = 0.16 + smooth * 0.52;
+        baseX = 0.80 - smooth * 0.48;
       }
 
       // Strong horizontal wave movement (active horizontal travel across the screen):
