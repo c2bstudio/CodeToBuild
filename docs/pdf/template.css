@@ -52,7 +52,7 @@
     padding-bottom: 6mm;
   }
   @bottom-left {
-    content: 'Code2Build  ·  c2b-studio.vercel.app';
+    content: 'Code2Build  ·  code-to-build-dun.vercel.app';
     font: 400 6.5pt/1 'Montserrat', sans-serif;
     letter-spacing: 0.08em;
     color: var(--muted);

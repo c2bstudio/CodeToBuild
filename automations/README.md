@@ -3,7 +3,7 @@
 This folder contains ready-to-import **n8n** workflows paired with the custom Vercel Serverless relay at `/api/lead-webhook`.
 
 ## Architecture
-1. Visitor submits any form on `c2b-studio.vercel.app` (Contact, ChatBot, Project Estimator, Schedule Meeting, Site Audit, Blueprint PDF, or Exit-Intent).
+1. Visitor submits any form on `code-to-build-dun.vercel.app` (Contact, ChatBot, Project Estimator, Schedule Meeting, Site Audit, Blueprint PDF, or Exit-Intent).
 2. `src/lib/leadAutomation.js` scores the lead (`Hot` / `Warm` / `Nurture`), attaches UTM attribution, and sends a `POST` request to `/api/lead-webhook`.
 3. `api/lead-webhook.js` validates the payload on the server and forwards it securely to `N8N_WEBHOOK_URL` with an optional `x-c2b-secret` header.
 

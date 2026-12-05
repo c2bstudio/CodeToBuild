@@ -31,3 +31,5 @@ test.webm
 .env
 .env.*
 !.env.example
+
+.vercel

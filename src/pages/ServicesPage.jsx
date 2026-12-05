@@ -66,16 +66,16 @@ export default function ServicesPage() {
           provider: {
             '@type': 'Organization',
             name: 'C2B Studio',
-            url: 'https://c2b-studio.vercel.app/',
+            url: 'https://code-to-build-dun.vercel.app/',
           },
-          url: `https://c2b-studio.vercel.app/services/${activeService.id}`,
+          url: `https://code-to-build-dun.vercel.app/services/${activeService.id}`,
         },
         {
           '@type': 'BreadcrumbList',
           itemListElement: [
-            { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://c2b-studio.vercel.app/' },
-            { '@type': 'ListItem', position: 2, name: 'Services', item: 'https://c2b-studio.vercel.app/services' },
-            { '@type': 'ListItem', position: 3, name: activeService.title, item: `https://c2b-studio.vercel.app/services/${activeService.id}` },
+            { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://code-to-build-dun.vercel.app/' },
+            { '@type': 'ListItem', position: 2, name: 'Services', item: 'https://code-to-build-dun.vercel.app/services' },
+            { '@type': 'ListItem', position: 3, name: activeService.title, item: `https://code-to-build-dun.vercel.app/services/${activeService.id}` },
           ],
         },
       ],
