@@ -6,6 +6,8 @@ export const SERVICES_CATALOG = {
   'web-applications': {
     id: 'web-applications',
     title: 'Web Applications',
+    // Unique, search-focused <h1> and <title> for /services/<id>
+    heading: 'Custom Web Application Development',
     category: 'Full-Stack · Scalable Platforms',
     color: '#FA4501',
     headline: 'Engineering resilient, high-performance web applications built to scale effortlessly.',
@@ -73,6 +75,8 @@ export const SERVICES_CATALOG = {
   'mobile-apps': {
     id: 'mobile-apps',
     title: 'Mobile App Development',
+    // Unique, search-focused <h1> and <title> for /services/<id>
+    heading: 'Cross-Platform Mobile App Development',
     category: 'iOS · Android · Cross-Platform',
     color: '#FB581F',
     headline: 'Native-grade iOS & Android applications with fluid gestures and offline resilience.',
@@ -140,6 +144,8 @@ export const SERVICES_CATALOG = {
   saas: {
     id: 'saas',
     title: 'SaaS',
+    // Unique, search-focused <h1> and <title> for /services/<id>
+    heading: 'SaaS Platform & MVP Development',
     category: 'Multi-Tenant · Cloud Products',
     color: '#FC6C3C',
     headline: 'Architecting scalable SaaS products from zero to multi-tenant cloud maturity.',
@@ -207,6 +213,8 @@ export const SERVICES_CATALOG = {
   'crm-erp': {
     id: 'crm-erp',
     title: 'CRM & ERP',
+    // Unique, search-focused <h1> and <title> for /services/<id>
+    heading: 'Custom CRM & ERP Software Development',
     category: 'Enterprise · Systems · Workflows',
     color: '#FD825B',
     headline: 'Custom business management systems that unify operations and eliminate overhead.',
@@ -274,6 +282,8 @@ export const SERVICES_CATALOG = {
   websites: {
     id: 'websites',
     title: 'Websites',
+    // Unique, search-focused <h1> and <title> for /services/<id>
+    heading: 'High-Performance Website Design & Development',
     category: 'Brand Experience · High Performance',
     color: '#FE987A',
     headline: 'Editorial, high-impact marketing websites engineered for conversion and speed.',
@@ -341,6 +351,8 @@ export const SERVICES_CATALOG = {
   automations: {
     id: 'automations',
     title: 'Automations',
+    // Unique, search-focused <h1> and <title> for /services/<id>
+    heading: 'AI & Workflow Automation Services',
     category: 'AI Agents · Workflows · Systems',
     color: '#FFAE97',
     headline: 'Autonomous AI agents and intelligent workflows that eliminate operational bottlenecks.',
