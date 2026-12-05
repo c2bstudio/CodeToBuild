@@ -10,6 +10,7 @@ const AboutPage = React.lazy(() => import('./pages/AboutPage'));
 const ServicesPage = React.lazy(() => import('./pages/ServicesPage'));
 const ProjectsPage = React.lazy(() => import('./pages/ProjectsPage'));
 const ContactPage = React.lazy(() => import('./pages/ContactPage'));
+const NotFoundPage = React.lazy(() => import('./pages/NotFoundPage'));
 
 // Common Background Animations & Widgets
 import GridMotion from './components/GridMotion/GridMotion';
@@ -31,8 +32,8 @@ export default function App() {
 
   // Instant check for scroll position or hash on page load / refresh
   const isInitialScrolled = typeof window !== 'undefined' && (
-    window.scrollY > 40 || 
-    Boolean(window.location.hash) || 
+    window.scrollY > 40 ||
+    Boolean(window.location.hash) ||
     !isHome
   );
 
@@ -206,84 +207,83 @@ export default function App() {
     <div className="w-full relative m-0 p-0 transition-colors duration-1000 ease-[cubic-bezier(0.16,1,0.3,1)] bg-[#0B0B0B] min-h-screen overflow-x-clip">
       <React.Suspense fallback={<div className="min-h-screen bg-[#0B0B0B]" />}>
         <Routes>
-        {/* HOMEPAGE ROUTE */}
-        <Route
-          path="/"
-          element={
-            <>
-              {/* Background: Faded Kinetic Text Stream (Pinned to active viewport behind intro sequence) */}
-              {!isBackgroundDisabled && (
+          {/* HOMEPAGE ROUTE */}
+          <Route
+            path="/"
+            element={
+              <>
+                {/* Background: Faded Kinetic Text Stream (Pinned to active viewport behind intro sequence) */}
+                {!isBackgroundDisabled && (
+                  <div
+                    className={`fixed inset-0 z-40 bg-[#0B0B0B] transition-opacity duration-400 ease-out ${isLogoMoved ? 'opacity-0 pointer-events-none' : 'opacity-100'
+                      }`}
+                  >
+                    <GridMotion
+                      items={motionTextItems}
+                      rows={6}
+                      speed={20}
+                      direction="alternate"
+                      disabled={isBackgroundDisabled}
+                      className="w-full h-full"
+                    />
+                    <div className="absolute inset-0 pointer-events-none z-[1] bg-radial-gradient from-transparent via-obsidian/20 to-obsidian/50" />
+                  </div>
+                )}
+
+                {/* Continuous Luminous Light Stream Ribbon */}
+                <LightStreamBackground isVisible={isLogoMoved} />
+
+                {/* The Single Continuous Intro Logo Sequence (GPU-Composited: 0 Layout Shift, 0 CLS) */}
                 <div
-                  className={`fixed inset-0 z-40 bg-[#0B0B0B] transition-opacity duration-400 ease-out ${
-                    isLogoMoved ? 'opacity-0 pointer-events-none' : 'opacity-100'
-                  }`}
+                  id="intro-sequence"
+                  className={`fixed z-[60] pointer-events-none top-1/2 left-1/2 w-[95vw] sm:w-[88vw] md:w-[85vw] max-w-4xl ${isNavLogoActive ? 'opacity-0' : 'opacity-100'
+                    }`}
+                  style={{
+                    transform: isLogoMoved && glideTransform
+                      ? `translate3d(-50%, -50%, 0) ${glideTransform}`
+                      : 'translate3d(-50%, -50%, 0)',
+                    transition: isLogoMoved
+                      ? 'transform 850ms cubic-bezier(0.16, 1, 0.3, 1), opacity 350ms ease'
+                      : 'none',
+                    willChange: 'transform, opacity',
+                    contain: 'layout paint',
+                  }}
                 >
-                  <GridMotion
-                    items={motionTextItems}
-                    rows={6}
-                    speed={20}
-                    direction="alternate"
-                    disabled={isBackgroundDisabled}
-                    className="w-full h-full"
+                  <LogoSequence
+                    totalFrames={94}
+                    fps={75}
+                    loop={false}
+                    autoPlay={true}
+                    onComplete={handleSequenceComplete}
+                    className="w-full aspect-video"
                   />
-                  <div className="absolute inset-0 pointer-events-none z-[1] bg-radial-gradient from-transparent via-obsidian/20 to-obsidian/50" />
                 </div>
-              )}
 
-              {/* Continuous Luminous Light Stream Ribbon */}
-              <LightStreamBackground isVisible={isLogoMoved} />
-
-              {/* The Single Continuous Intro Logo Sequence (GPU-Composited: 0 Layout Shift, 0 CLS) */}
-              <div
-                id="intro-sequence"
-                className={`fixed z-[60] pointer-events-none top-1/2 left-1/2 w-[95vw] sm:w-[88vw] md:w-[85vw] max-w-4xl ${
-                  isNavLogoActive ? 'opacity-0' : 'opacity-100'
-                }`}
-                style={{
-                  transform: isLogoMoved && glideTransform
-                    ? `translate3d(-50%, -50%, 0) ${glideTransform}`
-                    : 'translate3d(-50%, -50%, 0)',
-                  transition: isLogoMoved
-                    ? 'transform 850ms cubic-bezier(0.16, 1, 0.3, 1), opacity 350ms ease'
-                    : 'none',
-                  willChange: 'transform, opacity',
-                  contain: 'layout paint',
-                }}
-              >
-                <LogoSequence
-                  totalFrames={94}
-                  fps={75}
-                  loop={false}
-                  autoPlay={true}
-                  onComplete={handleSequenceComplete}
-                  className="w-full aspect-video"
+                {/* Global Navigation Header & Drawer */}
+                <Navbar
+                  isNavLogoActive={isNavLogoActive}
+                  isLogoMoved={isLogoMoved}
+                  isNavDark={isNavDark}
+                  mobileMenuOpen={mobileMenuOpen}
+                  setMobileMenuOpen={setMobileMenuOpen}
+                  scrollToSection={scrollToSection}
                 />
-              </div>
 
-              {/* Global Navigation Header & Drawer */}
-              <Navbar
-                isNavLogoActive={isNavLogoActive}
-                isLogoMoved={isLogoMoved}
-                isNavDark={isNavDark}
-                mobileMenuOpen={mobileMenuOpen}
-                setMobileMenuOpen={setMobileMenuOpen}
-                scrollToSection={scrollToSection}
-              />
+                {/* Home Landing Page View (Section Composition) */}
+                <HomePage isVisible={isLogoMoved} />
+              </>
+            }
+          />
 
-              {/* Home Landing Page View (Section Composition) */}
-              <HomePage isVisible={isLogoMoved} />
-            </>
-          }
-        />
-
-        {/* DEDICATED ROUTE-LEVEL PAGES */}
-        <Route path="/about" element={<AboutPage />} />
-        <Route path="/services" element={<ServicesPage />} />
-        <Route path="/services/:serviceSlug" element={<ServicesPage />} />
-        <Route path="/services-pricing" element={<ServicesPage />} />
-        <Route path="/projects" element={<ProjectsPage />} />
-        <Route path="/contact" element={<ContactPage />} />
-      </Routes>
+          {/* DEDICATED ROUTE-LEVEL PAGES */}
+          <Route path="/about" element={<AboutPage />} />
+          <Route path="/services" element={<ServicesPage />} />
+          <Route path="/services/:serviceSlug" element={<ServicesPage />} />
+          <Route path="/services-pricing" element={<ServicesPage />} />
+          <Route path="/projects" element={<ProjectsPage />} />
+          <Route path="/contact" element={<ContactPage />} />
+        <Route path="*" element={<NotFoundPage />} />
+        </Routes>
       </React.Suspense>
 
       {/* Conversion & Lead Automation Modals (Lazy-loaded, 0 initial bundle impact) */}

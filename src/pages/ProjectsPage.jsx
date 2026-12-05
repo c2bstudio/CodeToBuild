@@ -4,6 +4,7 @@ import { ExternalLink, ArrowLeft, ArrowRight, Sparkles, Code2, Globe, Cpu, Layer
 import Footer from '../components/Footer/Footer';
 import LightStreamBackground from '../components/LightStream/LightStreamBackground';
 import { usePageMeta } from '../lib/seo';
+import { SEO_PAGES } from '../data/seoPages';
 
 const ALL_PROJECTS = [
   {
@@ -111,10 +112,9 @@ const CATEGORIES = [
 
 export default function ProjectsPage() {
   usePageMeta({
-    title: 'Selected Projects & Case Studies | C2B Studio (Code2Build)',
-    description:
-      'Explore production web applications, 3D interactive websites, SaaS platforms, and custom software built by C2B Studio.',
-    path: '/projects',
+    title: SEO_PAGES.projects.title,
+    description: SEO_PAGES.projects.description,
+    path: SEO_PAGES.projects.path,
     schema: {
       '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',

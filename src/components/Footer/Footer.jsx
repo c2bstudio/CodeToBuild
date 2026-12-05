@@ -70,7 +70,7 @@ export default function Footer() {
             <p className="text-xs sm:text-[13px] font-normal text-zinc-400">
               Engineered by{' '}
               <a
-                href="https://x.com"
+                href="https://www.instagram.com/c2bstudio/"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-white hover:text-coral transition-colors font-medium underline underline-offset-4 decoration-white/20 hover:decoration-coral"
@@ -133,7 +133,10 @@ export default function Footer() {
               </span>
               <ul className="flex flex-col gap-2.5 text-xs sm:text-[13px] text-zinc-400 font-normal">
                 <li>
-                  <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">LinkedIn</a>
+                  <a href="https://www.instagram.com/c2bstudio/" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">Instagram</a>
+                </li>
+                <li>
+                  <a href="https://www.linkedin.com/in/c2b-studio-aa057b454/" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">LinkedIn</a>
                 </li>
                 <li>
                   <a href="https://x.com" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">X (Twitter)</a>

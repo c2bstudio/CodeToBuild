@@ -17,8 +17,84 @@ const CALL_DURATION_MIN = 30;
 const TELEGRAM_BOT_TOKEN = '';
 const TELEGRAM_CHAT_ID = '';
 
-// Optional: Shared secret matching N8N_WEBHOOK_SECRET in Vercel (leave blank if unused)
+// REQUIRED: Shared secret matching N8N_WEBHOOK_SECRET in Vercel.
+// Preferred: set it under Project Settings -> Script Properties as WEBHOOK_SECRET
+// (keeps it out of the code). The constant below is only a fallback.
+// If no secret is configured, every POST is rejected (fail closed).
 const WEBHOOK_SECRET = '';
+
+function getWebhookSecret() {
+  try {
+    const fromProps = PropertiesService.getScriptProperties().getProperty('WEBHOOK_SECRET');
+    if (fromProps) return fromProps;
+  } catch (_err) {}
+  return WEBHOOK_SECRET;
+}
+
+// ---------- Input safety helpers ----------
+
+/** Escapes text for safe interpolation into HTML email bodies. */
+function esc(value) {
+  return String(value == null ? '' : value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+/** Trims, strips control characters and caps length of a client-supplied value. */
+function clean(value, maxLen) {
+  return String(value == null ? '' : value)
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '')
+    .trim()
+    .slice(0, maxLen || 200);
+}
+
+/** Single-line variant (names, subjects): also removes newlines. */
+function cleanLine(value, maxLen) {
+  return clean(value, maxLen).replace(/[\r\n]+/g, ' ');
+}
+
+/** Prevents spreadsheet formula injection (=, +, -, @ prefixes). */
+function sheetSafe(value) {
+  const str = String(value == null ? '' : value);
+  return /^[=+\-@\t\r]/.test(str) ? "'" + str : str;
+}
+
+function isValidEmail(email) {
+  return /^[^\s@<>()",;:]+@[^\s@<>()",;:]+\.[a-z]{2,}$/i.test(email) && email.length <= 254;
+}
+
+/** Only http(s) URLs with a real hostname, no credentials, no private/loopback hosts. */
+function normalizeAuditUrl(raw) {
+  let url = clean(raw, 300);
+  if (!url) return '';
+  if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+  const m = url.match(/^https?:\/\/([^\/?#@\s]+)(?:[\/?#]|$)/i);
+  if (!m) return '';
+  const host = m[1].toLowerCase().replace(/:\d+$/, '');
+  if (!/^[a-z0-9.-]+\.[a-z]{2,}$/.test(host)) return '';
+  if (/^(localhost|.*\.local|.*\.internal)$/.test(host)) return '';
+  return url;
+}
+
+/**
+ * A booking must be in the future (>= 15 min), within 60 days, and on a :00/:30 boundary.
+ */
+function isValidBookingStart(startIso) {
+  const ts = new Date(startIso).getTime();
+  if (Number.isNaN(ts)) return false;
+  const now = Date.now();
+  if (ts < now + 15 * 60 * 1000) return false;
+  if (ts > now + 60 * 24 * 60 * 60 * 1000) return false;
+  const d = new Date(ts);
+  return d.getUTCSeconds() === 0 && d.getUTCMinutes() % 30 === 0;
+}
+
+function jsonOut(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
 
 const HEADERS = [
   'createdAt',
@@ -128,7 +204,7 @@ function isSlotAlreadyBooked(startIso) {
 function createCalendarMeetEvent(name, email, topic, startIso) {
   const startDate = new Date(startIso);
   const endDate = new Date(startDate.getTime() + CALL_DURATION_MIN * 60 * 1000);
-  const summary = `C2B Studio Strategy Call — ${name} (${topic})`;
+  const summary = cleanLine(`C2B Studio Strategy Call — ${name} (${topic})`, 200);
   const description = `30-minute Discovery & Architecture Call with ${STUDIO_NAME}.\nTopic: ${topic}\nClient: ${name} (${email})`;
 
   // 1. Try Advanced Google Calendar API (generates real meet.google.com link)
@@ -183,7 +259,7 @@ function doGet() {
     ).setMimeType(ContentService.MimeType.JSON);
   } catch (err) {
     return ContentService.createTextOutput(
-      JSON.stringify({ ok: false, bookedSlots: [], error: String(err) })
+      JSON.stringify({ ok: false, bookedSlots: [] })
     ).setMimeType(ContentService.MimeType.JSON);
   }
 }
@@ -197,48 +273,54 @@ function doPost(e) {
     lock.waitLock(10000);
 
     const raw = (e && e.postData && e.postData.contents) || '{}';
+    if (raw.length > 20000) {
+      return jsonOut({ ok: false, error: 'Payload too large' });
+    }
     const body = JSON.parse(raw);
 
-    if (WEBHOOK_SECRET && body.secret !== WEBHOOK_SECRET) {
-      return ContentService.createTextOutput(
-        JSON.stringify({ ok: false, error: 'Unauthorized' })
-      ).setMimeType(ContentService.MimeType.JSON);
+    // Fail closed: without a configured secret, nobody can trigger emails/invites.
+    const secret = getWebhookSecret();
+    if (!secret || body.secret !== secret) {
+      return jsonOut({ ok: false, error: 'Unauthorized' });
     }
 
-    const email = String(body.email || '').trim().toLowerCase();
-    if (!email) {
-      return ContentService.createTextOutput(
-        JSON.stringify({ ok: false, error: 'Missing email' })
-      ).setMimeType(ContentService.MimeType.JSON);
+    const email = clean(body.email, 254).toLowerCase();
+    if (!isValidEmail(email)) {
+      return jsonOut({ ok: false, error: 'Invalid email' });
     }
 
-    const name = String(body.name || 'there').trim();
-    const phone = String(body.phone || 'Not provided');
-    const service = String(body.service || 'General Inquiry');
-    const timeline = String(body.timeline || 'Flexible');
-    const scheduledSlot = String(body.scheduledSlot || '');
-    const scheduledStartIso = String(body.scheduledStartIso || '');
-    const websiteUrl = String(body.websiteUrl || '');
-    const leadScore = String(body.leadScore || 'Warm');
-    const source = String(body.source || 'Website');
-    const utm = body.attribution || {};
-    const utmSource = String(utm.utm_source || 'direct');
-    const utmCampaign = String(utm.utm_campaign || 'none');
-    const status = scheduledSlot ? 'Call Booked' : 'New';
-    const createdAt = String(body.timestamp || new Date().toISOString());
-    const message = String(body.message || '');
+    const name = cleanLine(body.name, 80) || 'there';
+    const phone = cleanLine(body.phone, 40) || 'Not provided';
+    const service = cleanLine(body.service, 100) || 'General Inquiry';
+    const timeline = cleanLine(body.timeline, 60) || 'Flexible';
+    const scheduledSlot = cleanLine(body.scheduledSlot, 160);
+    const scheduledStartIso = cleanLine(body.scheduledStartIso, 40);
+    const websiteUrl = body.websiteUrl ? normalizeAuditUrl(body.websiteUrl) : '';
+    const leadScore = ['Hot', 'Warm', 'Nurture'].indexOf(body.leadScore) !== -1 ? body.leadScore : 'Warm';
+    const source = cleanLine(body.source, 60) || 'Website';
+    const utm = body.attribution && typeof body.attribution === 'object' ? body.attribution : {};
+    const utmSource = cleanLine(utm.utm_source, 60) || 'direct';
+    const utmCampaign = cleanLine(utm.utm_campaign, 60) || 'none';
+    const status = scheduledStartIso ? 'Call Booked' : 'New';
+    const createdAt = new Date().toISOString();
+    const message = clean(body.message, 3000);
+
+    if (body.websiteUrl && !websiteUrl) {
+      return jsonOut({ ok: false, error: 'Invalid website URL' });
+    }
 
     // 1. Atomic double-booking check if this is a calendar slot booking
     let meetLink = '';
     if (scheduledStartIso) {
+      if (!isValidBookingStart(scheduledStartIso)) {
+        return jsonOut({ ok: false, code: 'INVALID_SLOT', message: 'Please choose an upcoming time slot.' });
+      }
       if (isSlotAlreadyBooked(scheduledStartIso)) {
-        return ContentService.createTextOutput(
-          JSON.stringify({
-            ok: false,
-            code: 'SLOT_TAKEN',
-            message: 'This time slot was just booked. Please select another available slot.',
-          })
-        ).setMimeType(ContentService.MimeType.JSON);
+        return jsonOut({
+          ok: false,
+          code: 'SLOT_TAKEN',
+          message: 'This time slot was just booked. Please select another available slot.',
+        });
       }
 
       // Reserve slot on Google Calendar & generate Google Meet link
@@ -264,7 +346,7 @@ function doPost(e) {
       utmCampaign,
       status,
       message,
-    ]);
+    ].map(sheetSafe));
 
     // 3. Send instant client auto-reply or automated PageSpeed audit
     if (websiteUrl) {
@@ -290,13 +372,10 @@ function doPost(e) {
       message,
     });
 
-    return ContentService.createTextOutput(
-      JSON.stringify({ ok: true, status: 'processed', meetLink: meetLink })
-    ).setMimeType(ContentService.MimeType.JSON);
+    return jsonOut({ ok: true, status: 'processed', meetLink: meetLink });
   } catch (err) {
-    return ContentService.createTextOutput(
-      JSON.stringify({ ok: false, error: String(err) })
-    ).setMimeType(ContentService.MimeType.JSON);
+    console.error(err);
+    return jsonOut({ ok: false, error: 'Processing failed' });
   } finally {
     try {
       lock.releaseLock();
@@ -304,12 +383,18 @@ function doPost(e) {
   }
 }
 
-function sendInstantAutoReply(email, name, service, timeline, scheduledSlot, meetLink) {
+function sendInstantAutoReply(email, rawName, rawService, rawTimeline, rawScheduledSlot, rawMeetLink) {
+  // Escape everything that came from the visitor before it touches HTML.
+  const name = esc(rawName);
+  const service = esc(rawService);
+  const timeline = esc(rawTimeline);
+  const scheduledSlot = esc(rawScheduledSlot);
+  const meetLink = /^https:\/\/meet\.google\.com\//.test(rawMeetLink || '') ? esc(rawMeetLink) : '';
   let subject = `We received your inquiry — ${STUDIO_NAME}`;
   let htmlBody = '';
 
   if (scheduledSlot) {
-    subject = `Confirmed: Strategy Call on ${scheduledSlot} — ${STUDIO_NAME}`;
+    subject = `Confirmed: Strategy Call on ${rawScheduledSlot} — ${STUDIO_NAME}`;
     const meetSection = meetLink
       ? `<p><a href="${meetLink}" style="display:inline-block;padding:10px 18px;background:#FA4501;color:#ffffff;text-decoration:none;border-radius:999px;font-weight:600;">Join Google Meet</a></p><p style="font-size:12px;color:#52525b;">Meeting link: <a href="${meetLink}">${meetLink}</a></p>`
       : `<p>Your Google Calendar invitation has been sent to this email address.</p>`;
@@ -340,10 +425,10 @@ function sendInstantAutoReply(email, name, service, timeline, scheduledSlot, mee
 }
 
 function runAndEmailSiteAudit(email, name, websiteUrl) {
-  let targetUrl = websiteUrl.trim();
-  if (!/^https?:\/\//i.test(targetUrl)) {
-    targetUrl = 'https://' + targetUrl;
-  }
+  const targetUrl = normalizeAuditUrl(websiteUrl);
+  if (!targetUrl) return;
+  const safeName = esc(name);
+  const safeUrl = esc(targetUrl);
 
   try {
     const apiUrl =
@@ -371,14 +456,14 @@ function runAndEmailSiteAudit(email, name, websiteUrl) {
       .sort(function (a, b) { return ((b.details && b.details.overallSavingsMs) || 0) - ((a.details && a.details.overallSavingsMs) || 0); })
       .slice(0, 3)
       .map(function (a) {
-        return '<li><strong>' + a.title + '</strong> (' + Math.round((a.details && a.details.overallSavingsMs) || 0) + ' ms potential savings)</li>';
+        return '<li><strong>' + esc(a.title) + '</strong> (' + Math.round((a.details && a.details.overallSavingsMs) || 0) + ' ms potential savings)</li>';
       })
       .join('');
 
     const htmlReport = `
       <div style="font-family:sans-serif;max-width:600px;color:#18181b;line-height:1.55;">
         <h2 style="color:#FA4501;margin-bottom:4px;">Your 5-Point Site &amp; Speed Audit</h2>
-        <p style="margin-top:0;color:#52525b;">Prepared for ${name} · Site audited: <strong>${targetUrl}</strong></p>
+        <p style="margin-top:0;color:#52525b;">Prepared for ${safeName} · Site audited: <strong>${safeUrl}</strong></p>
         <table style="width:100%;border-collapse:collapse;margin:16px 0;">
           <tr><td style="padding:8px;border:1px solid #e4e4e7;"><strong>Mobile Performance</strong></td><td style="padding:8px;border:1px solid #e4e4e7;"><strong>${perf}/100</strong></td></tr>
           <tr><td style="padding:8px;border:1px solid #e4e4e7;"><strong>SEO Score</strong></td><td style="padding:8px;border:1px solid #e4e4e7;">${seo}/100</td></tr>
@@ -462,8 +547,8 @@ function send48HourFollowUps() {
         subject: `Quick follow-up on your ${service} — ${STUDIO_NAME}`,
         htmlBody: `
           <div style="font-family:sans-serif;max-width:580px;color:#18181b;line-height:1.6;">
-            <p>Hi ${name},</p>
-            <p>Just checking in on your recent inquiry regarding <strong>${service}</strong>.</p>
+            <p>Hi ${esc(name)},</p>
+            <p>Just checking in on your recent inquiry regarding <strong>${esc(service)}</strong>.</p>
             <p>If you'd like to discuss architecture options, timeline, or review recent builds, you can pick a 30-min Google Meet slot anytime at <a href="${STUDIO_URL}">${STUDIO_URL}</a> or simply reply to this email.</p>
             <p>Best regards,<br/><strong>${STUDIO_NAME}</strong></p>
           </div>`,

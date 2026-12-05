@@ -1,0 +1,148 @@
+/**
+ * Vite build plugin: writes a real HTML file for every public route.
+ *
+ * Why: the site is a single-page app, so without this every URL is served the same
+ * index.html — same <title>, same description and a canonical pointing at "/".
+ * Google then treats /about, /services/* etc. as duplicates of the homepage and
+ * leaves them out of the index ("Alternate page with proper canonical tag" /
+ * "Duplicate, Google chose different canonical").
+ *
+ * For each route this copies the built index.html and:
+ *  - sets <title>, meta description, canonical, og:* and twitter:* tags
+ *  - places a short, crawlable text summary of the page inside #root
+ *    (React replaces it as soon as the app mounts)
+ *
+ * Output: dist/index.html (home) and dist/<route>.html for everything else.
+ * With "cleanUrls": true in vercel.json, Vercel serves dist/about.html at /about
+ * before the SPA rewrite applies.
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { SEO_PAGES } from '../src/data/seoPages.js';
+import { SERVICES_CATALOG } from '../src/data/servicesCatalog.js';
+
+const esc = (value) =>
+  String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+
+const NAV = [
+  ['/', 'Home'],
+  ['/about', 'About'],
+  ['/services', 'Services'],
+  ['/projects', 'Projects'],
+  ['/contact', 'Contact'],
+];
+
+function buildRoutes() {
+  const services = Object.values(SERVICES_CATALOG);
+  const serviceLinks = services.map((s) => [`/services/${s.id}`, s.title]);
+
+  const routes = [
+    { ...SEO_PAGES.home, links: serviceLinks },
+    { ...SEO_PAGES.about },
+    { ...SEO_PAGES.services, links: serviceLinks },
+    { ...SEO_PAGES.projects },
+    { ...SEO_PAGES.contact },
+  ];
+
+  for (const s of services) {
+    routes.push({
+      path: `/services/${s.id}`,
+      title: `${s.title} | C2B Studio (Code2Build)`,
+      description: `${s.headline} ${s.description}`,
+      heading: s.title,
+      intro: s.headline,
+      body: s.description,
+      points: s.deliverables,
+      sub: (s.solutions || []).map((sol) => ({ name: sol.name, text: sol.description })),
+      links: serviceLinks.filter(([href]) => href !== `/services/${s.id}`),
+    });
+  }
+  return routes;
+}
+
+function renderContent(route) {
+  const parts = [];
+  parts.push(`<h1>${esc(route.heading)}</h1>`);
+  if (route.intro) parts.push(`<p>${esc(route.intro)}</p>`);
+  if (route.body) parts.push(`<p>${esc(route.body)}</p>`);
+  if (route.points?.length) {
+    parts.push(`<h2>What you get</h2><ul>${route.points.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>`);
+  }
+  if (route.sub?.length) {
+    parts.push(
+      `<h2>Engagement options</h2>${route.sub
+        .map((s) => `<h3>${esc(s.name)}</h3><p>${esc(s.text)}</p>`)
+        .join('')}`
+    );
+  }
+  if (route.links?.length) {
+    parts.push(
+      `<h2>Services</h2><ul>${route.links
+        .map(([href, label]) => `<li><a href="${esc(href)}">${esc(label)}</a></li>`)
+        .join('')}</ul>`
+    );
+  }
+  parts.push(
+    `<nav aria-label="Site">${NAV.map(([href, label]) => `<a href="${href}">${label}</a>`).join(' · ')}</nav>`
+  );
+
+  // Styled to match the site so the split second before React mounts looks intentional.
+  return `<div id="root"><main data-prerender style="min-height:100vh;background:#0B0B0B;color:#e4e4e7;font-family:Montserrat,system-ui,sans-serif;padding:96px 24px;max-width:860px;margin:0 auto;line-height:1.6">${parts.join('')}</main></div>`;
+}
+
+function setTag(html, pattern, replacement, label) {
+  if (!pattern.test(html)) {
+    throw new Error(`[seo-pages] could not find ${label} in index.html`);
+  }
+  return html.replace(pattern, replacement);
+}
+
+function renderPage(template, route, siteUrl) {
+  const url = `${siteUrl}${route.path === '/' ? '/' : route.path}`;
+  const title = esc(route.title);
+  const desc = esc(route.description);
+  let html = template;
+
+  html = setTag(html, /<title>[\s\S]*?<\/title>/, `<title>${title}</title>`, '<title>');
+  html = setTag(html, /<meta name="description" content="[^"]*"\s*\/?>/, `<meta name="description" content="${desc}" />`, 'meta description');
+  html = setTag(html, /<link rel="canonical" href="[^"]*"\s*\/?>/, `<link rel="canonical" href="${esc(url)}" />`, 'canonical');
+  html = setTag(html, /<meta property="og:url" content="[^"]*"\s*\/?>/, `<meta property="og:url" content="${esc(url)}" />`, 'og:url');
+  html = setTag(html, /<meta property="og:title" content="[^"]*"\s*\/?>/, `<meta property="og:title" content="${title}" />`, 'og:title');
+  html = setTag(html, /<meta property="og:description" content="[^"]*"\s*\/?>/, `<meta property="og:description" content="${desc}" />`, 'og:description');
+  html = setTag(html, /<meta name="twitter:url" content="[^"]*"\s*\/?>/, `<meta name="twitter:url" content="${esc(url)}" />`, 'twitter:url');
+  html = setTag(html, /<meta name="twitter:title" content="[^"]*"\s*\/?>/, `<meta name="twitter:title" content="${title}" />`, 'twitter:title');
+  html = setTag(html, /<meta name="twitter:description" content="[^"]*"\s*\/?>/, `<meta name="twitter:description" content="${desc}" />`, 'twitter:description');
+  html = setTag(html, /<div id="root"><\/div>/, renderContent(route), '#root');
+  return html;
+}
+
+export function seoPages() {
+  let outDir = 'dist';
+  return {
+    name: 'c2b-seo-pages',
+    apply: 'build',
+    configResolved(config) {
+      outDir = path.resolve(config.root, config.build.outDir);
+    },
+    closeBundle() {
+      const siteUrl = (process.env.VITE_SITE_URL || 'https://c2b-studio.vercel.app').replace(/\/$/, '');
+      const templatePath = path.join(outDir, 'index.html');
+      const template = fs.readFileSync(templatePath, 'utf8');
+
+      const routes = buildRoutes();
+      for (const route of routes) {
+        const html = renderPage(template, route, siteUrl);
+        // /about -> about.html, /services/saas -> services/saas.html.
+        // Vercel's "cleanUrls" serves these at the extension-less URL (and 308-redirects *.html).
+        const file = route.path === '/' ? templatePath : path.join(outDir, `${route.path.replace(/^\//, '')}.html`);
+        fs.mkdirSync(path.dirname(file), { recursive: true });
+        fs.writeFileSync(file, html);
+      }
+      console.log(`\n[seo-pages] wrote ${routes.length} route HTML files`);
+    },
+  };
+}

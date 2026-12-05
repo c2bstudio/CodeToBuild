@@ -2,7 +2,7 @@ import { getConsentPreferences } from './cookies';
 
 const WEB3FORMS_DEFAULT_KEY = 'c3bca1c8-600d-4ebf-ab37-576296b040c7';
 const UTM_STORAGE_KEY = 'c2b_utm_attribution';
-const LEADS_STORAGE_KEY = 'c2b_studio_leads';
+const LEGACY_LEADS_STORAGE_KEY = 'c2b_studio_leads';
 const CONVERTED_FLAG_KEY = 'c2b_lead_converted';
 
 /**
@@ -10,6 +10,13 @@ const CONVERTED_FLAG_KEY = 'c2b_lead_converted';
  */
 export function captureAttribution() {
   if (typeof window === 'undefined') return {};
+
+  try {
+    // Older builds kept every submitted lead (name, email, phone…) in localStorage. Purge it.
+    localStorage.removeItem(LEGACY_LEADS_STORAGE_KEY);
+  } catch {
+    // ignore
+  }
 
   try {
     const existing = sessionStorage.getItem(UTM_STORAGE_KEY);
@@ -106,10 +113,18 @@ export async function fetchBookedSlots() {
  * Unified lead dispatcher:
  * 1. Attaches UTM attribution & lead score
  * 2. For scheduled calls, checks & reserves slot atomically via /api/lead-webhook first
- * 3. Persists locally in localStorage & marks session converted
+ * 3. Marks the session converted (no personal data is stored in the browser)
  * 4. Sends formatted payload via Web3Forms to hello.c2bstudio@gmail.com
+ *
+ * Returns { ok: true, meetLink } on success, or { ok: false, code, message } when a
+ * booking could not be confirmed, so the UI never shows a false confirmation.
  */
 export async function dispatchLead(rawPayload) {
+  // Honeypot: real users never fill this hidden field. Pretend success, send nothing.
+  if (rawPayload.company_website) {
+    return { ok: true, meetLink: '' };
+  }
+
   const attribution = captureAttribution();
   const leadScore = scoreLead(rawPayload);
 
@@ -163,30 +178,43 @@ export async function dispatchLead(rawPayload) {
   let webhookResult = { ok: true };
 
   if (isBooking) {
-    // Bookings must await the server check to catch SLOT_TAKEN and receive meetLink
-    if (webhookUrl) {
-      try {
-        const res = await fetch(webhookUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(leadPayload),
-        });
-        const data = await res.json().catch(() => ({ ok: res.ok }));
-        webhookResult = data || { ok: res.ok };
-      } catch {
-        webhookResult = { ok: true };
-      }
+    // Bookings must await the server: it reserves the slot and creates the Meet link.
+    // Fail closed — any error means the call is NOT booked and the user is told so.
+    const bookingFailed = {
+      ok: false,
+      code: 'BOOKING_FAILED',
+      message:
+        "We couldn't confirm this booking. Please try again, or email hello.c2bstudio@gmail.com and we'll schedule it manually.",
+    };
+
+    let res;
+    try {
+      res = await fetch(webhookUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(leadPayload),
+      });
+    } catch {
+      return bookingFailed;
     }
 
-    if (webhookResult && webhookResult.code === 'SLOT_TAKEN') {
+    const data = await res.json().catch(() => null);
+
+    if (data?.code === 'SLOT_TAKEN') {
       return {
         ok: false,
         code: 'SLOT_TAKEN',
-        message:
-          webhookResult.message ||
-          'This time slot was just booked. Please select another available slot.',
+        message: data.message || 'This time slot was just booked. Please select another available slot.',
       };
     }
+    if (data?.code === 'RATE_LIMITED' || data?.code === 'INVALID_SLOT') {
+      return { ok: false, code: data.code, message: data.message || data.error || bookingFailed.message };
+    }
+    if (!res.ok || !data || data.ok === false || data.forwarded === false) {
+      return bookingFailed;
+    }
+
+    webhookResult = data;
 
     // Fire Web3Forms in background so confirmation appears immediately once slot is reserved
     sendWeb3Forms(webhookResult.meetLink || '');
@@ -209,12 +237,11 @@ export async function dispatchLead(rawPayload) {
     ]);
   }
 
-  // Local persistence & conversion flag (prevents exit-intent from nagging converted leads)
+  // Conversion flag only (prevents exit-intent from nagging converted leads).
+  // Also purge personal data that older versions of the site stored in localStorage.
   try {
-    const existing = JSON.parse(localStorage.getItem(LEADS_STORAGE_KEY) || '[]');
-    existing.unshift({ ...leadPayload, meetLink: webhookResult.meetLink || '' });
-    localStorage.setItem(LEADS_STORAGE_KEY, JSON.stringify(existing));
     sessionStorage.setItem(CONVERTED_FLAG_KEY, 'true');
+    localStorage.removeItem(LEGACY_LEADS_STORAGE_KEY);
   } catch {
     // Ignore storage errors
   }

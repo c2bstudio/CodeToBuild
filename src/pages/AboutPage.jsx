@@ -4,13 +4,13 @@ import { ArrowLeft, ArrowRight, Sparkles, Shield, Cpu, Target, Compass, Award } 
 import Footer from '../components/Footer/Footer';
 import LightStreamBackground from '../components/LightStream/LightStreamBackground';
 import { usePageMeta } from '../lib/seo';
+import { SEO_PAGES } from '../data/seoPages';
 
 export default function AboutPage() {
   usePageMeta({
-    title: 'About C2B Studio (Code2Build) | Engineering Philosophy & Standards',
-    description:
-      'Learn how C2B Studio engineers 99.9% uptime software, sub-second global web experiences, and 100% client-owned IP across SaaS, mobile apps, and AI automations.',
-    path: '/about',
+    title: SEO_PAGES.about.title,
+    description: SEO_PAGES.about.description,
+    path: SEO_PAGES.about.path,
     schema: {
       '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',

@@ -4,6 +4,8 @@ import { ArrowLeft, ArrowRight, Phone, Mail, Check, MessageSquare, Clock, Shield
 import Footer from '../components/Footer/Footer';
 import LightStreamBackground from '../components/LightStream/LightStreamBackground';
 import { usePageMeta } from '../lib/seo';
+import { SEO_PAGES } from '../data/seoPages';
+import { dispatchLead } from '../lib/leadAutomation';
 
 const SERVICES_LIST = [
   'Web Applications',
@@ -16,10 +18,9 @@ const SERVICES_LIST = [
 
 export default function ContactPage() {
   usePageMeta({
-    title: 'Contact C2B Studio | Start a Project or Book a Strategy Call',
-    description:
-      'Get in touch with C2B Studio (Code2Build) for custom web applications, mobile apps, SaaS MVPs, CRM/ERP systems, and AI workflow automations. 24-hour response guarantee.',
-    path: '/contact',
+    title: SEO_PAGES.contact.title,
+    description: SEO_PAGES.contact.description,
+    path: SEO_PAGES.contact.path,
     schema: {
       '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',
@@ -61,42 +62,11 @@ export default function ContactPage() {
     e.preventDefault();
     setIsSubmitting(true);
 
-    const leadPayload = {
+    await dispatchLead({
       ...formData,
-      timestamp: new Date().toISOString(),
-      recipient: 'hello.c2bstudio@gmail.com',
-    };
-
-    // 1. Safeguard: store lead in localStorage
-    try {
-      const existing = JSON.parse(localStorage.getItem('c2b_studio_leads') || '[]');
-      existing.unshift(leadPayload);
-      localStorage.setItem('c2b_studio_leads', JSON.stringify(existing));
-    } catch {
-      // ignore
-    }
-
-    // 2. Direct Web3Forms delivery
-    const accessKey = import.meta.env.VITE_WEB3FORMS_KEY || 'c3bca1c8-600d-4ebf-ab37-576296b040c7';
-    if (accessKey) {
-      try {
-        await fetch('https://api.web3forms.com/submit', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Accept: 'application/json',
-          },
-          body: JSON.stringify({
-            access_key: accessKey,
-            subject: `Contact Page Inquiry: ${formData.name} (${formData.service})`,
-            from_name: 'C2B Studio Contact Portal',
-            ...leadPayload,
-          }),
-        });
-      } catch {
-        // network fallback
-      }
-    }
+      source: 'Contact Page',
+      company_website: e.target.elements.company_website?.value || '',
+    });
 
     setIsSubmitting(false);
     setSubmitted(true);
@@ -240,6 +210,8 @@ export default function ContactPage() {
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+                  {/* Honeypot: invisible to people, bots fill it and get silently dropped */}
+                  <input type="text" name="company_website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] w-px h-px opacity-0" />
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="flex flex-col gap-1.5">
                       <label className="text-[11px] font-mono uppercase tracking-wider text-zinc-400">Your Name *</label>
