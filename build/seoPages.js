@@ -51,9 +51,9 @@ function buildRoutes() {
   for (const s of services) {
     routes.push({
       path: `/services/${s.id}`,
-      title: `${s.title} | C2B Studio (Code2Build)`,
+      title: `${s.heading} | C2B Studio`,
       description: `${s.headline} ${s.description}`,
-      heading: s.title,
+      heading: s.heading,
       intro: s.headline,
       body: s.description,
       points: s.deliverables,

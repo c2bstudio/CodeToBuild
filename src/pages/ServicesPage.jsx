@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Link, useSearchParams, useParams } from 'react-router-dom';
+import { Link, useSearchParams, useParams, useNavigate, useLocation } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Check, Sparkles, Clock, ShieldCheck, Zap, Layers, Code, Bot, TrendingUp, Phone, Mail, Globe, Smartphone, Cloud, Database, Cpu } from 'lucide-react';
 import Footer from '../components/Footer/Footer';
 import LightStreamBackground from '../components/LightStream/LightStreamBackground';
@@ -11,7 +11,9 @@ import { dispatchLead } from '../lib/leadAutomation';
 
 export default function ServicesPage() {
   const { serviceSlug } = useParams();
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const location = useLocation();
   const initialService = serviceSlug || searchParams.get('service') || 'web-applications';
   const [selectedServiceId, setSelectedServiceId] = useState(
     SERVICES_CATALOG[initialService] ? initialService : 'web-applications'
@@ -30,7 +32,10 @@ export default function ServicesPage() {
   const [submitted, setSubmitted] = useState(false);
 
   useEffect(() => {
+    // Switching service tabs navigates between /services/<id> routes; keep the reader's place.
+    if (location.state?.keepScroll) return;
     window.scrollTo(0, 0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -47,7 +52,7 @@ export default function ServicesPage() {
   const isServiceDetail = Boolean(serviceSlug && SERVICES_CATALOG[serviceSlug]);
   const hubMeta = SEO_PAGES.services;
   usePageMeta({
-    title: isServiceDetail ? `${activeService.title} | C2B Studio (Code2Build)` : hubMeta.title,
+    title: isServiceDetail ? `${activeService.heading} | C2B Studio` : hubMeta.title,
     description: isServiceDetail ? `${activeService.headline} ${activeService.description}` : hubMeta.description,
     path: isServiceDetail ? `/services/${activeService.id}` : '/services',
     schema: {
@@ -77,10 +82,13 @@ export default function ServicesPage() {
     },
   });
 
+  // Tabs switch the URL to /services/<id> so the address, <h1>, <title> and canonical always match.
   const handleSelectService = (id) => {
     setSelectedServiceId(id);
     setSelectedSolution(null);
-    setSearchParams({ service: id });
+    if (id !== serviceSlug) {
+      navigate(`/services/${id}`, { state: { keepScroll: true } });
+    }
   };
 
   const handleInquireSolution = (sol) => {
@@ -176,8 +184,14 @@ export default function ServicesPage() {
           </div>
 
           <h1 className="text-4xl sm:text-5xl lg:text-6xl font-normal text-white/95 tracking-tight leading-[1.08]">
-            Specialized Engineering &amp;<br />
-            Digital Solutions.
+            {isServiceDetail ? (
+              activeService.heading
+            ) : (
+              <>
+                Specialized Engineering &amp;<br />
+                Digital Solutions.
+              </>
+            )}
           </h1>
 
           <p className="text-base sm:text-lg text-zinc-400 font-normal leading-relaxed max-w-2xl">
