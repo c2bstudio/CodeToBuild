@@ -6,7 +6,7 @@ C2B Studio (Code2Build) is a creative software and digital innovation studio tha
 - **Contact Email:** hello.c2bstudio@gmail.com
 - **Phone / WhatsApp:** +91 93619 06840
 - **Source Code & IP:** 100% ownership transferred to clients upon delivery.
-- **Performance Standard:** Engineered for 95+ Lighthouse Core Web Vitals, sub-second global edge delivery, and 0.000 Cumulative Layout Shift.
+- **Performance Standard:** Engineered for 90+ Lighthouse Core Web Vitals, sub-second global edge delivery, and 0.000 Cumulative Layout Shift.
 
 ---
 
@@ -30,7 +30,7 @@ Custom management software and unified business operating systems that eliminate
 - **Deliverables:** Custom CRM & pipeline tracking, ERP & inventory management systems, automated invoicing & audit trails, internal operations dashboards, and bi-directional third-party sync.
 
 ### 5. Websites (`/services/websites`)
-Editorial, high-impact marketing websites engineered with sub-second speeds, bespoke micro-interactions, and 95+ Core Web Vitals.
+Editorial, high-impact marketing websites engineered with sub-second speeds, bespoke micro-interactions, and 90+ Core Web Vitals.
 - **Deliverables:** High-performance brand websites, interactive 3D & WebGL micro-animations, headless CMS & dynamic content, technical SEO & OpenGraph architecture.
 
 ### 6. Automations & AI Workflows (`/services/automations`)

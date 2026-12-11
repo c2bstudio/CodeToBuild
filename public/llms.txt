@@ -14,7 +14,7 @@
 - [Mobile App Development](https://code-to-build-dun.vercel.app/services/mobile-apps): Cross-platform iOS & Android applications built with React Native & Expo, offline-first sync, and native device integrations.
 - [SaaS Platforms & MVPs](https://code-to-build-dun.vercel.app/services/saas): Multi-tenant SaaS engineering, Stripe subscription billing, workspace management, and webhook engines.
 - [CRM & ERP Systems](https://code-to-build-dun.vercel.app/services/crm-erp): Custom enterprise operations software, inventory & pipeline tracking, automated invoicing, and third-party ERP sync.
-- [Websites](https://code-to-build-dun.vercel.app/services/websites): Sub-second brand websites engineered for 95+ Core Web Vitals, interactive 3D/motion experiences, headless CMS, and technical SEO.
+- [Websites](https://code-to-build-dun.vercel.app/services/websites): Sub-second brand websites engineered for 90+ Core Web Vitals, interactive 3D/motion experiences, headless CMS, and technical SEO.
 - [AI & Workflow Automations](https://code-to-build-dun.vercel.app/services/automations): Autonomous AI agents, n8n/webhook integrations, automated lead routing, and CRM/ERP synchronization.
 
 ## Key Pages & Resources

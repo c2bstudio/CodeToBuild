@@ -68,7 +68,7 @@ const servicesData = [
     category: 'Brand Experience · High Performance',
     bg: '#FE8A69', // Gentle warm coral tone
     description:
-      'Editorial, high-impact marketing websites engineered with sub-second speeds, bespoke micro-interactions, and 95+ Core Web Vitals.',
+      'Editorial, high-impact marketing websites engineered with sub-second speeds, bespoke micro-interactions, and 90+ Core Web Vitals.',
     deliverables: [
       'High-Performance Brand Websites',
       'Interactive 3D & Micro-Animations',

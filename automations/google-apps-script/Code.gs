@@ -472,7 +472,7 @@ function runAndEmailSiteAudit(email, name, websiteUrl) {
         </table>
         <h3 style="margin-bottom:6px;">Top Optimization Opportunities</h3>
         <ul>${opportunities || '<li>No major render-blocking opportunities detected.</li>'}</ul>
-        <p style="margin-top:18px;">Want <strong>${STUDIO_NAME}</strong> to engineer these fixes to 95+ Core Web Vitals? Reply to this email or book a 30-min call at <a href="${STUDIO_URL}/contact">${STUDIO_URL}/contact</a>.</p>
+        <p style="margin-top:18px;">Want <strong>${STUDIO_NAME}</strong> to engineer these fixes to 90+ Core Web Vitals? Reply to this email or book a 30-min call at <a href="${STUDIO_URL}/contact">${STUDIO_URL}/contact</a>.</p>
       </div>`;
 
     MailApp.sendEmail({

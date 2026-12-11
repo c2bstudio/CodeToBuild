@@ -24,7 +24,7 @@ export const FAQ_DATABASE = [
 2. **Mobile App Development**: Cross-platform iOS & Android mobile applications built with native performance.
 3. **SaaS**: Multi-tenant architectures, subscription billing, onboarding flows, and cloud infrastructure.
 4. **CRM & ERP**: Tailor-made business management systems, automated pipelines, and operational tools.
-5. **Websites**: Editorial, high-speed marketing websites with micro-interactions and 95+ Core Web Vitals.
+5. **Websites**: Editorial, high-speed marketing websites with micro-interactions and 90+ Core Web Vitals.
 6. **Automations**: Autonomous AI agents, intelligent multi-tool workflows, and automated operational pipelines.
 
 Would you like more details on any specific service?`,
@@ -85,7 +85,7 @@ Every web app is built for sub-second speeds, smooth workflows, and reliable clo
     title: "High-Performance Websites",
     response: `We craft editorial marketing websites that elevate your brand and drive conversions:
 
-* **Performance**: Sub-second load times targeting 95+ Google Lighthouse scores.
+* **Performance**: Sub-second load times targeting 90+ Google Lighthouse scores.
 * **Design Craft**: Editorial typography, bespoke micro-interactions, and responsive layouts.
 * **Headless CMS**: Instant content editing with Sanity, Strapi, or Contentful without writing code.
 * **Technical SEO**: Complete schema markup, OpenGraph social cards, and search optimization.`,
