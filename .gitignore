@@ -33,3 +33,6 @@ test.webm
 !.env.example
 
 .vercel
+
+# Private marketing context (read by marketing skills, not published)
+.agents/

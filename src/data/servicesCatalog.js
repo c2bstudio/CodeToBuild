@@ -289,12 +289,12 @@ export const SERVICES_CATALOG = {
     headline: 'Editorial, high-impact marketing websites engineered for conversion and speed.',
     description:
       'We treat websites as interactive brand experiences. Built with modern web standards, editorial typography, fluid micro-animations, headless content management, and sub-second global edge delivery that convert visitors into clients.',
-    techStack: ['React', 'Next.js', 'Tailwind CSS', 'Framer Motion', 'Sanity / Contentful', 'Vercel Edge', 'Lighthouse 95+'],
+    techStack: ['React', 'Next.js', 'Tailwind CSS', 'Framer Motion', 'Sanity / Contentful', 'Vercel Edge', 'Lighthouse 90+'],
     deliverables: [
       'High-Performance Modern Marketing Websites',
       'Bespoke Visual Typography & Micro-Animations',
       'Headless CMS for Instant Content Updates (No Code Needed)',
-      'Sub-Second Global Page Speeds & 95+ Core Web Vitals',
+      'Sub-Second Global Page Speeds & 90+ Core Web Vitals',
       'Deep Technical SEO & Social OpenGraph Optimization',
       'Conversion-Optimized Landing Page Funnels',
       'Responsive Perfection Across Mobile, Tablet & Desktop',
@@ -309,7 +309,7 @@ export const SERVICES_CATALOG = {
         features: [
           'Up to 6 custom responsive editorial pages',
           'Smooth scroll animations and interactive UI components',
-          'Blazing-fast load times targeting 95+ Lighthouse scores',
+          'Blazing-fast load times targeting 90+ Lighthouse scores',
           'Contact & inquiry form with instant notifications',
           'Complete SEO architecture & meta tags',
           'Full source code handover & deployment to your domain',
