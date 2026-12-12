@@ -4,9 +4,11 @@ import { Link } from 'react-router-dom';
 const servicesData = [
   {
     id: 'web-applications',
+    tag: 'Popular',
+    image: '/assets/images/services/web-applications.webp',
+    imageAlt: 'A laptop showing source code on a desk',
     title: 'Web Applications',
     category: 'Full-Stack · Scalable Platforms',
-    bg: '#FA4501', // Vibrant signature Coral
     description:
       'Engineering resilient, high-speed web applications with cloud-native backends and fluid, interactive user experiences.',
     deliverables: [
@@ -19,9 +21,11 @@ const servicesData = [
   },
   {
     id: 'mobile-apps',
+    tag: 'iOS · Android',
+    image: '/assets/images/services/mobile-apps.webp',
+    imageAlt: 'A hand holding a smartphone beside a coffee cup',
     title: 'Mobile App Development',
     category: 'iOS · Android · Cross-Platform',
-    bg: '#FB581F', // Cohesive warm coral tone
     description:
       'Crafting fluid cross-platform mobile apps with native feel, 60fps animations, offline resilience, and hardware integrations.',
     deliverables: [
@@ -34,9 +38,11 @@ const servicesData = [
   },
   {
     id: 'saas',
+    tag: 'Cloud',
+    image: '/assets/images/services/saas.webp',
+    imageAlt: 'A lit server racks in a data centre',
     title: 'SaaS',
     category: 'Multi-Tenant · Cloud Products',
-    bg: '#FC6C3C', // Balanced warm coral tone
     description:
       'Architecting complete software-as-a-service products built for scale, automated billing, team workspaces, and high retention.',
     deliverables: [
@@ -49,9 +55,11 @@ const servicesData = [
   },
   {
     id: 'crm-erp',
+    tag: 'Enterprise',
+    image: '/assets/images/services/crm-erp.webp',
+    imageAlt: 'A team working together on laptops at a shared table',
     title: 'CRM & ERP',
     category: 'Enterprise · Systems · Workflows',
-    bg: '#FD784F', // Warm coral tone
     description:
       'Custom management software and unified business operating systems that eliminate manual overhead and streamline execution.',
     deliverables: [
@@ -64,9 +72,11 @@ const servicesData = [
   },
   {
     id: 'websites',
+    tag: 'Brand',
+    image: '/assets/images/services/websites.webp',
+    imageAlt: 'A city lights at night, out of focus',
     title: 'Websites',
     category: 'Brand Experience · High Performance',
-    bg: '#FE8A69', // Gentle warm coral tone
     description:
       'Editorial, high-impact marketing websites engineered with sub-second speeds, bespoke micro-interactions, and 90+ Core Web Vitals.',
     deliverables: [
@@ -79,9 +89,11 @@ const servicesData = [
   },
   {
     id: 'automations',
+    tag: 'AI · Workflows',
+    image: '/assets/images/services/automations.webp',
+    imageAlt: 'A robotic arm working at a bench',
     title: 'Automations',
     category: 'AI Agents · Workflows · Systems',
-    bg: '#FFAE97', // Softest luminous coral tone
     description:
       'Building autonomous AI workflows, intelligent bridges between software tools, and automated operational pipelines that eliminate repetitive work.',
     deliverables: [
@@ -93,259 +105,249 @@ const servicesData = [
     ],
   },
 ];
+const PHOTO_CREDITS = [
+  { by: "Shawn O'Neil", licence: 'CC BY 2.0', url: 'https://commons.wikimedia.org/wiki/File:CGRB_server_room.jpg' },
+  { by: 'Shixart1985', licence: 'CC BY 2.0', url: 'https://commons.wikimedia.org/wiki/File:Robotic_arm_working_on_tasks_in_a_technology_showcase.jpg' },
+];
+
+const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
 
 /**
- * Scroll-Driven Sticky Stacked Cards Services Section
- * - Viewport isolation: Sits cleanly below the About page fold
- * - Sticky Header: "SERVICES" tag and "Transforming visions into captivating digital experiences."
- *   headline remain pinned in the viewport below the navbar throughout the entire sequence.
- * - Cards lock below the headline sequentially from bottom to top one by one.
- * - Collaboration Prompt appears in place after the final card docks, with tight, balanced spacing.
+ * Scroll-driven 3D card carousel.
+ * The section pins for a few screens of scrolling; scroll progress turns the
+ * carousel, so the centred card faces the viewer and its neighbours swing away
+ * in perspective. Arrows and dots jump the page to the matching scroll point.
  */
 export default function Services() {
   const containerRef = useRef(null);
-  const [progress, setProgress] = useState(0);
+  const cardRefs = useRef([]);
+  const targetRef = useRef(0);
+  const currentRef = useRef(0);
+  const [active, setActive] = useState(0);
+  const [layout, setLayout] = useState({ spacing: 0.92, angle: 38 });
+  const count = servicesData.length;
 
+  // Spacing and tilt by screen width.
   useEffect(() => {
-    let ticking = false;
-
-    const handleScroll = () => {
-      if (!ticking) {
-        window.requestAnimationFrame(() => {
-          if (!containerRef.current) {
-            ticking = false;
-            return;
-          }
-          const rect = containerRef.current.getBoundingClientRect();
-          const windowHeight = window.innerHeight;
-          const stickyTop = window.innerWidth >= 640 ? 76 : 60;
-          const totalDistance = rect.height - windowHeight;
-          const currentDistance = stickyTop - rect.top;
-          const p = Math.max(0, Math.min(1, currentDistance / totalDistance));
-          setProgress(p);
-          ticking = false;
-        });
-        ticking = true;
-      }
+    const onResize = () => {
+      const w = window.innerWidth;
+      if (w < 640) setLayout({ spacing: 0.86, angle: 30 });
+      else if (w < 1024) setLayout({ spacing: 0.9, angle: 34 });
+      else setLayout({ spacing: 0.94, angle: 38 });
     };
-
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    handleScroll();
-    return () => window.removeEventListener('scroll', handleScroll);
+    onResize();
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
   }, []);
 
-  // Sequential bottom-to-top card entry for 6 services:
-  // Card 0: resting below headline from the start
-  // Card 1: rises during progress 0.00 -> 0.22
-  // Card 2: begins rising at 0.16 -> 0.38
-  // Card 3: begins rising at 0.32 -> 0.54
-  // Card 4: begins rising at 0.48 -> 0.70
-  // Card 5: begins rising at 0.64 -> 0.86
-  // Collaboration prompt appears when progress >= 0.86
-  const getCardTransform = (index) => {
-    if (index === 0) return 'translate3d(0, 0, 0)';
+  // Scroll position -> carousel position (0 .. count-1), eased each frame.
+  useEffect(() => {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let frame = 0;
 
-    let p = 0;
-    if (index === 1) {
-      p = Math.min(1, Math.max(0, progress / 0.22));
-    } else if (index === 2) {
-      p = Math.min(1, Math.max(0, (progress - 0.16) / 0.22));
-    } else if (index === 3) {
-      p = Math.min(1, Math.max(0, (progress - 0.32) / 0.22));
-    } else if (index === 4) {
-      p = Math.min(1, Math.max(0, (progress - 0.48) / 0.22));
-    } else if (index === 5) {
-      p = Math.min(1, Math.max(0, (progress - 0.64) / 0.22));
-    }
+    const readScroll = () => {
+      const el = containerRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const total = rect.height - window.innerHeight;
+      const p = total > 0 ? clamp(-rect.top / total, 0, 1) : 0;
+      targetRef.current = p * (count - 1);
+    };
 
-    if (p >= 1) return 'translate3d(0, 0, 0)';
-    // Rises from 100vh below up to 0
-    const yVh = (1 - p) * 100;
-    return `translate3d(0, ${yVh}vh, 0)`;
+    const paint = () => {
+      const pos = currentRef.current;
+      cardRefs.current.forEach((card, i) => {
+        if (!card) return;
+        const d = i - pos;
+        const ad = Math.abs(d);
+        const x = d * layout.spacing * 100;
+        const rot = clamp(d, -1, 1) * layout.angle;
+        const scale = 1 - Math.min(ad, 1.5) * 0.12;
+        const z = -Math.min(ad, 2) * 140;
+        card.style.transform = `translate3d(${x}%, 0, ${z}px) rotateY(${rot}deg) scale(${scale})`;
+        card.style.opacity = String(clamp(1.9 - ad, 0, 1));
+        card.style.zIndex = String(100 - Math.round(ad * 10));
+        card.style.setProperty('--dim', String(clamp(ad, 0, 1)));
+        card.style.pointerEvents = ad < 0.5 ? 'auto' : 'none';
+      });
+      const idx = clamp(Math.round(pos), 0, count - 1);
+      setActive((prev) => (prev === idx ? prev : idx));
+    };
+
+    const tick = () => {
+      const diff = targetRef.current - currentRef.current;
+      currentRef.current = reduce || Math.abs(diff) < 0.001 ? targetRef.current : currentRef.current + diff * 0.14;
+      paint();
+      frame = Math.abs(targetRef.current - currentRef.current) > 0.0005 ? requestAnimationFrame(tick) : 0;
+    };
+
+    const onScroll = () => {
+      readScroll();
+      if (!frame) frame = requestAnimationFrame(tick);
+    };
+
+    readScroll();
+    currentRef.current = targetRef.current;
+    paint();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, [count, layout]);
+
+  // Arrows and dots scroll the page to the card's point in the section.
+  const goTo = (index) => {
+    const el = containerRef.current;
+    if (!el) return;
+    const i = clamp(index, 0, count - 1);
+    const top = el.getBoundingClientRect().top + window.scrollY;
+    const total = el.offsetHeight - window.innerHeight;
+    window.scrollTo({ top: top + (total * i) / (count - 1) + 1, behavior: 'smooth' });
   };
 
   return (
-    <section
-      id="services"
-      className="relative w-full bg-transparent text-white pt-2 sm:pt-4 pb-16 sm:pb-28 px-4 sm:px-8 lg:px-16 transition-colors duration-500 overflow-visible"
-    >
-      <div className="w-full max-w-7xl mx-auto relative z-10">
-        {/* Scroll Stage Container: 250vh-270vh height drives clean sequential stacking across 6 services */}
-        <div
-          ref={containerRef}
-          className="relative w-full h-[250vh] sm:h-[270vh]"
-        >
-          {/* Sticky Stage: Contains the Heading AND the Cards so the Heading stays pinned in the viewport */}
-          <div className="services-stage sticky top-[60px] sm:top-[76px] w-full">
-            {/* Sticky Section Header: Stays locked in viewport above cards */}
-            <div className="flex flex-col mb-4 sm:mb-6">
-              <span className="text-xs sm:text-[13px] font-mono font-bold tracking-[0.2em] uppercase text-coral select-none mb-[44px] xs:mb-[48px] lg:mb-3.5">
+    <section id="services" className="relative w-full bg-transparent text-white">
+      <div ref={containerRef} className="relative w-full" style={{ height: `${100 + (count - 1) * 55}vh` }}>
+        <div className="sticky top-0 h-[100svh] w-full overflow-hidden flex flex-col pt-[76px] sm:pt-[92px] pb-6 sm:pb-8">
+          {/* Header */}
+          <div className="w-full max-w-7xl mx-auto px-4 sm:px-8 lg:px-16 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
+            <div>
+              <span className="block text-xs sm:text-[13px] font-mono font-bold tracking-[0.2em] uppercase text-coral select-none mb-2 sm:mb-3">
                 SERVICES
               </span>
-
-              <h2 className="text-lg xs:text-xl sm:text-3xl lg:text-[34px] font-normal tracking-tight text-white uppercase leading-[1.14] max-w-4xl">
+              <h2 className="text-lg xs:text-xl sm:text-3xl lg:text-[34px] font-normal tracking-tight text-white uppercase leading-[1.14] max-w-3xl">
                 Transforming visions into captivating digital experiences.
               </h2>
             </div>
+            <Link
+              to="/services"
+              className="hidden sm:inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.18em] text-white/70 hover:text-white transition-colors group/all flex-shrink-0"
+            >
+              <span>All services</span>
+              <span className="transition-transform duration-300 group-hover/all:translate-x-1">→</span>
+            </Link>
+          </div>
 
-            {/* Cards Stage Container: Positioned directly below the headline */}
-            <div className="relative w-full h-[600px] xs:h-[610px] sm:h-[570px] lg:h-[640px]">
-              {servicesData.map((service, index) => {
-                return (
-                  <div
+          {/* Carousel stage */}
+          <div className="relative flex-1 min-h-0 w-full mt-4 sm:mt-6">
+            <div className="absolute inset-0 flex items-center justify-center [perspective:1400px]">
+              <div className="services-card-size relative [transform-style:preserve-3d]">
+                {servicesData.map((service, i) => (
+                  <article
                     key={service.id}
-                    className="absolute left-0 right-0 lg:max-w-[1040px] xl:max-w-[1060px] lg:mx-auto rounded-2xl sm:rounded-3xl border border-black/10 shadow-[0_-12px_28px_rgba(0,0,0,0.18)] px-4 xs:px-6 sm:px-10 lg:px-12 pt-3 sm:pt-4 lg:pt-6 pb-3.5 sm:pb-6 lg:pb-8 lg:min-h-[250px] transition-transform duration-75 ease-out will-change-transform"
-                    style={{
-                      backgroundColor: service.bg,
-                      top: `calc(var(--card-top, ${index * 38}px))`,
-                      zIndex: index + 10,
-                      transform: getCardTransform(index),
-                    }}
+                    ref={(node) => (cardRefs.current[i] = node)}
+                    aria-hidden={active !== i}
+                    className="services-card absolute inset-0 rounded-[22px] sm:rounded-[28px] overflow-hidden bg-[#0E0E10] border border-white/10 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.85)] will-change-transform flex flex-col"
                   >
-                    {/* Card Top Tab Header: Stays 100% visible and unclipped when stacked */}
-                    <div className="w-full flex items-center justify-between pb-2 sm:pb-2.5 border-b border-[#111111]/15">
-                      <h3 className="text-base sm:text-xl lg:text-[22px] font-normal tracking-wide uppercase text-[#111111] whitespace-nowrap">
-                        {service.title}
-                      </h3>
-
-                      <span className="hidden sm:inline-block text-[11px] sm:text-xs font-normal tracking-wider text-[#111111]/65 uppercase">
-                        {service.category}
+                    <div className="relative h-[56%] sm:h-[60%] overflow-hidden">
+                      <img
+                        src={service.image}
+                        alt={service.imageAlt}
+                        loading={i < 2 ? 'eager' : 'lazy'}
+                        decoding="async"
+                        className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-out hover:scale-[1.03]"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-b from-black/45 via-transparent to-[#0E0E10]" />
+                      <span className="absolute top-4 left-5 sm:top-6 sm:left-7 text-[10px] sm:text-xs font-mono font-semibold uppercase tracking-[0.22em] text-white">
+                        {service.tag}
                       </span>
                     </div>
-
-                    {/* Card Body: Narrative & Sub-Services List */}
-                    <div className="pt-2.5 sm:pt-3.5 grid grid-cols-1 lg:grid-cols-12 gap-2.5 sm:gap-5 lg:gap-14 items-start">
-                      {/* Left Column: Description & Action Link (Desktop) */}
-                      <div className="lg:col-span-6 flex flex-col justify-between">
-                        <div>
-                          <p className="text-xs sm:text-sm text-[#111111]/85 font-normal leading-relaxed mb-2 sm:mb-3.5 max-w-lg">
-                            {service.description}
-                          </p>
-                        </div>
-
-                        {/* Desktop Action Link: Kept in left column */}
-                        <Link
-                          to={`/services?service=${service.id}`}
-                          className="hidden lg:inline-flex items-center gap-1.5 text-xs font-mono text-[#111111] hover:text-black transition-colors group/cta uppercase tracking-[0.18em] select-none font-normal"
-                        >
-                          <span>Explore {service.title}</span>
-                          <span className="transition-transform duration-300 group-hover/cta:translate-x-1 group-hover/cta:-translate-y-0.5">
-                            ↗
-                          </span>
-                        </Link>
-                      </div>
-
-                      {/* Right Column: Sub-Services as clean rows + Mobile Action Link */}
-                      <div className="lg:col-span-6 flex flex-col">
-                        <div className="mb-1 hidden xs:block">
-                          <span className="text-[10px] sm:text-[11px] font-semibold tracking-[0.18em] uppercase text-[#0B0B0B]/90">
-                            Capabilities &amp; Deliverables
-                          </span>
-                        </div>
-
-                        {/* Clean rows without any pill, border, or background container */}
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1 sm:gap-y-1.5">
-                          {service.deliverables.map((item, idx) => (
-                            <div
-                              key={idx}
-                              className="flex items-center gap-2 text-[11px] sm:text-xs text-[#0B0B0B] font-medium"
-                            >
-                              <span className="w-1 h-1 rounded-full bg-[#0B0B0B]/60 flex-shrink-0" />
-                              <span>{item}</span>
-                            </div>
-                          ))}
-                        </div>
-
-                        {/* Mobile Action Link: Placed AFTER the services deliverables with generous spacing */}
-                        <div className="mt-3 xs:mt-3.5 sm:mt-4 pt-1 lg:hidden">
-                          <Link
-                            to={`/services?service=${service.id}`}
-                            className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-mono text-[#111111] hover:text-black transition-colors group/cta uppercase tracking-[0.18em] select-none font-medium"
-                          >
-                            <span>Explore {service.title}</span>
-                            <span className="transition-transform duration-300 group-hover/cta:translate-x-1 group-hover/cta:-translate-y-0.5">
-                              ↗
-                            </span>
-                          </Link>
-                        </div>
-                      </div>
+                    <div className="flex-1 flex flex-col px-5 sm:px-8 pt-3 sm:pt-4 pb-5 sm:pb-7">
+                      <h3 className="text-xl sm:text-2xl lg:text-[28px] font-semibold tracking-tight text-white leading-tight">
+                        {service.title}
+                      </h3>
+                      <p className="mt-2 text-[13px] sm:text-[15px] leading-relaxed text-white/60 line-clamp-3">
+                        {service.description}
+                      </p>
+                      <Link
+                        to={`/services?service=${service.id}`}
+                        tabIndex={active === i ? 0 : -1}
+                        className="mt-auto pt-3 inline-flex items-center gap-2 text-sm sm:text-base font-medium text-coral hover:text-white transition-colors group/cta self-start"
+                      >
+                        <span>Learn more</span>
+                        <span className="transition-transform duration-300 group-hover/cta:translate-x-1">→</span>
+                      </Link>
                     </div>
-                  </div>
-                );
-              })}
-
-              {/* Collaboration Prompt: Appears in place right after the final card docks, below Card 6 with clean, generous spacing and zero overlap */}
-              <div
-                className={`absolute left-0 right-0 lg:max-w-[1040px] xl:max-w-[1060px] lg:mx-auto transition-all duration-500 ease-out ${
-                  progress >= 0.86
-                    ? 'opacity-100 translate-y-0 pointer-events-auto'
-                    : 'opacity-0 translate-y-2 pointer-events-none'
-                }`}
-                style={{
-                  top: 'calc(var(--prompt-top, 485px))',
-                  zIndex: 25,
-                }}
-              >
-                <div className="w-full pt-3 sm:pt-3.5 border-t border-white/15 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 sm:gap-6">
-                  <div className="flex flex-col">
-                    <span className="text-[10px] sm:text-[11px] font-mono font-normal uppercase tracking-[0.2em] text-white/60 mb-0.5">
-                      HAVE A VISION IN MIND?
-                    </span>
-                    <p className="text-sm sm:text-base lg:text-lg font-normal text-white leading-snug">
-                      Let&apos;s build something extraordinary together.
-                    </p>
-                  </div>
-
-                  <Link
-                    to="/services"
-                    className="inline-flex items-center gap-2 px-5 sm:px-6 py-2 sm:py-2.5 rounded-lg bg-white text-[#0B0B0B] hover:bg-coral hover:text-white font-medium text-xs sm:text-sm tracking-wide shadow-md hover:shadow-coral-glow transition-all duration-300 active:scale-[0.98] select-none flex-shrink-0"
-                  >
-                    <span>Explore All Services</span>
-                    <span className="text-sm">↗</span>
-                  </Link>
-                </div>
+                    {/* Dims the cards to the side */}
+                    <div
+                      className="absolute inset-0 bg-[#060607] pointer-events-none"
+                      style={{ opacity: 'calc(var(--dim, 0) * 0.45)' }}
+                    />
+                  </article>
+                ))}
               </div>
             </div>
+
+            {/* Arrows */}
+            <button
+              type="button"
+              onClick={() => goTo(active - 1)}
+              disabled={active === 0}
+              aria-label="Previous service"
+              className="absolute left-3 sm:left-8 lg:left-16 top-1/2 -translate-y-1/2 z-[200] w-11 h-11 sm:w-12 sm:h-12 rounded-full border border-white/15 bg-[#111113]/80 backdrop-blur text-white flex items-center justify-center hover:border-white/30 hover:bg-[#1a1a1d] active:scale-95 transition disabled:opacity-30 disabled:pointer-events-none"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
+            </button>
+            <button
+              type="button"
+              onClick={() => goTo(active + 1)}
+              disabled={active === count - 1}
+              aria-label="Next service"
+              className="absolute right-3 sm:right-8 lg:right-16 top-1/2 -translate-y-1/2 z-[200] w-11 h-11 sm:w-12 sm:h-12 rounded-full border border-white/15 bg-[#111113]/80 backdrop-blur text-white flex items-center justify-center hover:border-white/30 hover:bg-[#1a1a1d] active:scale-95 transition disabled:opacity-30 disabled:pointer-events-none"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6" /></svg>
+            </button>
+          </div>
+
+          {/* Dots + credits */}
+          <div className="relative z-[200] mt-4 sm:mt-6 flex flex-col items-center gap-3">
+            <div className="flex items-center gap-2">
+              {servicesData.map((service, i) => (
+                <button
+                  key={service.id}
+                  type="button"
+                  onClick={() => goTo(i)}
+                  aria-label={`Show ${service.title}`}
+                  aria-current={active === i}
+                  className={`h-2 rounded-full transition-all duration-300 ${
+                    active === i ? 'w-7 bg-coral' : 'w-2 bg-white/25 hover:bg-white/50'
+                  }`}
+                />
+              ))}
+            </div>
+            <p className="px-4 text-center text-[10px] text-white/30">
+              Photos:{' '}
+              {PHOTO_CREDITS.map((c, i) => (
+                <React.Fragment key={c.url}>
+                  {i > 0 && ', '}
+                  <a href={c.url} target="_blank" rel="noopener noreferrer" className="hover:text-white/60 underline-offset-2 hover:underline">
+                    {c.by}
+                  </a>{' '}
+                  ({c.licence})
+                </React.Fragment>
+              ))}
+              , Wikimedia Commons
+            </p>
           </div>
         </div>
-
-        {/* Embedded CSS for responsive card top tab offsets & prompt placement */}
-        <style>{`
-          .services-stage {
-            --prompt-top: 485px;
-          }
-          .services-stage > div:nth-child(2) > div:nth-child(1) { --card-top: 0px; }
-          .services-stage > div:nth-child(2) > div:nth-child(2) { --card-top: 32px; }
-          .services-stage > div:nth-child(2) > div:nth-child(3) { --card-top: 64px; }
-          .services-stage > div:nth-child(2) > div:nth-child(4) { --card-top: 96px; }
-          .services-stage > div:nth-child(2) > div:nth-child(5) { --card-top: 128px; }
-          .services-stage > div:nth-child(2) > div:nth-child(6) { --card-top: 160px; }
-
-          @media (min-width: 640px) {
-            .services-stage {
-              --prompt-top: 495px;
-            }
-            .services-stage > div:nth-child(2) > div:nth-child(1) { --card-top: 0px; }
-            .services-stage > div:nth-child(2) > div:nth-child(2) { --card-top: 44px; }
-            .services-stage > div:nth-child(2) > div:nth-child(3) { --card-top: 88px; }
-            .services-stage > div:nth-child(2) > div:nth-child(4) { --card-top: 132px; }
-            .services-stage > div:nth-child(2) > div:nth-child(5) { --card-top: 176px; }
-            .services-stage > div:nth-child(2) > div:nth-child(6) { --card-top: 220px; }
-          }
-
-          @media (min-width: 1024px) {
-            .services-stage {
-              --prompt-top: 550px;
-            }
-            .services-stage > div:nth-child(2) > div:nth-child(1) { --card-top: 0px; }
-            .services-stage > div:nth-child(2) > div:nth-child(2) { --card-top: 48px; }
-            .services-stage > div:nth-child(2) > div:nth-child(3) { --card-top: 96px; }
-            .services-stage > div:nth-child(2) > div:nth-child(4) { --card-top: 144px; }
-            .services-stage > div:nth-child(2) > div:nth-child(5) { --card-top: 192px; }
-            .services-stage > div:nth-child(2) > div:nth-child(6) { --card-top: 240px; }
-          }
-        `}</style>
       </div>
+
+      <style>{`
+        .services-card-size {
+          height: min(560px, calc(100svh - 300px));
+          width: min(78vw, calc(min(560px, calc(100svh - 300px)) * 0.74));
+        }
+        @media (min-width: 640px) {
+          .services-card-size {
+            height: min(600px, calc(100svh - 330px));
+            width: min(52vw, calc(min(600px, calc(100svh - 330px)) * 0.78));
+          }
+        }
+        .services-card { transform-origin: center center; backface-visibility: hidden; }
+      `}</style>
     </section>
   );
 }

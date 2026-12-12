@@ -17,7 +17,7 @@ import Footer from '../components/Footer/Footer';
  * Aggregates all landing sections:
  * - Hero (3D Canvas, kinetic headers, and CTAs)
  * - About (Kinetic studio manifesto & mission)
- * - Services (Stacked scroll cards for 5 disciplines)
+ * - Services (scroll-driven 3D card carousel)
  * - Selected Works (Horizontal pinned portfolio carousel)
  * - Process (5-step sticky editorial workflow & marquee)
  * - Contact (Interactive inquiry portal)
