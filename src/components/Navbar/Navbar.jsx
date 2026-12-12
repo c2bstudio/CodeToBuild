@@ -16,7 +16,6 @@ export function SayHelloButton({ isDark = false, className = '', onClick }) {
       } ${className}`}
     >
       <span>Say Hello</span>
-      <span className="w-1.5 h-1.5 rounded-full bg-coral group-hover:bg-white group-active:bg-white animate-pulse transition-colors" />
     </a>
   );
 }

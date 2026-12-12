@@ -20,6 +20,14 @@ export const PROJECTS_DATA = [
   },
   {
     id: '03',
+    title: 'AK Constructions',
+    description: 'A design-build website for an architecture, engineering and construction practice.',
+    link: 'https://akconstructions.vercel.app/',
+    exploreText: 'EXPLORE PROJECT',
+    image: '/assets/images/works/ak-constructions.webp',
+  },
+  {
+    id: '04',
     isCtaCard: true,
     title: 'Explore More Projects',
     link: '/projects',

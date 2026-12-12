@@ -34,6 +34,19 @@ const ALL_PROJECTS = [
     featured: true,
   },
   {
+    id: '08',
+    title: 'AK Constructions',
+    category: 'Websites',
+    tagline: 'Design-Build Website for an Architecture & Construction Practice',
+    description:
+      'A website for an architecture, engineering and construction practice, taking visitors from the first architectural sketch to the finished building, with clear routes to start a project or explore past work.',
+    tags: ['React', 'Vite', 'Canvas Animation'],
+    year: '2026',
+    link: 'https://akconstructions.vercel.app/',
+    image: '/assets/images/works/ak-constructions.webp',
+    featured: true,
+  },
+  {
     id: '03',
     title: 'Nexus Cloud Analytics',
     category: 'SaaS',
