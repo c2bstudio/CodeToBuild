@@ -6,6 +6,11 @@
  *  2. In left sidebar -> Services (+) -> Add "Google Calendar API" (for real Meet links)
  *  3. Run setupSheet() once
  *  4. Deploy -> New deployment -> Web app (Execute as: Me, Who has access: Anyone)
+ *  5. (C2B CRM sync) Project Settings -> Script Properties: add CRM_SYNC_SECRET
+ *     (a long random value, different from WEBHOOK_SECRET), then in the CRM open
+ *     Settings -> Google Sheet and paste the Web app URL and that secret.
+ *     After pasting a new version of this file: Deploy -> Manage deployments ->
+ *     edit -> Version: New version -> Deploy (the URL stays the same).
  */
 
 const SHEET_NAME = 'Leads';
@@ -22,6 +27,25 @@ const TELEGRAM_CHAT_ID = '';
 // (keeps it out of the code). The constant below is only a fallback.
 // If no secret is configured, every POST is rejected (fail closed).
 const WEBHOOK_SECRET = '';
+
+/** The C2B CRM's own secret (Script Property CRM_SYNC_SECRET). No secret, no CRM access. */
+function getCrmSecret() {
+  try {
+    return PropertiesService.getScriptProperties().getProperty('CRM_SYNC_SECRET') || '';
+  } catch (_err) {
+    return '';
+  }
+}
+
+/** Compares secrets without stopping at the first different character. */
+function sameSecret(given, expected) {
+  const a = String(given == null ? '' : given);
+  const b = String(expected == null ? '' : expected);
+  if (!b || a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
 
 function getWebhookSecret() {
   try {
@@ -113,6 +137,8 @@ const HEADERS = [
   'utmCampaign',
   'status',
   'message',
+  // The row's own id, so the C2B CRM brings each row in once and can update its status.
+  'crmRef',
 ];
 
 function getOrCreateLeadsSheet() {
@@ -125,8 +151,20 @@ function getOrCreateLeadsSheet() {
     sheet.appendRow(HEADERS);
     sheet.getRange(1, 1, 1, HEADERS.length).setFontWeight('bold');
     sheet.setFrozenRows(1);
+  } else {
+    // Sheets made before a column was added get it at the end, never in the middle.
+    const header = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0].map(String);
+    const missing = HEADERS.filter(function (h) { return header.indexOf(h) === -1; });
+    if (missing.length) {
+      sheet.getRange(1, header.length + 1, 1, missing.length).setValues([missing]).setFontWeight('bold');
+    }
   }
   return sheet;
+}
+
+/** The header row, as text. */
+function getHeader(sheet) {
+  return sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0].map(String);
 }
 
 /**
@@ -278,6 +316,14 @@ function doPost(e) {
     }
     const body = JSON.parse(raw);
 
+    // The C2B CRM reads rows and writes statuses with its own secret; it never sends emails.
+    if (typeof body.action === 'string' && body.action.indexOf('crm.') === 0) {
+      if (!sameSecret(body.secret, getCrmSecret())) {
+        return jsonOut({ ok: false, error: 'Unauthorized' });
+      }
+      return jsonOut(handleCrmAction(body));
+    }
+
     // Fail closed: without a configured secret, nobody can trigger emails/invites.
     const secret = getWebhookSecret();
     if (!secret || body.secret !== secret) {
@@ -329,24 +375,27 @@ function doPost(e) {
 
     // 2. Append lead to Google Sheets CRM
     const sheet = getOrCreateLeadsSheet();
-    sheet.appendRow([
-      createdAt,
-      name,
-      email,
-      phone,
-      service,
-      timeline,
-      scheduledSlot,
-      scheduledStartIso,
-      meetLink,
-      websiteUrl,
-      leadScore,
-      source,
-      utmSource,
-      utmCampaign,
-      status,
-      message,
-    ].map(sheetSafe));
+    const lead = {
+      createdAt: createdAt,
+      name: name,
+      email: email,
+      phone: phone,
+      service: service,
+      timeline: timeline,
+      scheduledSlot: scheduledSlot,
+      scheduledStartIso: scheduledStartIso,
+      meetLink: meetLink,
+      websiteUrl: websiteUrl,
+      leadScore: leadScore,
+      source: source,
+      utmSource: utmSource,
+      utmCampaign: utmCampaign,
+      status: status,
+      message: message,
+      crmRef: Utilities.getUuid(),
+    };
+    // By header name, so the row lines up even if columns were moved or added.
+    sheet.appendRow(getHeader(sheet).map(function (h) { return sheetSafe(lead[h] == null ? '' : lead[h]); }));
 
     // 3. Send instant client auto-reply or automated PageSpeed audit
     if (websiteUrl) {
@@ -381,6 +430,89 @@ function doPost(e) {
       lock.releaseLock();
     } catch (_err) {}
   }
+}
+
+// ---------- C2B CRM sync ----------
+
+/** Cells as the CRM reads them: dates as ISO times, everything else as text. */
+function cellOut(v) {
+  if (v instanceof Date) return isNaN(v.getTime()) ? '' : v.toISOString();
+  return v == null ? '' : String(v);
+}
+
+/** Gives every data row a crmRef id, writing only the cells that were empty. Returns the column index. */
+function ensureCrmRefs(sheet, header, data) {
+  const col = header.indexOf('crmRef');
+  if (col === -1) return -1;
+  const refs = [];
+  let changed = false;
+  for (let i = 1; i < data.length; i++) {
+    let ref = String(data[i][col] || '').trim();
+    if (!ref && data[i].some(function (v) { return String(v).trim() !== ''; })) {
+      ref = Utilities.getUuid();
+      data[i][col] = ref;
+      changed = true;
+    }
+    refs.push([ref]);
+  }
+  if (changed) sheet.getRange(2, col + 1, refs.length, 1).setValues(refs);
+  return col;
+}
+
+/** crm.ping, crm.export and crm.setStatuses. The caller has checked the secret. */
+function handleCrmAction(body) {
+  const sheet = getOrCreateLeadsSheet();
+  const header = getHeader(sheet);
+  const data = sheet.getDataRange().getValues();
+
+  if (body.action === 'crm.ping') {
+    return { ok: true, rows: Math.max(data.length - 1, 0) };
+  }
+
+  if (body.action === 'crm.export') {
+    ensureCrmRefs(sheet, header, data);
+    const rows = [];
+    for (let i = 1; i < data.length; i++) {
+      if (!data[i].some(function (v) { return String(v).trim() !== ''; })) continue;
+      const values = {};
+      for (let c = 0; c < header.length; c++) {
+        if (header[c]) values[header[c]] = cellOut(data[i][c]);
+      }
+      rows.push({ row: i + 1, values: values });
+    }
+    return { ok: true, rows: rows };
+  }
+
+  if (body.action === 'crm.setStatuses') {
+    const updates = Array.isArray(body.updates) ? body.updates.slice(0, 1000) : [];
+    const refCol = header.indexOf('crmRef');
+    const statusCol = header.indexOf('status');
+    if (refCol === -1 || statusCol === -1) return { ok: false, error: 'The sheet has no crmRef or status column' };
+    const rowOf = {};
+    for (let i = 1; i < data.length; i++) {
+      const ref = String(data[i][refCol] || '').trim();
+      if (ref) rowOf[ref] = i;
+    }
+    const allowed = ['New', 'Contacted', 'Qualified', 'Unqualified', 'Converted'];
+    const updated = [];
+    const missing = [];
+    for (let u = 0; u < updates.length; u++) {
+      const ref = cleanLine(updates[u] && updates[u].ref, 40);
+      const status = updates[u] && updates[u].status;
+      if (allowed.indexOf(status) === -1) continue;
+      const i = rowOf[ref];
+      if (i === undefined) { missing.push(ref); continue; }
+      data[i][statusCol] = status;
+      updated.push(ref);
+    }
+    if (updated.length) {
+      const column = data.slice(1).map(function (r) { return [r[statusCol]]; });
+      sheet.getRange(2, statusCol + 1, column.length, 1).setValues(column);
+    }
+    return { ok: true, updated: updated, missing: missing };
+  }
+
+  return { ok: false, error: 'Unknown action' };
 }
 
 function sendInstantAutoReply(email, rawName, rawService, rawTimeline, rawScheduledSlot, rawMeetLink) {
