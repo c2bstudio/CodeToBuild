@@ -84,7 +84,7 @@ export default function Footer() {
               href="https://x.com/intent/tweet?text=Building%20with%20@C2BStudio"
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-1 inline-flex items-center gap-2 px-4 py-2 rounded-full border border-white/10 bg-[#121214] hover:bg-[#18181C] hover:border-coral/40 text-xs text-zinc-300 hover:text-white transition-all duration-300 group shadow-sm"
+              className="mt-1 inline-flex items-center gap-2 px-4 py-2 rounded-full border border-white/10 bg-[#121214] hover:bg-[#18181C] hover:border-white/25 text-xs text-zinc-300 hover:text-white transition-all duration-300 group shadow-sm"
             >
               <span className="font-medium">Share Thoughts On X</span>
               <span className="text-zinc-400 group-hover:text-white transition-colors">↗</span>

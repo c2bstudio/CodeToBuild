@@ -159,7 +159,7 @@ export default function ContactPage() {
               <div className="flex flex-col gap-3.5">
                 <a
                   href="tel:+919361906840"
-                  className="flex items-center gap-3.5 p-3.5 rounded-xl bg-white/5 border border-white/10 hover:border-coral/40 transition-colors group"
+                  className="flex items-center gap-3.5 p-3.5 rounded-xl bg-white/5 border border-white/10 hover:border-white/25 transition-colors group"
                 >
                   <div className="w-9 h-9 rounded-lg bg-coral/10 text-coral flex items-center justify-center group-hover:bg-coral group-hover:text-white transition-colors">
                     <Phone className="w-4 h-4" />
@@ -172,7 +172,7 @@ export default function ContactPage() {
 
                 <a
                   href="mailto:hello.c2bstudio@gmail.com"
-                  className="flex items-center gap-3.5 p-3.5 rounded-xl bg-white/5 border border-white/10 hover:border-coral/40 transition-colors group"
+                  className="flex items-center gap-3.5 p-3.5 rounded-xl bg-white/5 border border-white/10 hover:border-white/25 transition-colors group"
                 >
                   <div className="w-9 h-9 rounded-lg bg-coral/10 text-coral flex items-center justify-center group-hover:bg-coral group-hover:text-white transition-colors">
                     <Mail className="w-4 h-4" />
@@ -221,7 +221,7 @@ export default function ContactPage() {
                         placeholder="John Doe"
                         value={formData.name}
                         onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                        className="w-full px-4 py-2.5 rounded-xl bg-[#18181B] border border-white/10 text-xs sm:text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-coral/50 transition-all"
+                        className="w-full px-4 py-2.5 rounded-xl bg-[#18181B] border border-white/10 text-xs sm:text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-white/30 transition-all"
                       />
                     </div>
 
@@ -233,7 +233,7 @@ export default function ContactPage() {
                         placeholder="+91 98765 43210"
                         value={formData.phone}
                         onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                        className="w-full px-4 py-2.5 rounded-xl bg-[#18181B] border border-white/10 text-xs sm:text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-coral/50 transition-all"
+                        className="w-full px-4 py-2.5 rounded-xl bg-[#18181B] border border-white/10 text-xs sm:text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-white/30 transition-all"
                       />
                     </div>
                   </div>
@@ -247,7 +247,7 @@ export default function ContactPage() {
                         placeholder="john@company.com"
                         value={formData.email}
                         onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                        className="w-full px-4 py-2.5 rounded-xl bg-[#18181B] border border-white/10 text-xs sm:text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-coral/50 transition-all"
+                        className="w-full px-4 py-2.5 rounded-xl bg-[#18181B] border border-white/10 text-xs sm:text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-white/30 transition-all"
                       />
                     </div>
 
@@ -256,7 +256,7 @@ export default function ContactPage() {
                       <button
                         type="button"
                         onClick={() => setIsServiceOpen(!isServiceOpen)}
-                        className="w-full px-4 py-2.5 rounded-xl bg-[#18181B] border border-white/10 text-xs sm:text-sm text-white flex items-center justify-between text-left focus:outline-none focus:border-coral/50 transition-all"
+                        className="w-full px-4 py-2.5 rounded-xl bg-[#18181B] border border-white/10 text-xs sm:text-sm text-white flex items-center justify-between text-left focus:outline-none focus:border-white/30 transition-all"
                       >
                         <span>{formData.service}</span>
                         <span className="text-zinc-500 text-xs">▼</span>
@@ -288,7 +288,7 @@ export default function ContactPage() {
                       placeholder="Share a brief overview of your product goals, timeline, or tech stack requirements..."
                       value={formData.message}
                       onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                      className="w-full px-4 py-2.5 rounded-xl bg-[#18181B] border border-white/10 text-xs sm:text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-coral/50 transition-all resize-none min-h-[100px]"
+                      className="w-full px-4 py-2.5 rounded-xl bg-[#18181B] border border-white/10 text-xs sm:text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-white/30 transition-all resize-none min-h-[100px]"
                     />
                   </div>
 

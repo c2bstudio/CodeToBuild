@@ -157,7 +157,7 @@ export default function AboutPage() {
               return (
                 <div
                   key={idx}
-                  className="p-6 sm:p-8 rounded-2xl sm:rounded-3xl bg-[#121214]/80 border border-white/10 flex flex-col gap-4 shadow-xl hover:border-coral/40 transition-all duration-300 group"
+                  className="p-6 sm:p-8 rounded-2xl sm:rounded-3xl bg-[#121214]/80 border border-white/10 flex flex-col gap-4 shadow-xl hover:border-white/25 transition-all duration-300 group"
                 >
                   <div className="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-coral group-hover:bg-coral group-hover:text-white transition-colors duration-300">
                     <Icon className="w-5 h-5" />
