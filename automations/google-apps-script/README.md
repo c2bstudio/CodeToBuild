@@ -28,3 +28,9 @@ Run your entire CRM, instant auto-replies, automated 5-Point Site Audits, and 48
 5. **Enable 48-Hour Follow-Up Drip (Optional):**
    * In Apps Script left sidebar, click **Triggers (clock icon) → Add Trigger**.
    * Function: **`send48HourFollowUps`** | Event source: **Time-driven** | Type: **Hour timer** | Interval: **Every 6 hours** → **Save**.
+
+6. **Connect the C2B CRM (optional):**
+   * In Apps Script, **Project Settings → Script Properties → Add script property**: `CRM_SYNC_SECRET` = a long random value (not the same as `WEBHOOK_SECRET`).
+   * After pasting a new `Code.gs`: **Deploy → Manage deployments → ✏️ edit → Version: New version → Deploy**. The Web app URL stays the same.
+   * In the CRM, open **Settings → Google Sheet**, paste the Web app URL and the secret, and click **Connect**.
+   * The CRM brings new rows in as leads every 5 minutes and writes status changes back to the sheet, so leads you've handled stop getting the 48-hour follow-up. The script adds a `crmRef` column so each row is brought in once.
