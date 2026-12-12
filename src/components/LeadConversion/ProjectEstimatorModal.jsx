@@ -139,7 +139,7 @@ export default function ProjectEstimatorModal() {
                         }}
                         className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer ${
                           active
-                            ? 'bg-coral/15 border-coral text-white'
+                            ? 'bg-coral/15 border-white/30 text-white'
                             : 'bg-white/[0.03] border-white/10 text-zinc-300 hover:border-white/25 hover:bg-white/[0.06]'
                         }`}
                       >
@@ -170,7 +170,7 @@ export default function ProjectEstimatorModal() {
                         }}
                         className={`p-4 rounded-xl border text-left text-xs sm:text-sm font-medium transition-all cursor-pointer ${
                           active
-                            ? 'bg-coral/15 border-coral text-white'
+                            ? 'bg-coral/15 border-white/30 text-white'
                             : 'bg-white/[0.03] border-white/10 text-zinc-300 hover:border-white/25 hover:text-white'
                         }`}
                       >
@@ -185,7 +185,7 @@ export default function ProjectEstimatorModal() {
             {step === 3 && (
               <form onSubmit={handleSubmit} className="flex flex-col gap-3.5">
                 {selectedProject && (
-                  <div className="p-3.5 rounded-xl bg-coral/10 border border-coral/25 text-xs">
+                  <div className="p-3.5 rounded-xl bg-coral/10 border border-white/15 text-xs">
                     <span className="text-zinc-400">Selected Scope: </span>
                     <strong className="text-white">{selectedProject.label}</strong>
                     {timeline && <span className="text-zinc-400"> · {timeline}</span>}
@@ -199,7 +199,7 @@ export default function ProjectEstimatorModal() {
                     placeholder="Your Name *"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    className="px-3.5 py-2.5 rounded-xl bg-[#18181B] border border-white/10 text-xs sm:text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-coral"
+                    className="px-3.5 py-2.5 rounded-xl bg-[#18181B] border border-white/10 text-xs sm:text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-white/30"
                   />
                   <input
                     type="email"
@@ -207,7 +207,7 @@ export default function ProjectEstimatorModal() {
                     placeholder="Work Email *"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="px-3.5 py-2.5 rounded-xl bg-[#18181B] border border-white/10 text-xs sm:text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-coral"
+                    className="px-3.5 py-2.5 rounded-xl bg-[#18181B] border border-white/10 text-xs sm:text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-white/30"
                   />
                 </div>
 
@@ -216,7 +216,7 @@ export default function ProjectEstimatorModal() {
                   placeholder="Phone / WhatsApp (Optional — for faster follow-up)"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  className="px-3.5 py-2.5 rounded-xl bg-[#18181B] border border-white/10 text-xs sm:text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-coral"
+                  className="px-3.5 py-2.5 rounded-xl bg-[#18181B] border border-white/10 text-xs sm:text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-white/30"
                 />
 
                 <textarea
@@ -224,7 +224,7 @@ export default function ProjectEstimatorModal() {
                   placeholder="Briefly describe your goals or link an existing site/deck..."
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  className="px-3.5 py-2.5 rounded-xl bg-[#18181B] border border-white/10 text-xs sm:text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-coral resize-none"
+                  className="px-3.5 py-2.5 rounded-xl bg-[#18181B] border border-white/10 text-xs sm:text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-white/30 resize-none"
                 />
 
                 <button

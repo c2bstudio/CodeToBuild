@@ -365,7 +365,7 @@ export default function ChatBot({ isVisible = true }) {
 
             {/* Lead Capture Interactive Form Card (Apple Glass) */}
             {leadMode && (
-              <div className="w-full p-4 rounded-2xl bg-white/[0.07] backdrop-blur-xl border border-coral/40 shadow-[inset_0_1px_1px_rgba(255,255,255,0.15),0_12px_32px_rgba(0,0,0,0.5)] animate-fade-in mt-2">
+              <div className="w-full p-4 rounded-2xl bg-white/[0.07] backdrop-blur-xl border border-white/15 shadow-[inset_0_1px_1px_rgba(255,255,255,0.15),0_12px_32px_rgba(0,0,0,0.5)] animate-fade-in mt-2">
                 <div className="flex items-center justify-between pb-2 mb-2 border-b border-white/[0.10]">
                   <span className="text-xs font-semibold text-white">Let's Connect</span>
                   <button 
@@ -382,7 +382,7 @@ export default function ChatBot({ isVisible = true }) {
                     placeholder="Your Name"
                     value={leadData.name}
                     onChange={(e) => setLeadData({ ...leadData, name: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-white/[0.06] border border-white/[0.12] text-xs text-white placeholder-white/35 focus:outline-none focus:border-coral focus:bg-white/[0.09] transition-colors"
+                    className="w-full px-3 py-2 rounded-xl bg-white/[0.06] border border-white/[0.12] text-xs text-white placeholder-white/35 focus:outline-none focus:border-white/30 focus:bg-white/[0.09] transition-colors"
                   />
                   <input
                     type="email"
@@ -390,14 +390,14 @@ export default function ChatBot({ isVisible = true }) {
                     placeholder="Your Email"
                     value={leadData.email}
                     onChange={(e) => setLeadData({ ...leadData, email: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-white/[0.06] border border-white/[0.12] text-xs text-white placeholder-white/35 focus:outline-none focus:border-coral focus:bg-white/[0.09] transition-colors"
+                    className="w-full px-3 py-2 rounded-xl bg-white/[0.06] border border-white/[0.12] text-xs text-white placeholder-white/35 focus:outline-none focus:border-white/30 focus:bg-white/[0.09] transition-colors"
                   />
                   <textarea
                     rows={2}
                     placeholder="Project details (optional)"
                     value={leadData.message}
                     onChange={(e) => setLeadData({ ...leadData, message: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-white/[0.06] border border-white/[0.12] text-xs text-white placeholder-white/35 focus:outline-none focus:border-coral focus:bg-white/[0.09] transition-colors resize-none"
+                    className="w-full px-3 py-2 rounded-xl bg-white/[0.06] border border-white/[0.12] text-xs text-white placeholder-white/35 focus:outline-none focus:border-white/30 focus:bg-white/[0.09] transition-colors resize-none"
                   />
                   <button
                     type="submit"
@@ -426,7 +426,7 @@ export default function ChatBot({ isVisible = true }) {
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
               placeholder="Ask anything about C2B Studio..."
-              className="flex-1 bg-white/[0.06] border border-white/[0.14] rounded-xl px-3.5 py-2 text-xs text-white placeholder-white/40 focus:outline-none focus:border-coral/70 focus:bg-white/[0.09] transition-colors"
+              className="flex-1 bg-white/[0.06] border border-white/[0.14] rounded-xl px-3.5 py-2 text-xs text-white placeholder-white/40 focus:outline-none focus:border-white/30 focus:bg-white/[0.09] transition-colors"
             />
 
             <button

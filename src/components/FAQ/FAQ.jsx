@@ -130,7 +130,7 @@ export default function FAQ() {
                     <span
                       className={`relative flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-full border transition-all duration-300 flex-shrink-0 mt-0.5 ${
                         isOpen
-                          ? 'border-coral/50 bg-coral/10 text-coral'
+                          ? 'border-white/15 bg-coral/10 text-coral'
                           : 'border-white/10 text-zinc-400 group-hover:border-white/30 group-hover:text-white'
                       }`}
                     >

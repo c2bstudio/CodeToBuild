@@ -13,6 +13,19 @@ const STUDIO_NAME = 'C2B Studio (Code2Build)';
 const STUDIO_URL = 'https://code-to-build-dun.vercel.app';
 const CALL_DURATION_MIN = 30;
 
+// Email sender details. A clear sender name and a working reply-to address help the
+// auto-replies land in the inbox instead of Spam.
+const SENDER_NAME = 'C2B Studio';
+const REPLY_TO = 'hello.c2bstudio@gmail.com';
+
+// Where new-lead alerts go. The script sends them from this account to itself, so they
+// always arrive (mail to yourself is never filtered as spam).
+const LEAD_ALERT_TO = 'hello.c2bstudio@gmail.com';
+
+// Leads that never get the 48-hour follow-up: your own test entries. Set a row's status
+// to "Test" in the sheet, or list test addresses here (lower case).
+const TEST_EMAILS = [];
+
 // Optional: Add Telegram Bot Token & Chat ID for instant phone alerts (leave blank to skip)
 const TELEGRAM_BOT_TOKEN = '';
 const TELEGRAM_CHAT_ID = '';
@@ -348,15 +361,7 @@ function doPost(e) {
       message,
     ].map(sheetSafe));
 
-    // 3. Send instant client auto-reply or automated PageSpeed audit
-    if (websiteUrl) {
-      runAndEmailSiteAudit(email, name, websiteUrl);
-    } else {
-      sendInstantAutoReply(email, name, service, timeline, scheduledSlot, meetLink);
-    }
-
-    // 4. Optional Telegram instant alert
-    sendTelegramAlert({
+    const lead = {
       leadScore,
       name,
       email,
@@ -370,7 +375,32 @@ function doPost(e) {
       utmSource,
       utmCampaign,
       message,
-    });
+    };
+
+    // 3. Send instant client auto-reply or automated PageSpeed audit.
+    // The lead is already saved, so a mail error (e.g. the daily sending limit) must not
+    // report the whole submission as failed: the visitor would retry and add a duplicate row.
+    try {
+      if (websiteUrl) {
+        runAndEmailSiteAudit(email, name, websiteUrl);
+      } else {
+        sendInstantAutoReply(email, name, service, timeline, scheduledSlot, meetLink);
+      }
+      lead.autoReply = 'sent';
+    } catch (mailErr) {
+      console.error('auto-reply failed', mailErr);
+      lead.autoReply = 'FAILED: ' + String(mailErr && mailErr.message ? mailErr.message : mailErr).slice(0, 200);
+    }
+
+    // 4. New-lead alert to the studio inbox
+    try {
+      sendLeadAlert(lead);
+    } catch (alertErr) {
+      console.error('lead alert failed', alertErr);
+    }
+
+    // 5. Optional Telegram instant alert
+    sendTelegramAlert(lead);
 
     return jsonOut({ ok: true, status: 'processed', meetLink: meetLink });
   } catch (err) {
@@ -383,6 +413,40 @@ function doPost(e) {
   }
 }
 
+/**
+ * Sends one email to a lead. Every message goes out with a plain-text version beside
+ * the HTML, the studio's sender name and a reply-to address: HTML-only mail from a
+ * script with no sender name is one of the things spam filters score against.
+ */
+function sendLeadEmail(to, subject, htmlBody) {
+  const text = htmlBody
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<\/(p|div|h[1-6]|li|tr)>/gi, '\n')
+    .replace(/<a [^>]*href="([^"]+)"[^>]*>([^<]*)<\/a>/gi, function (_m, href, label) {
+      return label && label !== href ? label + ' (' + href + ')' : href;
+    })
+    .replace(/<[^>]+>/g, '')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/[ \t]+\n/g, '\n')
+    .replace(/\n[ \t]+/g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+
+  MailApp.sendEmail({
+    to: to,
+    subject: subject,
+    body: text,
+    htmlBody: htmlBody,
+    name: SENDER_NAME,
+    replyTo: REPLY_TO,
+  });
+}
+
 function sendInstantAutoReply(email, rawName, rawService, rawTimeline, rawScheduledSlot, rawMeetLink) {
   // Escape everything that came from the visitor before it touches HTML.
   const name = esc(rawName);
@@ -390,7 +454,7 @@ function sendInstantAutoReply(email, rawName, rawService, rawTimeline, rawSchedu
   const timeline = esc(rawTimeline);
   const scheduledSlot = esc(rawScheduledSlot);
   const meetLink = /^https:\/\/meet\.google\.com\//.test(rawMeetLink || '') ? esc(rawMeetLink) : '';
-  let subject = `We received your inquiry — ${STUDIO_NAME}`;
+  let subject = `Your ${rawService} inquiry with ${SENDER_NAME}`;
   let htmlBody = '';
 
   if (scheduledSlot) {
@@ -405,23 +469,19 @@ function sendInstantAutoReply(email, rawName, rawService, rawTimeline, rawSchedu
         <p>Your <strong>30-minute Strategy &amp; Architecture Call</strong> with <strong>${STUDIO_NAME}</strong> is confirmed for <strong>${scheduledSlot}</strong> regarding <strong>${service}</strong>.</p>
         ${meetSection}
         <p>Feel free to reply with any links or context ahead of our call.</p>
-        <p>Best regards,<br/><strong>${STUDIO_NAME}</strong><br/><a href="${STUDIO_URL}">${STUDIO_URL}</a></p>
+        <p>Best regards,<br/>${SENDER_NAME}</p>
       </div>`;
   } else {
     htmlBody = `
       <div style="font-family:sans-serif;max-width:580px;color:#18181b;line-height:1.6;">
         <p>Hi ${name},</p>
-        <p>Thank you for reaching out to <strong>${STUDIO_NAME}</strong> regarding <strong>${service}</strong> (${timeline}).</p>
-        <p>An engineering lead is reviewing your details and will reply shortly. If you'd like to fast-track, you can book a 30-minute call directly at <a href="${STUDIO_URL}">${STUDIO_URL}</a>.</p>
-        <p>Best regards,<br/><strong>${STUDIO_NAME}</strong></p>
+        <p>Thanks for getting in touch about <strong>${service}</strong> (timeline: ${timeline}). We've got your details and one of us will reply personally within one working day.</p>
+        <p>If you have a brief, a few example sites you like, or a rough budget, just reply to this email with them. It helps us come back with something useful.</p>
+        <p>Best regards,<br/>${SENDER_NAME}</p>
       </div>`;
   }
 
-  MailApp.sendEmail({
-    to: email,
-    subject: subject,
-    htmlBody: htmlBody,
-  });
+  sendLeadEmail(email, subject, htmlBody);
 }
 
 function runAndEmailSiteAudit(email, name, websiteUrl) {
@@ -475,14 +535,72 @@ function runAndEmailSiteAudit(email, name, websiteUrl) {
         <p style="margin-top:18px;">Want <strong>${STUDIO_NAME}</strong> to engineer these fixes to 90+ Core Web Vitals? Reply to this email or book a 30-min call at <a href="${STUDIO_URL}/contact">${STUDIO_URL}/contact</a>.</p>
       </div>`;
 
-    MailApp.sendEmail({
-      to: email,
-      subject: `Your 5-Point Speed & SEO Audit for ${targetUrl} (${perf}/100)`,
-      htmlBody: htmlReport,
-    });
+    sendLeadEmail(email, `Your 5-Point Speed & SEO Audit for ${targetUrl} (${perf}/100)`, htmlReport);
   } catch (_err) {
     sendInstantAutoReply(email, name, 'Free 5-Point Site & Speed Audit (' + targetUrl + ')', '24h Turnaround', '', '');
   }
+}
+
+/**
+ * Emails the studio about a new lead: who it is, what they want, and a link to the sheet.
+ */
+function sendLeadAlert(lead) {
+  if (!LEAD_ALERT_TO) return;
+
+  const tier = lead.scheduledSlot ? lead.leadScore + ' · Call booked' : lead.leadScore;
+  const subject = '[' + tier + '] New lead: ' + (lead.name || lead.email) + ' — ' + (lead.service || 'Inquiry');
+
+  let sheetUrl = '';
+  try {
+    sheetUrl = SpreadsheetApp.getActiveSpreadsheet().getUrl();
+  } catch (_err) {}
+
+  const rows = [
+    ['Name', lead.name],
+    ['Email', lead.email],
+    ['Phone', lead.phone],
+    ['Service', lead.service],
+    ['Timeline', lead.timeline],
+    ['Lead score', lead.leadScore],
+    ['Call booked', lead.scheduledSlot],
+    ['Google Meet', lead.meetLink],
+    ['Website to audit', lead.websiteUrl],
+    ['Form', lead.source],
+    ['Came from', lead.utmSource + ' / ' + lead.utmCampaign],
+    ['Auto-reply to them', lead.autoReply],
+    ['Message', lead.message],
+  ].filter(function (r) { return r[1]; });
+
+  const table = rows
+    .map(function (r) {
+      return '<tr><td style="padding:6px 10px;border:1px solid #e4e4e7;color:#52525b;white-space:nowrap;">' + esc(r[0]) +
+        '</td><td style="padding:6px 10px;border:1px solid #e4e4e7;">' + esc(r[1]).replace(/\n/g, '<br/>') + '</td></tr>';
+    })
+    .join('');
+  const text = rows.map(function (r) { return r[0] + ': ' + r[1]; }).join('\n') + (sheetUrl ? '\n\nLeads sheet: ' + sheetUrl : '');
+  const html =
+    '<div style="font-family:sans-serif;max-width:620px;color:#18181b;line-height:1.5;">' +
+    '<table style="border-collapse:collapse;width:100%;">' + table + '</table>' +
+    (sheetUrl ? '<p><a href="' + esc(sheetUrl) + '">Open the Leads sheet</a></p>' : '') +
+    '<p style="color:#52525b;font-size:13px;">Reply to this lead from your Gmail: ' + esc(lead.email) + '</p>' +
+    '</div>';
+
+  MailApp.sendEmail({
+    to: LEAD_ALERT_TO,
+    subject: subject,
+    body: text,
+    htmlBody: html,
+    name: SENDER_NAME + ' website',
+    replyTo: lead.email,
+  });
+}
+
+function isTestLead(email, status) {
+  const e = String(email || '').toLowerCase().trim();
+  if (String(status || '').toLowerCase() === 'test') return true;
+  if (e === String(LEAD_ALERT_TO).toLowerCase() || e === String(REPLY_TO).toLowerCase()) return true;
+  if (/@(example\.(com|org|net)|[^@]+\.(test|example|invalid))$/.test(e)) return true;
+  return TEST_EMAILS.indexOf(e) !== -1;
 }
 
 function sendTelegramAlert(lead) {
@@ -541,18 +659,18 @@ function send48HourFollowUps() {
     const service = (serviceCol !== -1 && row[serviceCol]) || 'your project';
     const status = row[statusCol];
 
-    if (status === 'New' && email && createdAt > 0 && now - createdAt >= fortyEightHoursMs) {
-      MailApp.sendEmail({
-        to: email,
-        subject: `Quick follow-up on your ${service} — ${STUDIO_NAME}`,
-        htmlBody: `
+    if (status === 'New' && email && !isTestLead(email, status) && createdAt > 0 && now - createdAt >= fortyEightHoursMs) {
+      sendLeadEmail(
+        email,
+        `Following up on your ${service} inquiry`,
+        `
           <div style="font-family:sans-serif;max-width:580px;color:#18181b;line-height:1.6;">
             <p>Hi ${esc(name)},</p>
-            <p>Just checking in on your recent inquiry regarding <strong>${esc(service)}</strong>.</p>
-            <p>If you'd like to discuss architecture options, timeline, or review recent builds, you can pick a 30-min Google Meet slot anytime at <a href="${STUDIO_URL}">${STUDIO_URL}</a> or simply reply to this email.</p>
-            <p>Best regards,<br/><strong>${STUDIO_NAME}</strong></p>
-          </div>`,
-      });
+            <p>Just checking in on your inquiry about <strong>${esc(service)}</strong>. Is it still something you're planning?</p>
+            <p>If it is, reply with a good time for a 30-minute call, or any questions you have, and we'll take it from there.</p>
+            <p>Best regards,<br/>${SENDER_NAME}</p>
+          </div>`
+      );
 
       sheet.getRange(i + 1, statusCol + 1).setValue('Followed Up');
     }

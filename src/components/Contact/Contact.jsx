@@ -16,7 +16,7 @@ const SERVICES = [
  * 
  * Compact, viewport-fitted Contact section for C2B Studio:
  * - Fits within a single desktop viewport without scrolling (lg:h-[calc(100vh-4rem)])
- * - Soft/faded coral outline on field focus (focus:border-coral/45)
+ * - Soft/faded coral outline on field focus (focus:border-white/30)
  * - Compact Call Us and Email Us pills, address completely removed
  * - Updated Services listing: Websites, Web Application, Mobile App Development, AI Automations
  */
@@ -109,7 +109,7 @@ export default function Contact() {
             {/* Call Us */}
             <a
               href="tel:+919361906840"
-              className="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-[#121214]/80 border border-white/5 hover:border-coral/30 hover:bg-[#161619] transition-all duration-300 group"
+              className="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-[#121214]/80 border border-white/5 hover:border-white/25 hover:bg-[#161619] transition-all duration-300 group"
             >
               <div className="w-6 h-6 rounded-lg bg-white/5 flex items-center justify-center text-coral group-hover:bg-coral group-hover:text-white transition-colors duration-300 flex-shrink-0">
                 <Phone className="w-3 h-3" />
@@ -125,7 +125,7 @@ export default function Contact() {
             {/* Email Us */}
             <a
               href="mailto:hello.c2bstudio@gmail.com"
-              className="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-[#121214]/80 border border-white/5 hover:border-coral/30 hover:bg-[#161619] transition-all duration-300 group"
+              className="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-[#121214]/80 border border-white/5 hover:border-white/25 hover:bg-[#161619] transition-all duration-300 group"
             >
               <div className="w-6 h-6 rounded-lg bg-white/5 flex items-center justify-center text-coral group-hover:bg-coral group-hover:text-white transition-colors duration-300 flex-shrink-0">
                 <Mail className="w-3 h-3" />
@@ -176,7 +176,7 @@ export default function Contact() {
                     placeholder="Your name"
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    className="w-full px-4 py-2.5 sm:py-3 rounded-xl bg-[#18181B]/80 border border-white/10 text-xs sm:text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-coral/45 focus:ring-1 focus:ring-coral/20 transition-all"
+                    className="w-full px-4 py-2.5 sm:py-3 rounded-xl bg-[#18181B]/80 border border-white/10 text-xs sm:text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-white/30 focus:ring-1 focus:ring-white/10 transition-all"
                   />
                 </div>
 
@@ -192,7 +192,7 @@ export default function Contact() {
                       placeholder="Your phone"
                       value={formData.phone}
                       onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                      className="w-full px-4 py-2.5 sm:py-3 rounded-xl bg-[#18181B]/80 border border-white/10 text-xs sm:text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-coral/45 focus:ring-1 focus:ring-coral/20 transition-all"
+                      className="w-full px-4 py-2.5 sm:py-3 rounded-xl bg-[#18181B]/80 border border-white/10 text-xs sm:text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-white/30 focus:ring-1 focus:ring-white/10 transition-all"
                     />
                   </div>
 
@@ -207,7 +207,7 @@ export default function Contact() {
                       placeholder="Your email"
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                      className="w-full px-4 py-2.5 sm:py-3 rounded-xl bg-[#18181B]/80 border border-white/10 text-xs sm:text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-coral/45 focus:ring-1 focus:ring-coral/20 transition-all"
+                      className="w-full px-4 py-2.5 sm:py-3 rounded-xl bg-[#18181B]/80 border border-white/10 text-xs sm:text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-white/30 focus:ring-1 focus:ring-white/10 transition-all"
                     />
                   </div>
                 </div>
@@ -224,7 +224,7 @@ export default function Contact() {
                       onClick={() => setIsServiceOpen(!isServiceOpen)}
                       className={`w-full px-4 py-2.5 sm:py-3 rounded-xl bg-[#18181B]/90 border text-xs sm:text-sm text-white flex items-center justify-between cursor-pointer transition-all duration-200 select-none ${
                         isServiceOpen
-                          ? 'border-coral/45 ring-1 ring-coral/20 bg-[#1C1C20]'
+                          ? 'border-white/15 ring-1 ring-white/10 bg-[#1C1C20]'
                           : 'border-white/10 hover:border-white/20'
                       }`}
                     >
@@ -277,7 +277,7 @@ export default function Contact() {
                     placeholder="Tell us about the product and what you need..."
                     value={formData.message}
                     onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                    className="w-full px-4 py-2.5 sm:py-3 rounded-xl bg-[#18181B]/80 border border-white/10 text-xs sm:text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-coral/45 focus:ring-1 focus:ring-coral/20 transition-all resize-none min-h-[90px] sm:min-h-[100px]"
+                    className="w-full px-4 py-2.5 sm:py-3 rounded-xl bg-[#18181B]/80 border border-white/10 text-xs sm:text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-white/30 focus:ring-1 focus:ring-white/10 transition-all resize-none min-h-[90px] sm:min-h-[100px]"
                   />
                 </div>
 

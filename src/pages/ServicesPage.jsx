@@ -298,7 +298,7 @@ export default function ServicesPage() {
                   key={idx}
                   className={`relative rounded-2xl sm:rounded-3xl p-6 sm:p-8 flex flex-col justify-between transition-all duration-300 ${
                     solution.popular
-                      ? 'bg-[#151519] border-2 border-coral shadow-[0_20px_50px_rgba(250,69,1,0.15)] -translate-y-1'
+                      ? 'bg-[#151519] border-2 border-white/20 shadow-[0_20px_50px_rgba(0,0,0,0.45)] -translate-y-1'
                       : 'bg-[#121214]/80 border border-white/10 hover:border-white/20 shadow-xl'
                   }`}
                 >
@@ -440,7 +440,7 @@ export default function ServicesPage() {
                         placeholder="John Doe"
                         value={formState.name}
                         onChange={(e) => setFormState({ ...formState, name: e.target.value })}
-                        className="w-full px-4 py-2.5 rounded-xl bg-[#18181B] border border-white/10 text-xs sm:text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-coral/50 transition-all"
+                        className="w-full px-4 py-2.5 rounded-xl bg-[#18181B] border border-white/10 text-xs sm:text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-white/30 transition-all"
                       />
                     </div>
 
@@ -454,7 +454,7 @@ export default function ServicesPage() {
                         placeholder="+91 98765 43210"
                         value={formState.phone}
                         onChange={(e) => setFormState({ ...formState, phone: e.target.value })}
-                        className="w-full px-4 py-2.5 rounded-xl bg-[#18181B] border border-white/10 text-xs sm:text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-coral/50 transition-all"
+                        className="w-full px-4 py-2.5 rounded-xl bg-[#18181B] border border-white/10 text-xs sm:text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-white/30 transition-all"
                       />
                     </div>
                   </div>
@@ -469,7 +469,7 @@ export default function ServicesPage() {
                       placeholder="john@company.com"
                       value={formState.email}
                       onChange={(e) => setFormState({ ...formState, email: e.target.value })}
-                      className="w-full px-4 py-2.5 rounded-xl bg-[#18181B] border border-white/10 text-xs sm:text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-coral/50 transition-all"
+                      className="w-full px-4 py-2.5 rounded-xl bg-[#18181B] border border-white/10 text-xs sm:text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-white/30 transition-all"
                     />
                   </div>
 
@@ -482,7 +482,7 @@ export default function ServicesPage() {
                       placeholder={`Tell us about your project, timeline, or any specific requirements for ${activeService.title}...`}
                       value={formState.message}
                       onChange={(e) => setFormState({ ...formState, message: e.target.value })}
-                      className="w-full px-4 py-2.5 rounded-xl bg-[#18181B] border border-white/10 text-xs sm:text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-coral/50 transition-all resize-none min-h-[90px]"
+                      className="w-full px-4 py-2.5 rounded-xl bg-[#18181B] border border-white/10 text-xs sm:text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-white/30 transition-all resize-none min-h-[90px]"
                     />
                   </div>
 

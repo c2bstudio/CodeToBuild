@@ -381,7 +381,7 @@ export default function ScheduleMeetingModal() {
             {/* Right: Timezone + Topic + Details + Confirmation */}
             <form onSubmit={handleConfirm} className="md:col-span-6 flex flex-col gap-4">
               {slotError && (
-                <div className="p-3 rounded-xl bg-coral/15 border border-coral/40 text-xs text-white flex items-start gap-2">
+                <div className="p-3 rounded-xl bg-coral/15 border border-white/15 text-xs text-white flex items-start gap-2">
                   <AlertCircle className="w-4 h-4 text-coral flex-shrink-0 mt-0.5" />
                   <span>{slotError}</span>
                 </div>
@@ -404,7 +404,7 @@ export default function ScheduleMeetingModal() {
                     setSelectedSlot(null);
                     setSlotError('');
                   }}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#18181B] border border-white/10 text-xs sm:text-sm text-white focus:outline-none focus:border-coral cursor-pointer"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#18181B] border border-white/10 text-xs sm:text-sm text-white focus:outline-none focus:border-white/30 cursor-pointer"
                 >
                   {timezoneOptions.map((tz) => (
                     <option key={tz.value} value={tz.value}>
@@ -445,7 +445,7 @@ export default function ScheduleMeetingModal() {
                   placeholder="Your Name *"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="px-3.5 py-2.5 rounded-xl bg-[#18181B] border border-white/10 text-xs sm:text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-coral"
+                  className="px-3.5 py-2.5 rounded-xl bg-[#18181B] border border-white/10 text-xs sm:text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-white/30"
                 />
                 <input
                   type="email"
@@ -453,14 +453,14 @@ export default function ScheduleMeetingModal() {
                   placeholder="Work Email *"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="px-3.5 py-2.5 rounded-xl bg-[#18181B] border border-white/10 text-xs sm:text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-coral"
+                  className="px-3.5 py-2.5 rounded-xl bg-[#18181B] border border-white/10 text-xs sm:text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-white/30"
                 />
                 <input
                   type="tel"
                   placeholder="Phone / WhatsApp (Optional)"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  className="px-3.5 py-2.5 rounded-xl bg-[#18181B] border border-white/10 text-xs sm:text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-coral"
+                  className="px-3.5 py-2.5 rounded-xl bg-[#18181B] border border-white/10 text-xs sm:text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-white/30"
                 />
               </div>
 

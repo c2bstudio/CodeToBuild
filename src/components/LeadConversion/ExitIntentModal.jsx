@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, ArrowRight, Sparkles, CheckCircle2 } from 'lucide-react';
+import { X, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { dispatchLead, hasConvertedThisSession, openScheduleModal } from '../../lib/leadAutomation';
 
 const EXIT_SHOWN_KEY = 'c2b_exit_intent_shown';
@@ -67,7 +67,7 @@ export default function ExitIntentModal() {
       onClick={() => setIsOpen(false)}
     >
       <div
-        className="relative w-full max-w-lg rounded-3xl bg-[#121216] border border-coral/35 p-6 sm:p-8 shadow-[0_24px_70px_rgba(0,0,0,0.85)] text-zinc-200"
+        className="relative w-full max-w-lg rounded-3xl bg-[#121216] border border-white/15 p-6 sm:p-8 shadow-[0_24px_70px_rgba(0,0,0,0.85)] text-zinc-200"
         onClick={(e) => e.stopPropagation()}
       >
         <button
@@ -99,11 +99,6 @@ export default function ExitIntentModal() {
           </div>
         ) : (
           <div className="flex flex-col gap-4">
-            <div className="inline-flex items-center gap-2 self-start px-3 py-1 rounded-full bg-coral/10 border border-coral/25 text-coral text-[10px] font-mono uppercase tracking-widest">
-              <Sparkles className="w-3 h-3" />
-              <span>Before You Go</span>
-            </div>
-
             <h3 className="text-xl sm:text-2xl font-medium text-white leading-snug">
               Get a Free 15-Min Architecture &amp; Scope Review
             </h3>
@@ -117,7 +112,7 @@ export default function ExitIntentModal() {
                 value={focus}
                 onChange={(e) => setFocus(e.target.value)}
                 aria-label="Project focus"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#18181B] border border-white/10 text-xs sm:text-sm text-white focus:outline-none focus:border-coral"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#18181B] border border-white/10 text-xs sm:text-sm text-white focus:outline-none focus:border-white/30"
               >
                 <option value="Web Applications">Web Application</option>
                 <option value="Mobile App Development">Mobile App</option>
@@ -132,7 +127,7 @@ export default function ExitIntentModal() {
                 placeholder="Enter your work email *"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full px-4 py-3 rounded-xl bg-[#18181B] border border-white/10 text-xs sm:text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-coral"
+                className="w-full px-4 py-3 rounded-xl bg-[#18181B] border border-white/10 text-xs sm:text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-white/30"
               />
 
               <button

@@ -28,3 +28,9 @@ Run your entire CRM, instant auto-replies, automated 5-Point Site Audits, and 48
 5. **Enable 48-Hour Follow-Up Drip (Optional):**
    * In Apps Script left sidebar, click **Triggers (clock icon) → Add Trigger**.
    * Function: **`send48HourFollowUps`** | Event source: **Time-driven** | Type: **Hour timer** | Interval: **Every 6 hours** → **Save**.
+
+## New-lead alerts and test leads
+
+* **Alerts:** every lead is emailed to `LEAD_ALERT_TO` (top of `Code.gs`, default `hello.c2bstudio@gmail.com`) with its details, whether the auto-reply went out, and a link to the sheet. Replying to the alert replies to the lead.
+* **Test leads:** set a row's `status` to `Test` (or add the address to `TEST_EMAILS`) and it never gets the 48-hour follow-up. Addresses at `example.com` and your own studio address are skipped automatically.
+* After pasting a new `Code.gs`, redeploy with **Deploy → Manage deployments → Edit → New version**, so the web app URL stays the same.

@@ -149,7 +149,7 @@ export default function LeadMagnetBanner() {
                       placeholder="https://yourwebsite.com"
                       value={websiteUrl}
                       onChange={(e) => setWebsiteUrl(e.target.value)}
-                      className="w-full px-4 py-3 rounded-xl bg-[#16161A] border border-white/10 text-xs sm:text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-coral"
+                      className="w-full px-4 py-3 rounded-xl bg-[#16161A] border border-white/10 text-xs sm:text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-white/30"
                     />
                   )}
 
@@ -159,7 +159,7 @@ export default function LeadMagnetBanner() {
                     placeholder="Where should we send it? (Work Email)"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="w-full px-4 py-3 rounded-xl bg-[#16161A] border border-white/10 text-xs sm:text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-coral"
+                    className="w-full px-4 py-3 rounded-xl bg-[#16161A] border border-white/10 text-xs sm:text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-white/30"
                   />
 
                   <button
