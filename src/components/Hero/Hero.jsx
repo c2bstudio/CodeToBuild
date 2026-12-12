@@ -100,8 +100,8 @@ export default function Hero({ isVisible = true }) {
             {' '}brands stand out, scale faster, and move forward.
           </p>
 
-          {/* Reduced thickness for cleaner, refined typography */}
-          <h1 className="text-[39px] xs:text-[43px] sm:text-5xl font-semibold text-white tracking-[-0.035em] uppercase leading-[1.03] font-sans select-none pointer-events-auto">
+          {/* Medium weight: a lighter, refined headline */}
+          <h1 className="text-[39px] xs:text-[43px] sm:text-5xl font-medium text-white tracking-[-0.035em] uppercase leading-[1.03] font-sans select-none pointer-events-auto">
             <span className="whitespace-nowrap">YOU THINK IT<span className="text-coral">/ .</span></span><br />
             <span className="whitespace-nowrap">WE MAKE IT</span><br />
             <span className="whitespace-nowrap">REAL<span className="text-coral">// .</span></span>
@@ -150,8 +150,8 @@ export default function Hero({ isVisible = true }) {
             {' '}brands stand out, scale faster, and move forward.
           </p>
 
-          {/* Monumental Headline: Refined thickness from font-black to font-bold */}
-          <h1 className="text-6xl lg:text-[74px] xl:text-[84px] font-bold text-white tracking-[-0.035em] uppercase leading-[0.95] font-sans select-none">
+          {/* Monumental headline, semibold for a lighter stroke */}
+          <h1 className="text-6xl lg:text-[74px] xl:text-[84px] font-semibold text-white tracking-[-0.035em] uppercase leading-[0.95] font-sans select-none">
             <span className="whitespace-nowrap">YOU THINK IT<span className="text-coral">/ .</span></span><br />
             <span className="whitespace-nowrap">WE MAKE IT</span><br />
             <span className="whitespace-nowrap">REAL<span className="text-coral">// .</span></span>
