@@ -40,7 +40,7 @@ const servicesData = [
     id: 'saas',
     tag: 'Cloud',
     image: '/assets/images/services/saas.webp',
-    imageAlt: 'A lit server racks in a data centre',
+    imageAlt: 'A laptop showing an analytics dashboard',
     title: 'SaaS',
     category: 'Multi-Tenant · Cloud Products',
     description:
@@ -74,7 +74,7 @@ const servicesData = [
     id: 'websites',
     tag: 'Brand',
     image: '/assets/images/services/websites.webp',
-    imageAlt: 'A city lights at night, out of focus',
+    imageAlt: 'A desktop computer on a dark desk',
     title: 'Websites',
     category: 'Brand Experience · High Performance',
     description:
@@ -91,7 +91,7 @@ const servicesData = [
     id: 'automations',
     tag: 'AI · Workflows',
     image: '/assets/images/services/automations.webp',
-    imageAlt: 'A robotic arm working at a bench',
+    imageAlt: 'Glowing optical fibre cables on a dark surface',
     title: 'Automations',
     category: 'AI Agents · Workflows · Systems',
     description:
@@ -106,17 +106,17 @@ const servicesData = [
   },
 ];
 const PHOTO_CREDITS = [
-  { by: "Shawn O'Neil", licence: 'CC BY 2.0', url: 'https://commons.wikimedia.org/wiki/File:CGRB_server_room.jpg' },
-  { by: 'Shixart1985', licence: 'CC BY 2.0', url: 'https://commons.wikimedia.org/wiki/File:Robotic_arm_working_on_tasks_in_a_technology_showcase.jpg' },
+  { by: 'Zuko.io', licence: 'CC BY 2.0', url: 'https://commons.wikimedia.org/wiki/File:Interpreting_Ecommerce_Website_Analytics.jpg' },
+  { by: 'Hustvedt', licence: 'CC BY-SA 3.0', url: 'https://commons.wikimedia.org/wiki/File:Fiber_optic_illuminated.jpg' },
 ];
 
 const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
 
 /**
- * Scroll-driven 3D card carousel.
+ * Scroll-driven 3D cylinder carousel.
  * The section pins for a few screens of scrolling; scroll progress turns the
- * carousel, so the centred card faces the viewer and its neighbours swing away
- * in perspective. Arrows and dots jump the page to the matching scroll point.
+ * cylinder, so the front card faces the viewer and its neighbours curve away
+ * round the ring. Arrows and dots jump the page to the matching scroll point.
  */
 export default function Services() {
   const containerRef = useRef(null);
@@ -124,21 +124,22 @@ export default function Services() {
   const targetRef = useRef(0);
   const currentRef = useRef(0);
   const [active, setActive] = useState(0);
-  const [layout, setLayout] = useState({ spacing: 0.92, angle: 38 });
+  const ringRef = useRef(null);
+  const [radius, setRadius] = useState(500);
   const count = servicesData.length;
+  const step = 360 / count;
 
-  // Spacing and tilt by screen width.
+  // Cylinder radius from the card width, so neighbouring cards sit edge to edge with a small gap.
   useEffect(() => {
     const onResize = () => {
-      const w = window.innerWidth;
-      if (w < 640) setLayout({ spacing: 0.86, angle: 30 });
-      else if (w < 1024) setLayout({ spacing: 0.9, angle: 34 });
-      else setLayout({ spacing: 0.94, angle: 38 });
+      const w = ringRef.current ? ringRef.current.offsetWidth : 420;
+      const gap = window.innerWidth < 640 ? 14 : 28;
+      setRadius(Math.round((w / 2 + gap) / Math.tan(Math.PI / count)));
     };
     onResize();
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
-  }, []);
+  }, [count]);
 
   // Scroll position -> carousel position (0 .. count-1), eased each frame.
   useEffect(() => {
@@ -156,21 +157,21 @@ export default function Services() {
 
     const paint = () => {
       const pos = currentRef.current;
+      if (ringRef.current) {
+        ringRef.current.style.transform = `translateZ(${-radius}px) rotateY(${-pos * step}deg)`;
+      }
       cardRefs.current.forEach((card, i) => {
         if (!card) return;
-        const d = i - pos;
+        // Signed distance from the front, wrapped round the cylinder (-count/2 .. count/2).
+        let d = (((i - pos) % count) + count) % count;
+        if (d > count / 2) d -= count;
         const ad = Math.abs(d);
-        const x = d * layout.spacing * 100;
-        const rot = clamp(d, -1, 1) * layout.angle;
-        const scale = 1 - Math.min(ad, 1.5) * 0.12;
-        const z = -Math.min(ad, 2) * 140;
-        card.style.transform = `translate3d(${x}%, 0, ${z}px) rotateY(${rot}deg) scale(${scale})`;
-        card.style.opacity = String(clamp(1.9 - ad, 0, 1));
-        card.style.zIndex = String(100 - Math.round(ad * 10));
+        card.style.transform = `rotateY(${i * step}deg) translateZ(${radius}px)`;
+        card.style.opacity = String(clamp(2.2 - ad, 0, 1));
         card.style.setProperty('--dim', String(clamp(ad, 0, 1)));
         card.style.pointerEvents = ad < 0.5 ? 'auto' : 'none';
       });
-      const idx = clamp(Math.round(pos), 0, count - 1);
+      const idx = ((Math.round(pos) % count) + count) % count;
       setActive((prev) => (prev === idx ? prev : idx));
     };
 
@@ -196,13 +197,13 @@ export default function Services() {
       window.removeEventListener('resize', onScroll);
       if (frame) cancelAnimationFrame(frame);
     };
-  }, [count, layout]);
+  }, [count, radius, step]);
 
   // Arrows and dots scroll the page to the card's point in the section.
   const goTo = (index) => {
     const el = containerRef.current;
     if (!el) return;
-    const i = clamp(index, 0, count - 1);
+    const i = ((index % count) + count) % count;
     const top = el.getBoundingClientRect().top + window.scrollY;
     const total = el.offsetHeight - window.innerHeight;
     window.scrollTo({ top: top + (total * i) / (count - 1) + 1, behavior: 'smooth' });
@@ -234,7 +235,7 @@ export default function Services() {
           {/* Carousel stage */}
           <div className="relative flex-1 min-h-0 w-full mt-4 sm:mt-6">
             <div className="absolute inset-0 flex items-center justify-center [perspective:1400px]">
-              <div className="services-card-size relative [transform-style:preserve-3d]">
+              <div ref={ringRef} className="services-card-size relative [transform-style:preserve-3d] will-change-transform">
                 {servicesData.map((service, i) => (
                   <article
                     key={service.id}
@@ -285,7 +286,6 @@ export default function Services() {
             <button
               type="button"
               onClick={() => goTo(active - 1)}
-              disabled={active === 0}
               aria-label="Previous service"
               className="absolute left-3 sm:left-8 lg:left-16 top-1/2 -translate-y-1/2 z-[200] w-11 h-11 sm:w-12 sm:h-12 rounded-full border border-white/15 bg-[#111113]/80 backdrop-blur text-white flex items-center justify-center hover:border-white/30 hover:bg-[#1a1a1d] active:scale-95 transition disabled:opacity-30 disabled:pointer-events-none"
             >
@@ -294,7 +294,6 @@ export default function Services() {
             <button
               type="button"
               onClick={() => goTo(active + 1)}
-              disabled={active === count - 1}
               aria-label="Next service"
               className="absolute right-3 sm:right-8 lg:right-16 top-1/2 -translate-y-1/2 z-[200] w-11 h-11 sm:w-12 sm:h-12 rounded-full border border-white/15 bg-[#111113]/80 backdrop-blur text-white flex items-center justify-center hover:border-white/30 hover:bg-[#1a1a1d] active:scale-95 transition disabled:opacity-30 disabled:pointer-events-none"
             >
