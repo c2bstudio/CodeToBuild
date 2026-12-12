@@ -13,8 +13,6 @@ const ContactPage = React.lazy(() => import('./pages/ContactPage'));
 const NotFoundPage = React.lazy(() => import('./pages/NotFoundPage'));
 
 // Common Background Animations & Widgets
-import GridMotion from './components/GridMotion/GridMotion';
-import { motionTextItems } from './components/GridMotion/textItems';
 import LogoSequence from './components/LogoSequence/LogoSequence';
 import LightStreamBackground from './components/LightStream/LightStreamBackground';
 const ChatBot = React.lazy(() => import('./components/ChatBot/ChatBot'));
@@ -212,22 +210,12 @@ export default function App() {
             path="/"
             element={
               <>
-                {/* Background: Faded Kinetic Text Stream (Pinned to active viewport behind intro sequence) */}
+                {/* Background: plain dark ground behind the intro logo (no text stream, so the logo is the first thing seen) */}
                 {!isBackgroundDisabled && (
                   <div
                     className={`fixed inset-0 z-40 bg-[#0B0B0B] transition-opacity duration-400 ease-out ${isLogoMoved ? 'opacity-0 pointer-events-none' : 'opacity-100'
                       }`}
-                  >
-                    <GridMotion
-                      items={motionTextItems}
-                      rows={6}
-                      speed={20}
-                      direction="alternate"
-                      disabled={isBackgroundDisabled}
-                      className="w-full h-full"
-                    />
-                    <div className="absolute inset-0 pointer-events-none z-[1] bg-radial-gradient from-transparent via-obsidian/20 to-obsidian/50" />
-                  </div>
+                  />
                 )}
 
                 {/* Continuous Luminous Light Stream Ribbon */}

@@ -184,6 +184,17 @@ export default function LogoSequence({
 
   return (
     <div className={`relative flex items-center justify-center select-none pointer-events-none ${className}`}>
+      {/* The first frame shows at once (preloaded in index.html) while the rest of the frames load */}
+      {!isLoaded && (
+        <img
+          src="/assets/images/logo-sequence/frame_000.webp"
+          alt=""
+          aria-hidden="true"
+          fetchPriority="high"
+          decoding="sync"
+          className="absolute inset-0 w-full h-full object-contain pointer-events-none"
+        />
+      )}
       <canvas
         ref={canvasRef}
         width={1920}
