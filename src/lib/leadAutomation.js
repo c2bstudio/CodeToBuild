@@ -1,6 +1,5 @@
 import { getConsentPreferences } from './cookies';
 
-const WEB3FORMS_DEFAULT_KEY = 'c3bca1c8-600d-4ebf-ab37-576296b040c7';
 const UTM_STORAGE_KEY = 'c2b_utm_attribution';
 const LEGACY_LEADS_STORAGE_KEY = 'c2b_studio_leads';
 const CONVERTED_FLAG_KEY = 'c2b_lead_converted';
@@ -114,7 +113,8 @@ export async function fetchBookedSlots() {
  * 1. Attaches UTM attribution & lead score
  * 2. For scheduled calls, checks & reserves slot atomically via /api/lead-webhook first
  * 3. Marks the session converted (no personal data is stored in the browser)
- * 4. Sends formatted payload via Web3Forms to hello.c2bstudio@gmail.com
+ * 4. Optionally copies the lead to Web3Forms (only when VITE_WEB3FORMS_KEY is set); the Apps Script
+ *    behind /api/lead-webhook already emails the studio about every lead
  *
  * Returns { ok: true, meetLink } on success, or { ok: false, code, message } when a
  * booking could not be confirmed, so the UI never shows a false confirmation.
@@ -137,7 +137,9 @@ export async function dispatchLead(rawPayload) {
   };
 
   const webhookUrl = import.meta.env.VITE_LEAD_WEBHOOK_URL || '/api/lead-webhook';
-  const accessKey = import.meta.env.VITE_WEB3FORMS_KEY || WEB3FORMS_DEFAULT_KEY;
+  // Web3Forms is optional: the Apps Script already emails the studio about every lead.
+  // It only runs when VITE_WEB3FORMS_KEY is set to a key registered to the studio's own inbox.
+  const accessKey = import.meta.env.VITE_WEB3FORMS_KEY || '';
   const isBooking = Boolean(rawPayload.scheduledStartIso);
 
   const sendWeb3Forms = (meetLinkValue = '') => {
