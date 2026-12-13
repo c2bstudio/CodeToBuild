@@ -191,7 +191,6 @@
         document.getElementsByTagName('head')[0].appendChild(link);
       })();
     </script>
-    <link rel="preload" href="/assets/images/logo-sequence/frame_000.webp" as="image" type="image/webp" fetchpriority="high">
     <style>
       html, body { background: #0B0B0B; }
       /* build/seoPages.js writes a text summary of each page into #root for search engines; it stays in the HTML
@@ -210,8 +209,9 @@
   <body class="bg-[#0B0B0B] text-[#111111] antialiased selection:bg-coral selection:text-white">
     <div id="root"></div>
     <script>
-      // Homepage only, first visit at the top: draw the intro logo's first frame at once; React replaces #root's content when it starts
-      if (location.pathname === '/' && !location.hash) {
+      // Homepage only, first visit of the session, at the top: draw the intro logo's first frame at once; React replaces #root's content when it starts
+      var introSeen = false; try { introSeen = sessionStorage.getItem('c2b-intro-seen') === '1'; } catch (e) {}
+      if (location.pathname === '/' && !location.hash && !introSeen) {
         document.getElementById('root').innerHTML = '<div id="intro-splash" aria-hidden="true"><img src="/assets/images/logo-sequence/frame_000.webp" alt=""></div>';
       }
     </script>

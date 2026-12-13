@@ -28,15 +28,15 @@ export default function LogoSequence({
   }, [onComplete]);
 
   // Progressive frame buffering:
-  // On mobile (<640px), uses frameStep = 4 (24 frames) at 36 FPS to complete the intro in ~0.7 seconds
-  // and load only ~25 frames total (~700 KB payload, saving 80% bandwidth & CPU).
+  // Mobile (<640px) plays every 4th frame (~25 frames) and desktop every 2nd frame (~48 frames),
+  // so the intro keeps its length while downloading a quarter / half of the frames.
   useEffect(() => {
     let isCancelled = false;
     const images = new Array(totalFrames);
     imagesRef.current = images;
 
     const isMobile = typeof window !== 'undefined' && window.innerWidth < 640;
-    const frameStep = isMobile ? 4 : 1;
+    const frameStep = isMobile ? 4 : 2;
 
     const loadFrame = (i) => {
       return new Promise((resolve) => {
@@ -52,7 +52,7 @@ export default function LogoSequence({
     };
 
     // Preload an initial buffer (first few frames + final frame) for instantaneous start
-    const INITIAL_BUFFER = isMobile ? Math.min(8, totalFrames) : Math.min(18, totalFrames);
+    const INITIAL_BUFFER = isMobile ? Math.min(8, totalFrames) : Math.min(12, totalFrames);
     const initialBatch = [];
     for (let i = 0; i < INITIAL_BUFFER; i += frameStep) {
       initialBatch.push(loadFrame(i));
@@ -99,8 +99,8 @@ export default function LogoSequence({
     if (!ctx) return;
 
     const isMobile = typeof window !== 'undefined' && window.innerWidth < 640;
-    const frameStep = isMobile ? 4 : 1;
-    const targetFps = isMobile ? 36 : fps;
+    const frameStep = isMobile ? 4 : 2;
+    const targetFps = isMobile ? 36 : fps / 2; // every 2nd frame on desktop at half the rate: same length, half the download
     const frameInterval = 1000 / targetFps;
 
     const drawFrame = (index) => {
