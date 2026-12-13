@@ -108,7 +108,7 @@ export default function Contact() {
             
             {/* Call Us */}
             <a
-              href="tel:+919361906840"
+              href="tel:+919042469415"
               className="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-[#121214]/80 border border-white/5 hover:border-white/25 hover:bg-[#161619] transition-all duration-300 group"
             >
               <div className="w-6 h-6 rounded-lg bg-white/5 flex items-center justify-center text-coral group-hover:bg-coral group-hover:text-white transition-colors duration-300 flex-shrink-0">
@@ -117,7 +117,7 @@ export default function Contact() {
               <div className="flex items-center gap-1.5">
                 <span className="text-[10px] font-mono tracking-wider uppercase text-zinc-400">Call:</span>
                 <span className="text-xs sm:text-[13px] font-normal text-zinc-300 group-hover:text-white transition-colors">
-                  +91 93619 06840
+                  +91 90424 69415
                 </span>
               </div>
             </a>

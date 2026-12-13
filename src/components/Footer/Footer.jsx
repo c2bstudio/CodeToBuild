@@ -249,7 +249,7 @@ export default function Footer() {
                 </p>
                 <h4 className="text-white font-medium text-sm sm:text-base pt-2">Contact Us</h4>
                 <p>
-                  If you have questions regarding this Privacy Policy, reach out directly at <strong className="text-white">hello.c2bstudio@gmail.com</strong> or via phone/WhatsApp at <strong className="text-white">+91 93619 06840</strong>.
+                  If you have questions regarding this Privacy Policy, reach out directly at <strong className="text-white">hello.c2bstudio@gmail.com</strong> or via phone/WhatsApp at <strong className="text-white">+91 90424 69415</strong>.
                 </p>
               </div>
             ) : (

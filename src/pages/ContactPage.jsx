@@ -118,7 +118,7 @@ export default function ContactPage() {
           </nav>
 
           <span className="text-xs font-mono text-coral font-medium uppercase tracking-wider hidden sm:inline">
-            Direct Line: +91 93619 06840
+            Direct Line: +91 90424 69415
           </span>
         </div>
       </header>
@@ -158,7 +158,7 @@ export default function ContactPage() {
 
               <div className="flex flex-col gap-3.5">
                 <a
-                  href="tel:+919361906840"
+                  href="tel:+919042469415"
                   className="flex items-center gap-3.5 p-3.5 rounded-xl bg-white/5 border border-white/10 hover:border-white/25 transition-colors group"
                 >
                   <div className="w-9 h-9 rounded-lg bg-coral/10 text-coral flex items-center justify-center group-hover:bg-coral group-hover:text-white transition-colors">
@@ -166,7 +166,7 @@ export default function ContactPage() {
                   </div>
                   <div className="flex flex-col">
                     <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-500">Call / WhatsApp</span>
-                    <span className="text-xs sm:text-sm text-zinc-200 group-hover:text-white font-medium">+91 93619 06840</span>
+                    <span className="text-xs sm:text-sm text-zinc-200 group-hover:text-white font-medium">+91 90424 69415</span>
                   </div>
                 </a>
 
