@@ -105,18 +105,13 @@ const servicesData = [
     ],
   },
 ];
-const PHOTO_CREDITS = [
-  { by: 'Zuko.io', licence: 'CC BY 2.0', url: 'https://commons.wikimedia.org/wiki/File:Interpreting_Ecommerce_Website_Analytics.jpg' },
-  { by: 'Hustvedt', licence: 'CC BY-SA 3.0', url: 'https://commons.wikimedia.org/wiki/File:Fiber_optic_illuminated.jpg' },
-];
-
 const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
 
 /**
  * Scroll-driven 3D cylinder carousel.
  * The section pins for a few screens of scrolling; scroll progress turns the
  * cylinder, so the front card faces the viewer and its neighbours curve away
- * round the ring. Arrows and dots jump the page to the matching scroll point.
+ * round the ring. Dots jump the page to the matching scroll point.
  */
 export default function Services() {
   const containerRef = useRef(null);
@@ -199,7 +194,7 @@ export default function Services() {
     };
   }, [count, radius, step]);
 
-  // Arrows and dots scroll the page to the card's point in the section.
+  // Dots scroll the page to the card's point in the section.
   const goTo = (index) => {
     const el = containerRef.current;
     if (!el) return;
@@ -281,27 +276,9 @@ export default function Services() {
                 ))}
               </div>
             </div>
-
-            {/* Arrows */}
-            <button
-              type="button"
-              onClick={() => goTo(active - 1)}
-              aria-label="Previous service"
-              className="absolute left-3 sm:left-8 lg:left-16 top-1/2 -translate-y-1/2 z-[200] w-11 h-11 sm:w-12 sm:h-12 rounded-full border border-white/15 bg-[#111113]/80 backdrop-blur text-white flex items-center justify-center hover:border-white/30 hover:bg-[#1a1a1d] active:scale-95 transition disabled:opacity-30 disabled:pointer-events-none"
-            >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
-            </button>
-            <button
-              type="button"
-              onClick={() => goTo(active + 1)}
-              aria-label="Next service"
-              className="absolute right-3 sm:right-8 lg:right-16 top-1/2 -translate-y-1/2 z-[200] w-11 h-11 sm:w-12 sm:h-12 rounded-full border border-white/15 bg-[#111113]/80 backdrop-blur text-white flex items-center justify-center hover:border-white/30 hover:bg-[#1a1a1d] active:scale-95 transition disabled:opacity-30 disabled:pointer-events-none"
-            >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6" /></svg>
-            </button>
           </div>
 
-          {/* Dots + credits */}
+          {/* Dots */}
           <div className="relative z-[200] mt-4 sm:mt-6 flex flex-col items-center gap-3">
             <div className="flex items-center gap-2">
               {servicesData.map((service, i) => (
@@ -317,19 +294,6 @@ export default function Services() {
                 />
               ))}
             </div>
-            <p className="px-4 text-center text-[10px] text-white/30">
-              Photos:{' '}
-              {PHOTO_CREDITS.map((c, i) => (
-                <React.Fragment key={c.url}>
-                  {i > 0 && ', '}
-                  <a href={c.url} target="_blank" rel="noopener noreferrer" className="hover:text-white/60 underline-offset-2 hover:underline">
-                    {c.by}
-                  </a>{' '}
-                  ({c.licence})
-                </React.Fragment>
-              ))}
-              , Wikimedia Commons
-            </p>
           </div>
         </div>
       </div>

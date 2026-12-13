@@ -28,11 +28,17 @@ export default function App() {
   const navigate = useNavigate();
   const isHome = location.pathname === '/';
 
+  // The intro plays once per browser session; reloads and return visits show the site at once
+  const introSeen = (() => {
+    try { return typeof window !== 'undefined' && window.sessionStorage.getItem('c2b-intro-seen') === '1'; } catch { return false; }
+  })();
+
   // Instant check for scroll position or hash on page load / refresh
   const isInitialScrolled = typeof window !== 'undefined' && (
     window.scrollY > 40 ||
     Boolean(window.location.hash) ||
-    !isHome
+    !isHome ||
+    introSeen
   );
 
   const [isLogoMoved, setIsLogoMoved] = useState(isInitialScrolled);
@@ -66,6 +72,23 @@ export default function App() {
       setIsNavLogoActive(true);
     }
   }, [isHome]);
+
+  // Remember that the intro has been shown in this session
+  useEffect(() => {
+    if (!isNavLogoActive) return;
+    try { window.sessionStorage.setItem('c2b-intro-seen', '1'); } catch { /* storage blocked */ }
+  }, [isNavLogoActive]);
+
+  // Safety net: on a slow connection the intro never holds the site back for more than ~2.5 s
+  useEffect(() => {
+    if (isLogoMoved) return;
+    const timer = setTimeout(() => {
+      setIsLogoMoved(true);
+      setIsBackgroundDisabled(true);
+      setIsNavLogoActive(true);
+    }, 2500);
+    return () => clearTimeout(timer);
+  }, [isLogoMoved]);
 
   // If user scrolls while intro is playing, immediately complete intro and dock to navbar
   useEffect(() => {
@@ -222,6 +245,7 @@ export default function App() {
                 <LightStreamBackground isVisible={isLogoMoved} />
 
                 {/* The Single Continuous Intro Logo Sequence (GPU-Composited: 0 Layout Shift, 0 CLS) */}
+                {!isNavLogoActive && (
                 <div
                   id="intro-sequence"
                   className={`fixed z-[60] pointer-events-none top-1/2 left-1/2 w-[95vw] sm:w-[88vw] md:w-[85vw] max-w-4xl ${isNavLogoActive ? 'opacity-0' : 'opacity-100'
@@ -246,6 +270,7 @@ export default function App() {
                     className="w-full aspect-video"
                   />
                 </div>
+                )}
 
                 {/* Global Navigation Header & Drawer */}
                 <Navbar
