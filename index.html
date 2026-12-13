@@ -213,6 +213,10 @@
       var introSeen = false; try { introSeen = sessionStorage.getItem('c2b-intro-seen') === '1'; } catch (e) {}
       if (location.pathname === '/' && !location.hash && !introSeen) {
         document.getElementById('root').innerHTML = '<div id="intro-splash" aria-hidden="true"><img src="/assets/images/logo-sequence/frame_000.webp" alt=""></div>';
+        // Start downloading the intro frames now, in parallel with the app's JavaScript (same frames LogoSequence plays)
+        var step = window.innerWidth < 640 ? 4 : 2; window.__introFrames = [];
+        for (var i = step; i < 93; i += step) { var im = new Image(); im.src = '/assets/images/logo-sequence/frame_' + ('00' + i).slice(-3) + '.webp'; window.__introFrames.push(im); }
+        var last = new Image(); last.src = '/assets/images/logo-sequence/frame_093.webp'; window.__introFrames.push(last);
       }
     </script>
     <script type="module" src="/src/main.jsx"></script>

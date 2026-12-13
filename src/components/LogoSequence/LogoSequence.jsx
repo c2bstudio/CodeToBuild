@@ -1,190 +1,198 @@
 import React, { useEffect, useRef, useState } from 'react';
 
 /**
- * LogoSequence: Frame-by-frame Animation Player
- * - Plays the full, uncropped 1920x1080 frames cleanly from frame 0 to frame 93
- * - When complete, fires onComplete()
- * - Freezes permanently on the final frame (frame 93)
+ * LogoSequence: frame-by-frame intro player.
+ * - Desktop plays every 2nd frame, mobile every 4th, so the intro keeps its length with a
+ *   half / quarter of the download.
+ * - Starts as soon as the frames still downloading will clearly arrive before playback needs them
+ *   (judged from the download speed so far), then plays each frame in order. If a frame is ever
+ *   missing it holds on the current one instead of skipping ahead, so the logo never jumps to the end.
+ * - index.html starts downloading the frames before the app's JavaScript has loaded.
+ * - On a slow connection (frames not in within START_WAIT ms) it does not play a stuttering
+ *   intro: it fires onSkip() so the site shows straight away.
+ * - Fires onStart() when playback begins and onComplete() on the final frame, then holds it.
  */
+const START_WAIT = 2000; // ms to wait for the whole set before skipping the intro
+
 export default function LogoSequence({
   totalFrames = 94,
   fps = 75,
   loop = false,
   autoPlay = true,
   className = '',
+  onStart,
+  onSkip,
   onComplete,
 }) {
   const canvasRef = useRef(null);
   const imagesRef = useRef([]);
-  const frameIndexRef = useRef(0);
   const [isLoaded, setIsLoaded] = useState(false);
   const onCompleteRef = useRef(onComplete);
+  const onStartRef = useRef(onStart);
+  const onSkipRef = useRef(onSkip);
   const isFinishedRef = useRef(false);
-  const lastDrawnImgRef = useRef(null);
 
-  // Keep latest onComplete in ref without re-triggering the animation loop
   useEffect(() => {
     onCompleteRef.current = onComplete;
-  }, [onComplete]);
+    onStartRef.current = onStart;
+    onSkipRef.current = onSkip;
+  }, [onComplete, onStart, onSkip]);
 
-  // Progressive frame buffering:
-  // Mobile (<640px) plays every 4th frame (~25 frames) and desktop every 2nd frame (~48 frames),
-  // so the intro keeps its length while downloading a quarter / half of the frames.
+  const getPlan = () => {
+    const isMobile = typeof window !== 'undefined' && window.innerWidth < 640;
+    const frameStep = isMobile ? 4 : 2;
+    const sequence = [];
+    for (let i = 0; i < totalFrames - 1; i += frameStep) sequence.push(i);
+    sequence.push(totalFrames - 1);
+    return { isMobile, frameStep, sequence };
+  };
+
+  // Load the frames this screen plays, in playback order; start once the rest will arrive in time
   useEffect(() => {
     let isCancelled = false;
     const images = new Array(totalFrames);
     imagesRef.current = images;
+    const { isMobile, sequence } = getPlan();
 
-    const isMobile = typeof window !== 'undefined' && window.innerWidth < 640;
-    const frameStep = isMobile ? 4 : 2;
-
-    const loadFrame = (i) => {
-      return new Promise((resolve) => {
-        const img = new Image();
-        const pad = String(i).padStart(3, '0');
-        img.src = `/assets/images/logo-sequence/frame_${pad}.webp`;
-        img.onload = () => {
-          if (!isCancelled) images[i] = img;
-          resolve();
-        };
-        img.onerror = () => resolve();
-      });
+    let loadedCount = 0;
+    let started = false;
+    const t0 = performance.now();
+    const playMs = (totalFrames / fps) * 1000;
+    const loadedFlags = new Array(sequence.length).fill(false);
+    const start = () => {
+      if (started || isCancelled) return;
+      started = true;
+      setIsLoaded(true);
     };
 
-    // Preload an initial buffer (first few frames + final frame) for instantaneous start
-    const INITIAL_BUFFER = isMobile ? Math.min(8, totalFrames) : Math.min(12, totalFrames);
-    const initialBatch = [];
-    for (let i = 0; i < INITIAL_BUFFER; i += frameStep) {
-      initialBatch.push(loadFrame(i));
-    }
-    // Always preload the final frame
-    initialBatch.push(loadFrame(totalFrames - 1));
+    const loadFrame = (i) =>
+      new Promise((resolve) => {
+        const img = new Image();
+        img.decoding = 'async';
+        img.src = `/assets/images/logo-sequence/frame_${String(i).padStart(3, '0')}.webp`;
+        const done = () => {
+          if (!isCancelled && img.naturalWidth) images[i] = img;
+          loadedCount += 1;
+          loadedFlags[sequence.indexOf(i)] = true;
+          if (loadedCount >= sequence.length) start();
+          else {
+            // Start early when the first frames are in and, at the speed seen so far, the rest
+            // will be here well before playback reaches them
+            let prefix = 0;
+            while (prefix < loadedFlags.length && loadedFlags[prefix]) prefix += 1;
+            const elapsed = Math.max(1, performance.now() - t0);
+            const eta = (sequence.length - loadedCount) * (elapsed / loadedCount);
+            if (prefix >= Math.min(6, sequence.length) && eta < playMs * 0.5) start();
+          }
+          resolve();
+        };
+        img.onload = () => {
+          // Decode ahead of time so drawing a frame never stalls the animation
+          if (img.decode) img.decode().then(done, done);
+          else done();
+        };
+        img.onerror = done;
+      });
 
-    Promise.all(initialBatch).then(() => {
-      if (isCancelled) return;
-      setIsLoaded(true);
+    let queueIdx = 0;
+    const loadNext = () => {
+      if (isCancelled || queueIdx >= sequence.length) return;
+      loadFrame(sequence[queueIdx++]).then(loadNext);
+    };
+    const concurrency = isMobile ? 4 : 6;
+    for (let c = 0; c < concurrency; c++) loadNext();
 
-      // Controlled concurrency queue: stream remaining frames in 3-4 parallel slots
-      const remainingFrames = [];
-      for (let i = INITIAL_BUFFER; i < totalFrames - 1; i += frameStep) {
-        remainingFrames.push(i);
-      }
-
-      let queueIdx = 0;
-      const loadNext = () => {
-        if (isCancelled || queueIdx >= remainingFrames.length) return;
-        const nextIdx = remainingFrames[queueIdx++];
-        loadFrame(nextIdx).then(loadNext);
-      };
-
-      const concurrency = isMobile ? 3 : 5;
-      for (let c = 0; c < concurrency; c++) {
-        loadNext();
-      }
-    });
+    // Slow connection: skip the intro rather than play it in stutters
+    const timer = setTimeout(() => {
+      if (started || isCancelled) return;
+      isCancelled = true;
+      if (onSkipRef.current) onSkipRef.current();
+    }, START_WAIT);
 
     return () => {
       isCancelled = true;
+      clearTimeout(timer);
       imagesRef.current = [];
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [totalFrames]);
 
-  // Animation frame loop - runs once and NEVER restarts once finished
+  // Playback: one frame per step, in order, never skipping
   useEffect(() => {
     if (!isLoaded || !autoPlay) return;
-
     const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas && canvas.getContext('2d');
     if (!ctx) return;
 
-    const isMobile = typeof window !== 'undefined' && window.innerWidth < 640;
-    const frameStep = isMobile ? 4 : 2;
-    const targetFps = isMobile ? 36 : fps / 2; // every 2nd frame on desktop at half the rate: same length, half the download
-    const frameInterval = 1000 / targetFps;
+    const { isMobile, sequence } = getPlan();
+    // Same total length as the original 94 frames at `fps`
+    const frameInterval = (totalFrames / fps) * 1000 / (sequence.length - 1);
 
     const drawFrame = (index) => {
-      // Find the requested image or the closest preceding loaded frame
-      let img = imagesRef.current[index];
-      if (!img || !img.complete) {
-        for (let k = index - 1; k >= 0; k--) {
-          if (imagesRef.current[k] && imagesRef.current[k].complete) {
-            img = imagesRef.current[k];
-            break;
-          }
-        }
-      }
-      if (!img || !img.complete) return;
-      if (lastDrawnImgRef.current === img) return; // Prevent redundant CPU canvas draw calls
-      lastDrawnImgRef.current = img;
-
-      const targetW = isMobile ? 640 : (img.naturalWidth || 1920);
-      const targetH = isMobile ? 360 : (img.naturalHeight || 1080);
-
+      const img = imagesRef.current[index];
+      if (!img) return false;
+      const targetW = isMobile ? 640 : img.naturalWidth;
+      const targetH = isMobile ? 360 : img.naturalHeight;
       if (canvas.width !== targetW || canvas.height !== targetH) {
         canvas.width = targetW;
         canvas.height = targetH;
       }
-
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      return true;
     };
 
-    // If animation already finished in this lifecycle, permanently hold final frame (frame 93, orange)
     if (isFinishedRef.current) {
       drawFrame(totalFrames - 1);
       return;
     }
 
-    let animId = 0;
-    let lastTime = performance.now();
+    let pos = 0;
+    drawFrame(sequence[0]);
+    if (onStartRef.current) onStartRef.current();
 
-    // Draw starting frame
-    drawFrame(frameIndexRef.current);
+    let animId = 0;
+    let acc = 0;
+    let last = performance.now();
 
     const render = (now) => {
       if (isFinishedRef.current) return;
+      acc += Math.min(now - last, 100);
+      last = now;
 
-      const delta = now - lastTime;
-      if (delta >= frameInterval) {
-        // Advance frames smoothly according to elapsed time
-        const steps = Math.max(1, Math.min(2, Math.floor(delta / frameInterval))) * frameStep;
-        lastTime = now - (delta % frameInterval);
-
-        const nextFrame = frameIndexRef.current + steps;
-        if (nextFrame >= totalFrames) {
+      if (acc >= frameInterval) {
+        const next = pos + 1;
+        if (next >= sequence.length) {
           if (loop) {
-            frameIndexRef.current = 0;
-            drawFrame(0);
-          } else {
-            // Freeze permanently on final frame (frame 93)
-            frameIndexRef.current = totalFrames - 1;
-            drawFrame(totalFrames - 1);
+            pos = 0;
+            drawFrame(sequence[0]);
+          }
+        } else if (imagesRef.current[sequence[next]]) {
+          // Advance exactly one frame; extra time carries over but never skips frames
+          pos = next;
+          drawFrame(sequence[pos]);
+          acc = Math.min(acc - frameInterval, frameInterval);
+          if (pos === sequence.length - 1 && !loop) {
             isFinishedRef.current = true;
-            if (onCompleteRef.current) {
-              onCompleteRef.current();
-            }
+            if (onCompleteRef.current) onCompleteRef.current();
             return;
           }
         } else {
-          frameIndexRef.current = nextFrame;
-          drawFrame(nextFrame);
+          // Next frame not here yet: hold this one and wait
+          acc = frameInterval;
         }
       }
-
       animId = requestAnimationFrame(render);
     };
 
     animId = requestAnimationFrame(render);
-
-    return () => {
-      cancelAnimationFrame(animId);
-    };
+    return () => cancelAnimationFrame(animId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isLoaded, autoPlay, fps, loop, totalFrames]);
 
   return (
     <div className={`relative flex items-center justify-center select-none pointer-events-none ${className}`}>
-      {/* The first frame shows at once (preloaded in index.html) while the rest of the frames load */}
+      {/* The first frame shows at once while the rest of the frames load */}
       {!isLoaded && (
         <img
           src="/assets/images/logo-sequence/frame_000.webp"
@@ -197,8 +205,8 @@ export default function LogoSequence({
       )}
       <canvas
         ref={canvasRef}
-        width={1920}
-        height={1080}
+        width={1280}
+        height={720}
         className="w-full h-full object-contain pointer-events-none"
         style={{ aspectRatio: '16/9', opacity: isLoaded ? 1 : 0 }}
       />

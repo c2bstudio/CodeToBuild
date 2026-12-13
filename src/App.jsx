@@ -79,16 +79,24 @@ export default function App() {
     try { window.sessionStorage.setItem('c2b-intro-seen', '1'); } catch { /* storage blocked */ }
   }, [isNavLogoActive]);
 
-  // Safety net: on a slow connection the intro never holds the site back for more than ~2.5 s
+  // Safety net for slow connections (LogoSequence also skips itself after 2 s without its frames):
+  // if the intro has not started playing within ~3 s, show the site without it. Once it is playing it is never cut short (a hard cap only guards a stalled download).
+  const [introStarted, setIntroStarted] = useState(false);
+  const handleSequenceStart = useCallback(() => setIntroStarted(true), []);
+  const handleSequenceSkip = useCallback(() => {
+    setIsLogoMoved(true);
+    setIsBackgroundDisabled(true);
+    setIsNavLogoActive(true);
+  }, []);
   useEffect(() => {
     if (isLogoMoved) return;
     const timer = setTimeout(() => {
       setIsLogoMoved(true);
       setIsBackgroundDisabled(true);
       setIsNavLogoActive(true);
-    }, 2500);
+    }, introStarted ? 6000 : 3000);
     return () => clearTimeout(timer);
-  }, [isLogoMoved]);
+  }, [isLogoMoved, introStarted]);
 
   // If user scrolls while intro is playing, immediately complete intro and dock to navbar
   useEffect(() => {
@@ -266,6 +274,8 @@ export default function App() {
                     fps={75}
                     loop={false}
                     autoPlay={true}
+                    onStart={handleSequenceStart}
+                    onSkip={handleSequenceSkip}
                     onComplete={handleSequenceComplete}
                     className="w-full aspect-video"
                   />
