@@ -402,7 +402,7 @@ export default function ServicesPage() {
               <div className="pt-2 flex flex-col gap-2 text-xs font-mono text-zinc-400">
                 <div className="flex items-center gap-2">
                   <Phone className="w-3.5 h-3.5 text-coral" />
-                  <span>Call / WhatsApp: +91 93619 06840</span>
+                  <span>Call / WhatsApp: +91 90424 69415</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Mail className="w-3.5 h-3.5 text-coral" />

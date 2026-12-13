@@ -148,7 +148,7 @@ We work in transparent weekly sprints with live staging links so you see continu
 You can connect directly with our founding team:
 * **Meeting**: 30-minute introductory strategy session (no sales pressure, pure value).
 * **Direct Email**: hello.c2bstudio@gmail.com
-* **Direct Call / WhatsApp**: +91 93619 06840
+* **Direct Call / WhatsApp**: +91 90424 69415
 
 Click below or leave your email right here and we'll reach out within 24 hours!`,
     isLeadPrompt: true,
