@@ -4,8 +4,10 @@ import React, { useEffect, useRef, useState } from 'react';
  * LogoSequence: frame-by-frame intro player.
  * - Desktop plays every 2nd frame, mobile every 4th, so the intro keeps its length with a
  *   half / quarter of the download.
- * - Waits until every frame is in, then plays each frame in order. If a frame is ever missing
- *   it holds on the current one instead of skipping ahead, so the logo never jumps to the end.
+ * - Starts as soon as the frames still downloading will clearly arrive before playback needs them
+ *   (judged from the download speed so far), then plays each frame in order. If a frame is ever
+ *   missing it holds on the current one instead of skipping ahead, so the logo never jumps to the end.
+ * - index.html starts downloading the frames before the app's JavaScript has loaded.
  * - On a slow connection (frames not in within START_WAIT ms) it does not play a stuttering
  *   intro: it fires onSkip() so the site shows straight away.
  * - Fires onStart() when playback begins and onComplete() on the final frame, then holds it.
@@ -45,7 +47,7 @@ export default function LogoSequence({
     return { isMobile, frameStep, sequence };
   };
 
-  // Load the frames this screen plays, in playback order; start once all are in or START_WAIT passes
+  // Load the frames this screen plays, in playback order; start once the rest will arrive in time
   useEffect(() => {
     let isCancelled = false;
     const images = new Array(totalFrames);
@@ -54,6 +56,9 @@ export default function LogoSequence({
 
     let loadedCount = 0;
     let started = false;
+    const t0 = performance.now();
+    const playMs = (totalFrames / fps) * 1000;
+    const loadedFlags = new Array(sequence.length).fill(false);
     const start = () => {
       if (started || isCancelled) return;
       started = true;
@@ -68,7 +73,17 @@ export default function LogoSequence({
         const done = () => {
           if (!isCancelled && img.naturalWidth) images[i] = img;
           loadedCount += 1;
+          loadedFlags[sequence.indexOf(i)] = true;
           if (loadedCount >= sequence.length) start();
+          else {
+            // Start early when the first frames are in and, at the speed seen so far, the rest
+            // will be here well before playback reaches them
+            let prefix = 0;
+            while (prefix < loadedFlags.length && loadedFlags[prefix]) prefix += 1;
+            const elapsed = Math.max(1, performance.now() - t0);
+            const eta = (sequence.length - loadedCount) * (elapsed / loadedCount);
+            if (prefix >= Math.min(6, sequence.length) && eta < playMs * 0.5) start();
+          }
           resolve();
         };
         img.onload = () => {
