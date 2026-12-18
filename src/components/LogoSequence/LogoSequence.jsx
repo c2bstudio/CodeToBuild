@@ -8,11 +8,13 @@ import React, { useEffect, useRef, useState } from 'react';
  *   (judged from the download speed so far), then plays each frame in order. If a frame is ever
  *   missing it holds on the current one instead of skipping ahead, so the logo never jumps to the end.
  * - index.html starts downloading the frames before the app's JavaScript has loaded.
- * - On a slow connection (frames not in within START_WAIT ms) it does not play a stuttering
- *   intro: it fires onSkip() so the site shows straight away.
+ * - On a slow connection it holds the first frame, and once START_WAIT ms have passed it starts
+ *   with the frames it has, still in order, pausing on a frame until the next one arrives.
+ *   Only if no frame at all has arrived by GIVE_UP ms does it fire onSkip().
  * - Fires onStart() when playback begins and onComplete() on the final frame, then holds it.
  */
-const START_WAIT = 2000; // ms to wait for the whole set before skipping the intro
+const START_WAIT = 3500; // ms to wait for the set before playing in order with what has arrived
+const GIVE_UP = 10000; // ms with no frames at all before the site is shown without the intro
 
 export default function LogoSequence({
   totalFrames = 94,
@@ -102,16 +104,28 @@ export default function LogoSequence({
     const concurrency = isMobile ? 4 : 6;
     for (let c = 0; c < concurrency; c++) loadNext();
 
-    // Slow connection: skip the intro rather than play it in stutters
-    const timer = setTimeout(() => {
+    // Slow connection: after START_WAIT play in order with the frames that are in (playback holds
+    // on a frame until the next arrives); keep checking until the first frames are here
+    const hasStart = () => loadedFlags[0] && loadedFlags[1];
+    let waitTimer = 0;
+    const tryStart = () => {
+      if (started || isCancelled) return;
+      if (hasStart()) start();
+      else waitTimer = setTimeout(tryStart, 250);
+    };
+    const timer = setTimeout(tryStart, START_WAIT);
+    // Nothing at all after GIVE_UP: show the site without the intro
+    const giveUpTimer = setTimeout(() => {
       if (started || isCancelled) return;
       isCancelled = true;
       if (onSkipRef.current) onSkipRef.current();
-    }, START_WAIT);
+    }, GIVE_UP);
 
     return () => {
       isCancelled = true;
       clearTimeout(timer);
+      clearTimeout(waitTimer);
+      clearTimeout(giveUpTimer);
       imagesRef.current = [];
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps

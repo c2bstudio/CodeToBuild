@@ -61,6 +61,11 @@ function ScheduleMeetingButton() {
 }
 
 export default function Hero({ isVisible = true }) {
+  // Sequential entrance: text element `step` rises in step * 130 ms after the intro hands over
+  const R = (step, classes) => ({
+    className: `${classes} ${isVisible ? 'hero-rise' : 'hero-wait'}`,
+    style: { '--rise-delay': `${step * 130}ms` },
+  });
   return (
     <section
       id="home"
@@ -95,16 +100,16 @@ export default function Hero({ isVisible = true }) {
         {/* Top: Intro + Headline */}
         <div className="w-full flex flex-col pt-1">
           {/* Added 5px top padding for mobile */}
-          <p className="text-sm sm:text-base text-white/80 font-normal leading-relaxed max-w-xl pt-[5px] sm:pt-0 mb-2 xs:mb-2.5 font-sans select-none pointer-events-auto">
+          <p {...R(0, 'text-sm sm:text-base text-white/80 font-normal leading-relaxed max-w-xl pt-[5px] sm:pt-0 mb-2 xs:mb-2.5 font-sans select-none pointer-events-auto')}>
             We transform ideas into powerful digital experiences that help<br className="hidden sm:inline" />
             {' '}brands stand out, scale faster, and move forward.
           </p>
 
           {/* Medium weight: a lighter, refined headline */}
           <h1 className="text-[39px] xs:text-[43px] sm:text-5xl font-medium text-white tracking-[-0.035em] uppercase leading-[1.03] font-sans select-none pointer-events-auto">
-            <span className="whitespace-nowrap">YOU THINK IT<span className="text-coral">/ .</span></span><br />
-            <span className="whitespace-nowrap">WE MAKE IT</span><br />
-            <span className="whitespace-nowrap">REAL<span className="text-coral">// .</span></span>
+            <span {...R(1, 'inline-block whitespace-nowrap')}>YOU THINK IT<span className="text-coral">/ .</span></span><br />
+            <span {...R(2, 'inline-block whitespace-nowrap')}>WE MAKE IT</span><br />
+            <span {...R(3, 'inline-block whitespace-nowrap')}>REAL<span className="text-coral">// .</span></span>
           </h1>
         </div>
 
@@ -112,7 +117,7 @@ export default function Hero({ isVisible = true }) {
         <div className="w-full flex flex-col pb-1 -translate-y-2 xs:-translate-y-2.5 pointer-events-auto">
           {/* 3-line text moved upwards by 20px on mobile */}
           <div className="w-full flex justify-end -translate-y-[28px] mb-[20px]">
-            <p className="text-xs xs:text-[13px] sm:text-sm font-semibold tracking-tight text-white/90 text-right leading-snug">
+            <p {...R(7, 'text-xs xs:text-[13px] sm:text-sm font-semibold tracking-tight text-white/90 text-right leading-snug')}>
               Websites, AI products<br />
               and systems build for<br />
               clarity, scale and impact
@@ -121,11 +126,11 @@ export default function Hero({ isVisible = true }) {
 
           {/* Horizontal Action Buttons on Mobile: strictly horizontally aligned (flex-nowrap) */}
           <div className="w-full flex flex-row flex-nowrap items-center gap-2 xs:gap-2.5 sm:gap-4 -translate-y-[15px]">
-            <StartProjectButton />
-            <ScheduleMeetingButton />
+            <span {...R(5, 'inline-flex')}><StartProjectButton /></span>
+            <span {...R(6, 'inline-flex')}><ScheduleMeetingButton /></span>
           </div>
 
-          <div className="w-full flex items-center justify-between pt-1.5 border-t border-white/15">
+          <div {...R(8, 'w-full flex items-center justify-between pt-1.5 border-t border-white/15')}>
             <a href="#about" className="group flex items-center gap-2 text-xs sm:text-sm font-medium text-white/70 hover:text-white transition-colors cursor-pointer select-none">
               <span>Scroll to explore</span>
               <svg className="w-3.5 h-3.5 text-coral animate-bounce" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -145,22 +150,22 @@ export default function Hero({ isVisible = true }) {
         <div className="max-w-3xl flex flex-col justify-center">
 
           {/* Top Subtitle Description */}
-          <p className="text-base md:text-lg text-white/80 font-normal leading-relaxed max-w-xl mb-7 font-sans pointer-events-auto select-none">
+          <p {...R(0, 'text-base md:text-lg text-white/80 font-normal leading-relaxed max-w-xl mb-7 font-sans pointer-events-auto select-none')}>
             We transform ideas into powerful digital experiences that help<br className="hidden sm:inline" />
             {' '}brands stand out, scale faster, and move forward.
           </p>
 
           {/* Monumental headline, semibold for a lighter stroke */}
           <h1 className="text-6xl lg:text-[74px] xl:text-[84px] font-semibold text-white tracking-[-0.035em] uppercase leading-[0.95] font-sans select-none">
-            <span className="whitespace-nowrap">YOU THINK IT<span className="text-coral">/ .</span></span><br />
-            <span className="whitespace-nowrap">WE MAKE IT</span><br />
-            <span className="whitespace-nowrap">REAL<span className="text-coral">// .</span></span>
+            <span {...R(1, 'inline-block whitespace-nowrap')}>YOU THINK IT<span className="text-coral">/ .</span></span><br />
+            <span {...R(2, 'inline-block whitespace-nowrap')}>WE MAKE IT</span><br />
+            <span {...R(3, 'inline-block whitespace-nowrap')}>REAL<span className="text-coral">// .</span></span>
           </h1>
 
           {/* Action Buttons */}
           <div className="mt-8 mb-4 flex flex-row items-center gap-4 pointer-events-auto">
-            <StartProjectButton />
-            <ScheduleMeetingButton />
+            <span {...R(5, 'inline-flex')}><StartProjectButton /></span>
+            <span {...R(6, 'inline-flex')}><ScheduleMeetingButton /></span>
           </div>
 
         </div>
@@ -170,14 +175,14 @@ export default function Hero({ isVisible = true }) {
       <div className="hidden lg:block w-full max-w-7xl mx-auto relative z-10 pt-2 pb-2 flex-shrink-0 pointer-events-auto">
         {/* New text content: 3 lines, moved slightly up on desktop */}
         <div className="w-full flex justify-end pb-3 -translate-y-4 lg:-translate-y-6">
-          <p className="text-sm lg:text-[15px] font-semibold tracking-tight text-white/90 text-right leading-snug">
+          <p {...R(7, 'text-sm lg:text-[15px] font-semibold tracking-tight text-white/90 text-right leading-snug')}>
             Websites, AI products<br />
             and systems build for<br />
             clarity, scale and impact
           </p>
         </div>
 
-        <div className="flex items-center justify-between pt-2 border-t border-white/15">
+        <div {...R(8, 'flex items-center justify-between pt-2 border-t border-white/15')}>
           <a href="#about" className="group flex items-center gap-2 text-xs sm:text-sm font-medium text-white/70 hover:text-white transition-colors cursor-pointer select-none">
             <span>Scroll to explore</span>
             <svg className="w-3.5 h-3.5 text-coral animate-bounce transition-transform group-hover:translate-y-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">

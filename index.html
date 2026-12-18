@@ -209,9 +209,8 @@
   <body class="bg-[#0B0B0B] text-[#111111] antialiased selection:bg-coral selection:text-white">
     <div id="root"></div>
     <script>
-      // Homepage only, first visit of the session, at the top: draw the intro logo's first frame at once; React replaces #root's content when it starts
-      var introSeen = false; try { introSeen = sessionStorage.getItem('c2b-intro-seen') === '1'; } catch (e) {}
-      if (location.pathname === '/' && !location.hash && !introSeen) {
+      // Homepage only, at the top: draw the intro logo's first frame at once; React replaces #root's content when it starts
+      if (location.pathname === '/' && !location.hash) {
         document.getElementById('root').innerHTML = '<div id="intro-splash" aria-hidden="true"><img src="/assets/images/logo-sequence/frame_000.webp" alt=""></div>';
         // Start downloading the intro frames now, in parallel with the app's JavaScript (same frames LogoSequence plays)
         var step = window.innerWidth < 640 ? 4 : 2; window.__introFrames = [];
