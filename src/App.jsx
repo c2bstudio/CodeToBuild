@@ -28,17 +28,11 @@ export default function App() {
   const navigate = useNavigate();
   const isHome = location.pathname === '/';
 
-  // The intro plays once per browser session; reloads and return visits show the site at once
-  const introSeen = (() => {
-    try { return typeof window !== 'undefined' && window.sessionStorage.getItem('c2b-intro-seen') === '1'; } catch { return false; }
-  })();
-
   // Instant check for scroll position or hash on page load / refresh
   const isInitialScrolled = typeof window !== 'undefined' && (
     window.scrollY > 40 ||
     Boolean(window.location.hash) ||
-    !isHome ||
-    introSeen
+    !isHome
   );
 
   const [isLogoMoved, setIsLogoMoved] = useState(isInitialScrolled);
@@ -73,14 +67,8 @@ export default function App() {
     }
   }, [isHome]);
 
-  // Remember that the intro has been shown in this session
-  useEffect(() => {
-    if (!isNavLogoActive) return;
-    try { window.sessionStorage.setItem('c2b-intro-seen', '1'); } catch { /* storage blocked */ }
-  }, [isNavLogoActive]);
-
-  // Safety net for slow connections (LogoSequence also skips itself after 2 s without its frames):
-  // if the intro has not started playing within ~3 s, show the site without it. Once it is playing it is never cut short (a hard cap only guards a stalled download).
+  // Safety net only for a download that never arrives (LogoSequence waits for its frames and plays
+  // them in order): if the intro has not started within 12 s, or stalls for 15 s once playing, show the site.
   const [introStarted, setIntroStarted] = useState(false);
   const handleSequenceStart = useCallback(() => setIntroStarted(true), []);
   const handleSequenceSkip = useCallback(() => {
@@ -94,7 +82,7 @@ export default function App() {
       setIsLogoMoved(true);
       setIsBackgroundDisabled(true);
       setIsNavLogoActive(true);
-    }, introStarted ? 6000 : 3000);
+    }, introStarted ? 15000 : 12000);
     return () => clearTimeout(timer);
   }, [isLogoMoved, introStarted]);
 
