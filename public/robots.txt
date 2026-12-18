@@ -26,5 +26,5 @@ Allow: /
 User-agent: Applebot-Extended
 Allow: /
 
-Sitemap: https://code-to-build-dun.vercel.app/sitemap.xml
-# AI-readable context: https://code-to-build-dun.vercel.app/llms.txt
+Sitemap: https://c2bstudio.in/sitemap.xml
+# AI-readable context: https://c2bstudio.in/llms.txt

@@ -157,7 +157,7 @@ export default function App() {
         }, 300);
       } else {
         scrollToSection(targetId, true);
-        // Completely hash-free! Keep the address bar clean (e.g. "code-to-build-dun.vercel.app/")
+        // Completely hash-free! Keep the address bar clean (e.g. "c2bstudio.in/")
         if (window.history.replaceState) {
           window.history.replaceState(null, '', window.location.pathname);
         }
