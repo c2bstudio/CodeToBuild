@@ -10,7 +10,7 @@
 
 const SHEET_NAME = 'Leads';
 const STUDIO_NAME = 'C2B Studio (Code2Build)';
-const STUDIO_URL = 'https://code-to-build-dun.vercel.app';
+const STUDIO_URL = 'https://c2bstudio.in';
 const CALL_DURATION_MIN = 30;
 
 // Email sender details. A clear sender name and a working reply-to address help the

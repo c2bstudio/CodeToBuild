@@ -2,7 +2,7 @@
 
 C2B Studio (Code2Build) is a creative software and digital innovation studio that designs, engineers, and scales production software for startups and growing enterprises.
 
-- **Official URL:** https://code-to-build-dun.vercel.app/
+- **Official URL:** https://c2bstudio.in/
 - **Contact Email:** hello.c2bstudio@gmail.com
 - **Phone / WhatsApp:** +91 90424 69415
 - **Source Code & IP:** 100% ownership transferred to clients upon delivery.
