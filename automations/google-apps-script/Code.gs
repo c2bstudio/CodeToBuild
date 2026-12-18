@@ -469,10 +469,19 @@ function sendFromAddress() {
   if (!FROM_ADDRESS) return '';
   try {
     const wanted = FROM_ADDRESS.toLowerCase();
-    return GmailApp.getAliases().some(function (a) { return a.toLowerCase() === wanted; }) ? FROM_ADDRESS : '';
+    if (GmailApp.getAliases().some(function (a) { return a.toLowerCase() === wanted; })) return FROM_ADDRESS;
+    console.warn('FROM_ADDRESS ' + FROM_ADDRESS + ' is not a Gmail "Send mail as" address yet; sending from Gmail.');
+    return '';
   } catch (e) {
+    console.warn('Could not check Gmail send-as addresses (' + e + '); sending from Gmail.');
     return '';
   }
+}
+
+// Run this from the editor to see which address the lead emails will come from
+function checkSendAs() {
+  Logger.log('Gmail send-as addresses: ' + JSON.stringify(GmailApp.getAliases()));
+  Logger.log('Lead emails will be sent from: ' + (sendFromAddress() || 'Gmail (' + Session.getEffectiveUser().getEmail() + ')'));
 }
 
 function sendInstantAutoReply(email, rawName, rawService, rawTimeline, rawScheduledSlot, rawMeetLink) {
