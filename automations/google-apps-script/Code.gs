@@ -18,6 +18,13 @@ const CALL_DURATION_MIN = 30;
 const SENDER_NAME = 'C2B Studio';
 const REPLY_TO = 'hello.c2bstudio@gmail.com';
 
+// Send the replies from your own domain (e.g. 'hello@c2bstudio.in') instead of Gmail.
+// Mail from a domain with its own SPF/DKIM lands in the inbox far more often than automated
+// mail from a @gmail.com address. It works once this address is added in Gmail under
+// Settings -> Accounts and Import -> "Send mail as" (through Hostinger's SMTP). Until then,
+// or if it is left empty, replies go out from this Gmail account as before.
+const FROM_ADDRESS = 'hello@c2bstudio.in';
+
 // Where new-lead alerts go. The script sends them from this account to itself, so they
 // always arrive (mail to yourself is never filtered as spam).
 const LEAD_ALERT_TO = 'hello.c2bstudio@gmail.com';
@@ -437,6 +444,16 @@ function sendLeadEmail(to, subject, htmlBody) {
     .replace(/\n{3,}/g, '\n\n')
     .trim();
 
+  const from = sendFromAddress();
+  if (from) {
+    GmailApp.sendEmail(to, subject, text, {
+      from: from,
+      htmlBody: htmlBody,
+      name: SENDER_NAME,
+      replyTo: from,
+    });
+    return;
+  }
   MailApp.sendEmail({
     to: to,
     subject: subject,
@@ -445,6 +462,17 @@ function sendLeadEmail(to, subject, htmlBody) {
     name: SENDER_NAME,
     replyTo: REPLY_TO,
   });
+}
+
+// FROM_ADDRESS, if Gmail lists it as a "Send mail as" address; otherwise '' (send as Gmail)
+function sendFromAddress() {
+  if (!FROM_ADDRESS) return '';
+  try {
+    const wanted = FROM_ADDRESS.toLowerCase();
+    return GmailApp.getAliases().some(function (a) { return a.toLowerCase() === wanted; }) ? FROM_ADDRESS : '';
+  } catch (e) {
+    return '';
+  }
 }
 
 function sendInstantAutoReply(email, rawName, rawService, rawTimeline, rawScheduledSlot, rawMeetLink) {
