@@ -406,7 +406,7 @@ export default function ServicesPage() {
                 </div>
                 <div className="flex items-center gap-2">
                   <Mail className="w-3.5 h-3.5 text-coral" />
-                  <span>Email: hello.c2bstudio@gmail.com</span>
+                  <span>Email: hello@c2bstudio.in</span>
                 </div>
               </div>
             </div>

@@ -5,7 +5,7 @@
 ## Core Identity
 - **Studio Name:** C2B Studio (Code2Build)
 - **Website:** https://c2bstudio.in/
-- **Email:** hello.c2bstudio@gmail.com
+- **Email:** hello@c2bstudio.in
 - **Phone / WhatsApp:** +91 90424 69415
 - **Tagline:** You think it. We make it real.
 

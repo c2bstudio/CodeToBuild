@@ -186,7 +186,7 @@ export async function dispatchLead(rawPayload) {
       ok: false,
       code: 'BOOKING_FAILED',
       message:
-        "We couldn't confirm this booking. Please try again, or email hello.c2bstudio@gmail.com and we'll schedule it manually.",
+        "We couldn't confirm this booking. Please try again, or email hello@c2bstudio.in and we'll schedule it manually.",
     };
 
     let res;
