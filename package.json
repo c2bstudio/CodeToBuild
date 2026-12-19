@@ -10,9 +10,11 @@
     "docs:pdf": "node docs/pdf/build.mjs"
   },
   "dependencies": {
+    "@vercel/functions": "^4.0.5",
     "clsx": "^2.1.1",
     "framer-motion": "^14.14.0",
     "lucide-react": "^1.16.0",
+    "nodemailer": "^10.6.8",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-router-dom": "^7.18.6",
