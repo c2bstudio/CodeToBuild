@@ -245,11 +245,11 @@ export default function Footer() {
                 </p>
                 <h4 className="text-white font-medium text-sm sm:text-base pt-2">Data Security &amp; Storage</h4>
                 <p>
-                  All inquiries submitted across our platform are transmitted over encrypted TLS channels directly to our secure inbox (<a href="mailto:hello.c2bstudio@gmail.com" className="text-coral underline">hello.c2bstudio@gmail.com</a>).
+                  All inquiries submitted across our platform are transmitted over encrypted TLS channels directly to our secure inbox (<a href="mailto:hello@c2bstudio.in" className="text-coral underline">hello@c2bstudio.in</a>).
                 </p>
                 <h4 className="text-white font-medium text-sm sm:text-base pt-2">Contact Us</h4>
                 <p>
-                  If you have questions regarding this Privacy Policy, reach out directly at <strong className="text-white">hello.c2bstudio@gmail.com</strong> or via phone/WhatsApp at <strong className="text-white">+91 90424 69415</strong>.
+                  If you have questions regarding this Privacy Policy, reach out directly at <strong className="text-white">hello@c2bstudio.in</strong> or via phone/WhatsApp at <strong className="text-white">+91 90424 69415</strong>.
                 </p>
               </div>
             ) : (

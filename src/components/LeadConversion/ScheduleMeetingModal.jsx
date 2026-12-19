@@ -114,6 +114,16 @@ export default function ScheduleMeetingModal() {
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  // Which step the booking is on while the server works, so the wait never looks stuck
+  const [submitStep, setSubmitStep] = useState(0);
+  useEffect(() => {
+    if (!isSubmitting) {
+      setSubmitStep(0);
+      return undefined;
+    }
+    const timers = [setTimeout(() => setSubmitStep(1), 1500), setTimeout(() => setSubmitStep(2), 3500)];
+    return () => timers.forEach(clearTimeout);
+  }, [isSubmitting]);
   const [confirmed, setConfirmed] = useState(false);
   const [meetLink, setMeetLink] = useState('');
   const [slotError, setSlotError] = useState('');
@@ -225,7 +235,7 @@ export default function ScheduleMeetingModal() {
     if (!result?.ok) {
       setSlotError(
         result?.message ||
-        "We couldn't confirm this booking. Please try again, or email hello.c2bstudio@gmail.com."
+        "We couldn't confirm this booking. Please try again, or email hello@c2bstudio.in."
       );
       return;
     }
@@ -249,7 +259,7 @@ export default function ScheduleMeetingModal() {
       `DTSTART:${startCompact}`,
       `DTEND:${endCompact}`,
       `SUMMARY:C2B Studio Discovery Call (${topic})`,
-      `DESCRIPTION:30-minute Google Meet strategy & architecture call with C2B Studio. ${meetLink ? 'Join: ' + meetLink : ''} Contact: hello.c2bstudio@gmail.com`,
+      `DESCRIPTION:30-minute Google Meet strategy & architecture call with C2B Studio. ${meetLink ? 'Join: ' + meetLink : ''} Contact: hello@c2bstudio.in`,
       `LOCATION:${locationLine}`,
       'END:VEVENT',
       'END:VCALENDAR',
@@ -271,7 +281,7 @@ export default function ScheduleMeetingModal() {
       action: 'TEMPLATE',
       text: `C2B Studio Discovery Call — ${topic}`,
       dates: `${startCompact}/${endCompact}`,
-      details: `30-minute Google Meet strategy call with C2B Studio (hello.c2bstudio@gmail.com).${meetLink ? '\nGoogle Meet: ' + meetLink : ''}`,
+      details: `30-minute Google Meet strategy call with C2B Studio (hello@c2bstudio.in).${meetLink ? '\nGoogle Meet: ' + meetLink : ''}`,
       location: meetLink || 'Google Meet',
     });
     return `https://calendar.google.com/calendar/render?${params.toString()}`;
@@ -489,12 +499,15 @@ export default function ScheduleMeetingModal() {
               >
                 <span>
                   {isSubmitting
-                    ? 'Confirming Slot...'
+                    ? ['Reserving your slot…', 'Creating your Google Meet link…', 'Almost done…'][submitStep]
                     : selectedDate && selectedSlot
                       ? `Confirm · ${formattedDate}, ${selectedSlot}`
                       : 'Select a Time Slot First'}
                 </span>
                 {!isSubmitting && <ArrowRight className="w-4 h-4" />}
+                {isSubmitting && (
+                  <span className="w-4 h-4 rounded-full border-2 border-white/40 border-t-white animate-spin" aria-hidden="true" />
+                )}
               </button>
             </form>
           </div>

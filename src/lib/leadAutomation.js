@@ -186,7 +186,7 @@ export async function dispatchLead(rawPayload) {
       ok: false,
       code: 'BOOKING_FAILED',
       message:
-        "We couldn't confirm this booking. Please try again, or email hello.c2bstudio@gmail.com and we'll schedule it manually.",
+        "We couldn't confirm this booking. Please try again, or email hello@c2bstudio.in and we'll schedule it manually.",
     };
 
     let res;
@@ -194,7 +194,9 @@ export async function dispatchLead(rawPayload) {
       res = await fetch(webhookUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(leadPayload),
+        // Ask the server to answer as soon as the slot and Meet link are saved;
+        // the emails follow in the "notify" request below
+        body: JSON.stringify({ ...leadPayload, deferEmails: true }),
       });
     } catch {
       return bookingFailed;
@@ -217,6 +219,25 @@ export async function dispatchLead(rawPayload) {
     }
 
     webhookResult = data;
+
+    // Send the booking's emails now, without making the visitor wait for them.
+    // keepalive lets the request finish even if the visitor closes the page.
+    // If it fails while the page is still open, try once more; the Apps Script sends any
+    // emails still held after a few minutes anyway, so this only makes them arrive sooner.
+    if (data.notifyId) {
+      const notify = () =>
+        fetch(webhookUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          keepalive: true,
+          body: JSON.stringify({ action: 'notify', notifyId: data.notifyId }),
+        }).then((r) => {
+          if (!r.ok) throw new Error(`notify ${r.status}`);
+        });
+      notify().catch(() => {
+        setTimeout(() => notify().catch(() => null), 3000);
+      });
+    }
 
     // Fire Web3Forms in background so confirmation appears immediately once slot is reserved
     sendWeb3Forms(webhookResult.meetLink || '');

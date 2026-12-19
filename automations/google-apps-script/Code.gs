@@ -18,6 +18,13 @@ const CALL_DURATION_MIN = 30;
 const SENDER_NAME = 'C2B Studio';
 const REPLY_TO = 'hello.c2bstudio@gmail.com';
 
+// Send the replies from your own domain (e.g. 'hello@c2bstudio.in') instead of Gmail.
+// Mail from a domain with its own SPF/DKIM lands in the inbox far more often than automated
+// mail from a @gmail.com address. It works once this address is added in Gmail under
+// Settings -> Accounts and Import -> "Send mail as" (through Hostinger's SMTP). Until then,
+// or if it is left empty, replies go out from this Gmail account as before.
+const FROM_ADDRESS = 'hello@c2bstudio.in';
+
 // Where new-lead alerts go. The script sends them from this account to itself, so they
 // always arrive (mail to yourself is never filtered as spam).
 const LEAD_ALERT_TO = 'hello.c2bstudio@gmail.com';
@@ -265,6 +272,7 @@ function createCalendarMeetEvent(name, email, topic, startIso) {
  * GET endpoint: returns ONLY anonymous booked ISO timestamps for dynamic slot disabling.
  */
 function doGet() {
+  flushStalePendingEmails();
   try {
     const bookedSlots = getBookedStartIsos();
     return ContentService.createTextOutput(
@@ -281,21 +289,31 @@ function doGet() {
  * POST endpoint: called by Vercel's /api/lead-webhook
  */
 function doPost(e) {
+  const raw = (e && e.postData && e.postData.contents) || '{}';
+  if (raw.length > 20000) {
+    return jsonOut({ ok: false, error: 'Payload too large' });
+  }
+  let body;
+  try {
+    body = JSON.parse(raw);
+  } catch (_err) {
+    return jsonOut({ ok: false, error: 'Invalid JSON' });
+  }
+
+  // Fail closed: without a configured secret, nobody can trigger emails/invites.
+  const secret = getWebhookSecret();
+  if (!secret || body.secret !== secret) {
+    return jsonOut({ ok: false, error: 'Unauthorized' });
+  }
+
+  // Second step of a booking: send the emails the booking deferred (no booking lock needed)
+  if (body.action === 'notify') {
+    return jsonOut(sendPendingEmails(String(body.notifyId || '')));
+  }
+
   const lock = LockService.getScriptLock();
   try {
     lock.waitLock(10000);
-
-    const raw = (e && e.postData && e.postData.contents) || '{}';
-    if (raw.length > 20000) {
-      return jsonOut({ ok: false, error: 'Payload too large' });
-    }
-    const body = JSON.parse(raw);
-
-    // Fail closed: without a configured secret, nobody can trigger emails/invites.
-    const secret = getWebhookSecret();
-    if (!secret || body.secret !== secret) {
-      return jsonOut({ ok: false, error: 'Unauthorized' });
-    }
 
     const email = clean(body.email, 254).toLowerCase();
     if (!isValidEmail(email)) {
@@ -377,30 +395,17 @@ function doPost(e) {
       message,
     };
 
-    // 3. Send instant client auto-reply or automated PageSpeed audit.
-    // The lead is already saved, so a mail error (e.g. the daily sending limit) must not
-    // report the whole submission as failed: the visitor would retry and add a duplicate row.
-    try {
-      if (websiteUrl) {
-        runAndEmailSiteAudit(email, name, websiteUrl);
-      } else {
-        sendInstantAutoReply(email, name, service, timeline, scheduledSlot, meetLink);
-      }
-      lead.autoReply = 'sent';
-    } catch (mailErr) {
-      console.error('auto-reply failed', mailErr);
-      lead.autoReply = 'FAILED: ' + String(mailErr && mailErr.message ? mailErr.message : mailErr).slice(0, 200);
+    // 3. A booking that asks for it gets its answer now: the slot and Meet link are saved, so
+    // the visitor sees the confirmation at once. The website then sends a second request
+    // ("notify") for the emails. If that never arrives, flushStalePendingEmails sends them.
+    if (scheduledStartIso && !websiteUrl && body.deferEmails === true) {
+      lead.email = email;
+      const notifyId = savePendingEmails(lead, { email, name, service, timeline, scheduledSlot, meetLink });
+      return jsonOut({ ok: true, status: 'processed', meetLink: meetLink, notifyId: notifyId });
     }
 
-    // 4. New-lead alert to the studio inbox
-    try {
-      sendLeadAlert(lead);
-    } catch (alertErr) {
-      console.error('lead alert failed', alertErr);
-    }
-
-    // 5. Optional Telegram instant alert
-    sendTelegramAlert(lead);
+    // 4. Emails now (forms, audits, and bookings from an older website version)
+    sendLeadEmails(lead, { email, name, service, timeline, scheduledSlot, meetLink, websiteUrl });
 
     return jsonOut({ ok: true, status: 'processed', meetLink: meetLink });
   } catch (err) {
@@ -410,6 +415,93 @@ function doPost(e) {
     try {
       lock.releaseLock();
     } catch (_err) {}
+  }
+}
+
+/**
+ * Sends the emails for one lead: the auto-reply (or the site audit), the studio alert and the
+ * optional Telegram alert. The lead is already saved, so a mail error (e.g. the daily sending
+ * limit) must not report the submission as failed: the visitor would retry and add a duplicate.
+ */
+function sendLeadEmails(lead, args) {
+  try {
+    if (args.websiteUrl) {
+      runAndEmailSiteAudit(args.email, args.name, args.websiteUrl);
+    } else {
+      sendInstantAutoReply(args.email, args.name, args.service, args.timeline, args.scheduledSlot, args.meetLink);
+    }
+    lead.autoReply = 'sent';
+  } catch (mailErr) {
+    console.error('auto-reply failed', mailErr);
+    lead.autoReply = 'FAILED: ' + String(mailErr && mailErr.message ? mailErr.message : mailErr).slice(0, 200);
+  }
+
+  try {
+    sendLeadAlert(lead);
+  } catch (alertErr) {
+    console.error('lead alert failed', alertErr);
+  }
+
+  sendTelegramAlert(lead);
+}
+
+const PENDING_PREFIX = 'pendingEmails:';
+const PENDING_STALE_MS = 3 * 60 * 1000;
+
+// Keeps a booking's emails until the website's "notify" request asks for them
+function savePendingEmails(lead, args) {
+  const id = Utilities.getUuid();
+  PropertiesService.getScriptProperties().setProperty(
+    PENDING_PREFIX + id,
+    JSON.stringify({ lead: lead, args: args, at: Date.now() })
+  );
+  return id;
+}
+
+// Takes a pending entry out of storage (once only) and returns it, or null
+function takePendingEmails(id) {
+  const lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(20000);
+    const props = PropertiesService.getScriptProperties();
+    const raw = props.getProperty(PENDING_PREFIX + id);
+    if (!raw) return null;
+    props.deleteProperty(PENDING_PREFIX + id);
+    return JSON.parse(raw);
+  } catch (err) {
+    console.error('could not read pending emails', err);
+    return null;
+  } finally {
+    try {
+      lock.releaseLock();
+    } catch (_err) {}
+  }
+}
+
+function sendPendingEmails(id) {
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return { ok: false, error: 'Invalid notifyId' };
+  const pending = takePendingEmails(id);
+  if (!pending) return { ok: true, status: 'already-sent' };
+  sendLeadEmails(pending.lead, pending.args);
+  return { ok: true, status: 'sent' };
+}
+
+// Safety net: sends any booking emails whose "notify" request never came (e.g. the visitor
+// closed the tab at once). Runs from doGet and from the follow-up trigger.
+function flushStalePendingEmails() {
+  try {
+    const all = PropertiesService.getScriptProperties().getProperties();
+    Object.keys(all).forEach(function (key) {
+      if (key.indexOf(PENDING_PREFIX) !== 0) return;
+      let at = 0;
+      try {
+        at = JSON.parse(all[key]).at || 0;
+      } catch (_err) {}
+      if (Date.now() - at < PENDING_STALE_MS) return;
+      sendPendingEmails(key.slice(PENDING_PREFIX.length));
+    });
+  } catch (err) {
+    console.error('flushStalePendingEmails failed', err);
   }
 }
 
@@ -437,6 +529,16 @@ function sendLeadEmail(to, subject, htmlBody) {
     .replace(/\n{3,}/g, '\n\n')
     .trim();
 
+  const from = sendFromAddress();
+  if (from) {
+    GmailApp.sendEmail(to, subject, text, {
+      from: from,
+      htmlBody: htmlBody,
+      name: SENDER_NAME,
+      replyTo: from,
+    });
+    return;
+  }
   MailApp.sendEmail({
     to: to,
     subject: subject,
@@ -445,6 +547,32 @@ function sendLeadEmail(to, subject, htmlBody) {
     name: SENDER_NAME,
     replyTo: REPLY_TO,
   });
+}
+
+// FROM_ADDRESS, if Gmail lists it as a "Send mail as" address; otherwise '' (send as Gmail)
+function sendFromAddress() {
+  if (!FROM_ADDRESS) return '';
+  try {
+    const cache = CacheService.getScriptCache();
+    const cacheKey = 'sendAs:' + FROM_ADDRESS.toLowerCase();
+    if (cache.get(cacheKey) === '1') return FROM_ADDRESS;
+    const wanted = FROM_ADDRESS.toLowerCase();
+    if (GmailApp.getAliases().some(function (a) { return a.toLowerCase() === wanted; })) {
+      cache.put(cacheKey, '1', 6 * 60 * 60); // remember for 6 hours
+      return FROM_ADDRESS;
+    }
+    console.warn('FROM_ADDRESS ' + FROM_ADDRESS + ' is not a Gmail "Send mail as" address yet; sending from Gmail.');
+    return '';
+  } catch (e) {
+    console.warn('Could not check Gmail send-as addresses (' + e + '); sending from Gmail.');
+    return '';
+  }
+}
+
+// Run this from the editor to see which address the lead emails will come from
+function checkSendAs() {
+  Logger.log('Gmail send-as addresses: ' + JSON.stringify(GmailApp.getAliases()));
+  Logger.log('Lead emails will be sent from: ' + (sendFromAddress() || 'Gmail (' + Session.getEffectiveUser().getEmail() + ')'));
 }
 
 function sendInstantAutoReply(email, rawName, rawService, rawTimeline, rawScheduledSlot, rawMeetLink) {
@@ -637,6 +765,7 @@ function sendTelegramAlert(lead) {
  * Sends a polite 48-hour follow-up to leads still marked "New".
  */
 function send48HourFollowUps() {
+  flushStalePendingEmails();
   const sheet = getOrCreateLeadsSheet();
   const data = sheet.getDataRange().getValues();
   if (data.length <= 1) return;
