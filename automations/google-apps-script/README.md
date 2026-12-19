@@ -29,6 +29,14 @@ Run your entire CRM, instant auto-replies, automated 5-Point Site Audits, and 48
    * In Apps Script left sidebar, click **Triggers (clock icon) → Add Trigger**.
    * Function: **`send48HourFollowUps`** | Event source: **Time-driven** | Type: **Hour timer** | Interval: **Every 6 hours** → **Save**.
 
+## Connecting the C2B CRM (optional)
+
+* In Apps Script, **Project Settings → Script Properties → Add script property**: `CRM_SYNC_SECRET` = a long random value (not the same as `WEBHOOK_SECRET`).
+* After pasting a new `Code.gs`: **Deploy → Manage deployments → ✏️ Edit → Version: New version → Deploy**. The Web app URL stays the same.
+* In the CRM, open **Settings → Google Sheet**, paste the Web app URL and the secret, and click **Connect**.
+* The CRM calls `crm.ping`, `crm.export` and `crm.setStatuses` with that secret. It can read rows and set a lead's status to New, Contacted, Qualified, Unqualified or Converted; it can never send emails or book calls. Any status but New stops the 48-hour follow-up for that lead.
+* The script adds a `crmRef` column at the end of the sheet, so the CRM brings each row in once. New leads are written by column name, so moving columns in the sheet is safe.
+
 ## New-lead alerts and test leads
 
 * **Alerts:** every lead is emailed to `LEAD_ALERT_TO` (top of `Code.gs`, default `hello.c2bstudio@gmail.com`) with its details, whether the auto-reply went out, and a link to the sheet. Replying to the alert replies to the lead.
