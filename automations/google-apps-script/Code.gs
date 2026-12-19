@@ -308,7 +308,7 @@ function doPost(e) {
 
   // Second step of a booking: send the emails the booking deferred (no booking lock needed)
   if (body.action === 'notify') {
-    return jsonOut(sendPendingEmails(String(body.notifyId || '')));
+    return jsonOut(sendPendingEmails(String(body.notifyId || ''), body.smtpSent === true));
   }
 
   const lock = LockService.getScriptLock();
@@ -395,7 +395,18 @@ function doPost(e) {
       message,
     };
 
-    // 3. A booking that asks for it gets its answer now: the slot and Meet link are saved, so
+    // 3. The website sends the visitor's reply itself, through the studio's own mail server
+    // (Hostinger SMTP), when it says it can. The script builds the reply and hands it back, and
+    // keeps the studio alert until the website reports, in a "notify" request, whether the
+    // reply went out. If it didn't, the reply is sent from here as before.
+    if (body.replyBySmtp === true && !websiteUrl) {
+      lead.email = email;
+      const reply = buildInstantAutoReply(name, service, timeline, scheduledSlot, meetLink);
+      const notifyId = savePendingEmails(lead, { email, name, service, timeline, scheduledSlot, meetLink });
+      return jsonOut({ ok: true, status: 'processed', meetLink: meetLink, notifyId: notifyId, reply: reply });
+    }
+
+    // 4. A booking that asks for it gets its answer now: the slot and Meet link are saved, so
     // the visitor sees the confirmation at once. The website then sends a second request
     // ("notify") for the emails. If that never arrives, flushStalePendingEmails sends them.
     if (scheduledStartIso && !websiteUrl && body.deferEmails === true) {
@@ -404,7 +415,7 @@ function doPost(e) {
       return jsonOut({ ok: true, status: 'processed', meetLink: meetLink, notifyId: notifyId });
     }
 
-    // 4. Emails now (forms, audits, and bookings from an older website version)
+    // 5. Emails now (forms, audits, and bookings from an older website version)
     sendLeadEmails(lead, { email, name, service, timeline, scheduledSlot, meetLink, websiteUrl });
 
     return jsonOut({ ok: true, status: 'processed', meetLink: meetLink });
@@ -423,14 +434,16 @@ function doPost(e) {
  * optional Telegram alert. The lead is already saved, so a mail error (e.g. the daily sending
  * limit) must not report the submission as failed: the visitor would retry and add a duplicate.
  */
-function sendLeadEmails(lead, args) {
+function sendLeadEmails(lead, args, replySentBySmtp) {
   try {
-    if (args.websiteUrl) {
+    if (replySentBySmtp) {
+      lead.autoReply = 'sent (Hostinger)';
+    } else if (args.websiteUrl) {
       runAndEmailSiteAudit(args.email, args.name, args.websiteUrl);
     } else {
       sendInstantAutoReply(args.email, args.name, args.service, args.timeline, args.scheduledSlot, args.meetLink);
     }
-    lead.autoReply = 'sent';
+    if (!replySentBySmtp) lead.autoReply = 'sent';
   } catch (mailErr) {
     console.error('auto-reply failed', mailErr);
     lead.autoReply = 'FAILED: ' + String(mailErr && mailErr.message ? mailErr.message : mailErr).slice(0, 200);
@@ -478,11 +491,12 @@ function takePendingEmails(id) {
   }
 }
 
-function sendPendingEmails(id) {
+// replySentBySmtp: the website already sent the visitor's reply through Hostinger
+function sendPendingEmails(id, replySentBySmtp) {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return { ok: false, error: 'Invalid notifyId' };
   const pending = takePendingEmails(id);
   if (!pending) return { ok: true, status: 'already-sent' };
-  sendLeadEmails(pending.lead, pending.args);
+  sendLeadEmails(pending.lead, pending.args, replySentBySmtp === true);
   return { ok: true, status: 'sent' };
 }
 
@@ -498,7 +512,7 @@ function flushStalePendingEmails() {
         at = JSON.parse(all[key]).at || 0;
       } catch (_err) {}
       if (Date.now() - at < PENDING_STALE_MS) return;
-      sendPendingEmails(key.slice(PENDING_PREFIX.length));
+      sendPendingEmails(key.slice(PENDING_PREFIX.length), false);
     });
   } catch (err) {
     console.error('flushStalePendingEmails failed', err);
@@ -511,24 +525,7 @@ function flushStalePendingEmails() {
  * script with no sender name is one of the things spam filters score against.
  */
 function sendLeadEmail(to, subject, htmlBody) {
-  const text = htmlBody
-    .replace(/<br\s*\/?>/gi, '\n')
-    .replace(/<\/(p|div|h[1-6]|li|tr)>/gi, '\n')
-    .replace(/<a [^>]*href="([^"]+)"[^>]*>([^<]*)<\/a>/gi, function (_m, href, label) {
-      return label && label !== href ? label + ' (' + href + ')' : href;
-    })
-    .replace(/<[^>]+>/g, '')
-    .replace(/&nbsp;/g, ' ')
-    .replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/[ \t]+\n/g, '\n')
-    .replace(/\n[ \t]+/g, '\n')
-    .replace(/\n{3,}/g, '\n\n')
-    .trim();
-
+  const text = htmlToText(htmlBody);
   const from = sendFromAddress();
   if (from) {
     GmailApp.sendEmail(to, subject, text, {
@@ -547,6 +544,27 @@ function sendLeadEmail(to, subject, htmlBody) {
     name: SENDER_NAME,
     replyTo: REPLY_TO,
   });
+}
+
+// Plain-text version of an email's HTML, sent beside it
+function htmlToText(htmlBody) {
+  return htmlBody
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<\/(p|div|h[1-6]|li|tr)>/gi, '\n')
+    .replace(/<a [^>]*href="([^"]+)"[^>]*>([^<]*)<\/a>/gi, function (_m, href, label) {
+      return label && label !== href ? label + ' (' + href + ')' : href;
+    })
+    .replace(/<[^>]+>/g, '')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/[ \t]+\n/g, '\n')
+    .replace(/\n[ \t]+/g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
 }
 
 // FROM_ADDRESS, if Gmail lists it as a "Send mail as" address; otherwise '' (send as Gmail)
@@ -576,6 +594,12 @@ function checkSendAs() {
 }
 
 function sendInstantAutoReply(email, rawName, rawService, rawTimeline, rawScheduledSlot, rawMeetLink) {
+  const reply = buildInstantAutoReply(rawName, rawService, rawTimeline, rawScheduledSlot, rawMeetLink);
+  sendLeadEmail(email, reply.subject, reply.html);
+}
+
+// The visitor's auto-reply (booking confirmation or enquiry receipt): { subject, html, text }
+function buildInstantAutoReply(rawName, rawService, rawTimeline, rawScheduledSlot, rawMeetLink) {
   // Escape everything that came from the visitor before it touches HTML.
   const name = esc(rawName);
   const service = esc(rawService);
@@ -609,7 +633,7 @@ function sendInstantAutoReply(email, rawName, rawService, rawTimeline, rawSchedu
       </div>`;
   }
 
-  sendLeadEmail(email, subject, htmlBody);
+  return { subject: subject, html: htmlBody, text: htmlToText(htmlBody) };
 }
 
 function runAndEmailSiteAudit(email, name, websiteUrl) {

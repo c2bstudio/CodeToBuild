@@ -42,3 +42,19 @@ Auto-replies, audit reports and 48-hour follow-ups go out from `FROM_ADDRESS` (t
 1. Hostinger hPanel → **Emails** → create the mailbox `hello@c2bstudio.in`.
 2. Gmail → **Settings → See all settings → Accounts and Import → Send mail as → Add another email address**. Name `C2B Studio`, address `hello@c2bstudio.in`. SMTP server `smtp.hostinger.com`, port `465`, SSL, username `hello@c2bstudio.in`, the mailbox password. Confirm with the code Hostinger's webmail receives.
 3. Paste the new `Code.gs`, save, run any function once to approve the new Gmail permission, then **Deploy → Manage deployments → Edit → New version**.
+
+## Sending visitor replies through Hostinger (recommended)
+
+With the Gmail alias above, replies still count against the Gmail account's sending limits: if Gmail limits the account, visitors stop getting their confirmations. To send them through the `hello@c2bstudio.in` mailbox itself, add these in **Vercel → Project → Settings → Environment Variables** (Production), then redeploy:
+
+| Name | Value |
+|---|---|
+| `SMTP_HOST` | `smtp.hostinger.com` |
+| `SMTP_PORT` | `465` |
+| `SMTP_USER` | `hello@c2bstudio.in` |
+| `SMTP_PASS` | the mailbox password (mark it **Sensitive**) |
+| `SMTP_FROM_NAME` | `C2B Studio` |
+
+How it works: `/api/lead-webhook` tells the Apps Script it can send the reply (`replyBySmtp`). The script saves the lead, books the call, builds the reply and hands it back. Vercel answers the visitor, then sends the reply through Hostinger and tells the script (`notify` with `smtpSent`), which sends the studio alert. If the SMTP send fails, the script sends the reply from Gmail instead. Site-audit emails still go out from the Apps Script. The alert's "Auto-reply to them" line reads `sent (Hostinger)` when the mailbox sent it.
+
+Without `SMTP_PASS`, nothing changes: the Apps Script sends replies as before.

@@ -12,6 +12,12 @@
  *  - Per-IP and per-email rate limits (best-effort, per warm instance)
  *  - Strict field allow-list, type checks and length caps
  *  - Upstream failures are reported as failures (no silent "success")
+ *
+ * Visitor replies: when SMTP_HOST, SMTP_USER and SMTP_PASS are set (Hostinger:
+ * smtp.hostinger.com, port 465, hello@c2bstudio.in), the Apps Script hands back the reply it
+ * built and this function sends it through the studio's own mail server, after answering the
+ * visitor. Gmail's sending limits then no longer decide whether visitors get their reply.
+ * Without those variables, the Apps Script sends the reply from Gmail as before.
  */
 
 const MAX_BODY_BYTES = 16 * 1024;
@@ -66,6 +72,87 @@ const str = (value, max) =>
   typeof value === 'string' ? value.replace(/[\u0000-\u001F\u007F]/g, ' ').trim().slice(0, max) : '';
 const text = (value, max) =>
   typeof value === 'string' ? value.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim().slice(0, max) : '';
+
+import nodemailer from 'nodemailer';
+import { waitUntil } from '@vercel/functions';
+
+const smtpConfigured = () => Boolean(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS);
+
+let transporter = null;
+function smtpTransport() {
+  if (!transporter) {
+    const port = Number(process.env.SMTP_PORT) || 465;
+    transporter = nodemailer.createTransport({
+      host: process.env.SMTP_HOST,
+      port,
+      secure: port === 465,
+      auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
+      connectionTimeout: 10000,
+      greetingTimeout: 10000,
+      socketTimeout: 15000,
+    });
+  }
+  return transporter;
+}
+
+// Sends the visitor's reply through SMTP. The address is the one this function validated,
+// never one from the upstream answer.
+async function sendReplyBySmtp(to, reply) {
+  const from = process.env.SMTP_FROM || process.env.SMTP_USER;
+  await smtpTransport().sendMail({
+    from: { name: process.env.SMTP_FROM_NAME || 'C2B Studio', address: from },
+    to,
+    replyTo: from,
+    subject: reply.subject,
+    text: reply.text,
+    html: reply.html,
+  });
+}
+
+// Asks the Apps Script to send the emails it held for a lead (the studio alert, and the
+// visitor's reply unless smtpSent says it already went out)
+async function forwardNotify(webhookUrl, notifyId, smtpSent) {
+  const secret = process.env.N8N_WEBHOOK_SECRET;
+  const headers = { 'Content-Type': 'application/json' };
+  if (secret) headers['x-c2b-secret'] = secret;
+  const upstream = await fetch(webhookUrl, {
+    method: 'POST',
+    headers,
+    redirect: 'follow',
+    body: JSON.stringify({
+      action: 'notify',
+      notifyId,
+      ...(smtpSent ? { smtpSent: true } : {}),
+      ...(secret ? { secret } : {}),
+    }),
+    signal: AbortSignal.timeout(25000),
+  });
+  const data = await upstream.json().catch(() => null);
+  return upstream.ok && data && data.ok !== false;
+}
+
+const validReply = (r) =>
+  r &&
+  typeof r.subject === 'string' && r.subject.length > 0 && r.subject.length <= 300 &&
+  typeof r.html === 'string' && r.html.length <= 20000 &&
+  typeof r.text === 'string' && r.text.length <= 20000;
+
+async function replyThenNotify(webhookUrl, to, notifyId, reply) {
+  let smtpSent = false;
+  try {
+    await sendReplyBySmtp(to, reply);
+    smtpSent = true;
+  } catch (err) {
+    console.error('lead-webhook SMTP reply failed; the Apps Script will send it from Gmail', err);
+  }
+  try {
+    if (!(await forwardNotify(webhookUrl, notifyId, smtpSent))) {
+      console.error('lead-webhook notify after SMTP was not accepted');
+    }
+  } catch (err) {
+    console.error('lead-webhook notify after SMTP failed', err);
+  }
+}
 
 const NOTIFY_ID_RE = /^[0-9a-f-]{36}$/i;
 const EMAIL_RE = /^[^\s@<>()",;:]+@[^\s@<>()",;:]+\.[a-z]{2,}$/i;
@@ -168,18 +255,8 @@ export default async function handler(req, res) {
     }
     if (!webhookUrl) return res.status(200).json({ ok: true, forwarded: false });
     try {
-      const secret = process.env.N8N_WEBHOOK_SECRET;
-      const headers = { 'Content-Type': 'application/json' };
-      if (secret) headers['x-c2b-secret'] = secret;
-      const upstream = await fetch(webhookUrl, {
-        method: 'POST',
-        headers,
-        redirect: 'follow',
-        body: JSON.stringify({ action: 'notify', notifyId, ...(secret ? { secret } : {}) }),
-        signal: AbortSignal.timeout(25000),
-      });
-      const data = await upstream.json().catch(() => null);
-      return res.status(upstream.ok && data && data.ok !== false ? 200 : 502).json({ ok: Boolean(data && data.ok !== false) });
+      const ok = await forwardNotify(webhookUrl, notifyId, false);
+      return res.status(ok ? 200 : 502).json({ ok });
     } catch (err) {
       console.error('lead-webhook notify failed', err);
       return res.status(500).json({ ok: false });
@@ -212,6 +289,7 @@ export default async function handler(req, res) {
     const secret = process.env.N8N_WEBHOOK_SECRET;
     const enrichedPayload = {
       ...lead,
+      ...(smtpConfigured() ? { replyBySmtp: true } : {}),
       ...(secret ? { secret } : {}),
       receivedAt: new Date().toISOString(),
       userAgent: str(req.headers['user-agent'] || '', 300),
@@ -246,13 +324,23 @@ export default async function handler(req, res) {
       });
     }
 
+    const notifyId =
+      typeof upstreamData.notifyId === 'string' && NOTIFY_ID_RE.test(upstreamData.notifyId) ? upstreamData.notifyId : '';
+    const meetLink = typeof upstreamData.meetLink === 'string' ? upstreamData.meetLink : '';
+
+    // The Apps Script handed back the visitor's reply: send it from here after answering, so
+    // the visitor never waits for it. The browser gets no notifyId, so the emails can't be
+    // asked for twice.
+    if (notifyId && validReply(upstreamData.reply)) {
+      waitUntil(replyThenNotify(webhookUrl, lead.email, notifyId, upstreamData.reply));
+      return res.status(200).json({ ok: true, forwarded: true, meetLink });
+    }
+
     return res.status(200).json({
       ok: true,
       forwarded: true,
-      meetLink: typeof upstreamData.meetLink === 'string' ? upstreamData.meetLink : '',
-      ...(typeof upstreamData.notifyId === 'string' && NOTIFY_ID_RE.test(upstreamData.notifyId)
-        ? { notifyId: upstreamData.notifyId }
-        : {}),
+      meetLink,
+      ...(notifyId ? { notifyId } : {}),
     });
   } catch (err) {
     console.error('lead-webhook failed', err);
