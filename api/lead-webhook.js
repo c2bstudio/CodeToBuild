@@ -18,6 +18,7 @@ const MAX_BODY_BYTES = 16 * 1024;
 const WINDOW_MS = 10 * 60 * 1000;
 const MAX_PER_IP = 5;
 const MAX_PER_EMAIL = 3;
+const MAX_NOTIFY_PER_IP = 10;
 
 // Best-effort in-memory limiter. Survives only while the function instance is warm;
 // for stronger guarantees back this with Vercel KV / Upstash Redis.
@@ -159,6 +160,11 @@ export default async function handler(req, res) {
     const notifyId = str(payload.notifyId, 40);
     if (!NOTIFY_ID_RE.test(notifyId)) {
       return res.status(400).json({ ok: false, error: 'Invalid notifyId' });
+    }
+    // Its own limit, so guessing ids can't keep the Apps Script busy, and a real notify
+    // never counts against the visitor's booking limit
+    if (rateLimited(`notify:${clientIp(req)}`, MAX_NOTIFY_PER_IP)) {
+      return res.status(429).json({ ok: false, error: 'Too many requests' });
     }
     if (!webhookUrl) return res.status(200).json({ ok: true, forwarded: false });
     try {

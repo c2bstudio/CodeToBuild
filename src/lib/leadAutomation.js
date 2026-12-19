@@ -222,13 +222,21 @@ export async function dispatchLead(rawPayload) {
 
     // Send the booking's emails now, without making the visitor wait for them.
     // keepalive lets the request finish even if the visitor closes the page.
+    // If it fails while the page is still open, try once more; the Apps Script sends any
+    // emails still held after a few minutes anyway, so this only makes them arrive sooner.
     if (data.notifyId) {
-      fetch(webhookUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        keepalive: true,
-        body: JSON.stringify({ action: 'notify', notifyId: data.notifyId }),
-      }).catch(() => null);
+      const notify = () =>
+        fetch(webhookUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          keepalive: true,
+          body: JSON.stringify({ action: 'notify', notifyId: data.notifyId }),
+        }).then((r) => {
+          if (!r.ok) throw new Error(`notify ${r.status}`);
+        });
+      notify().catch(() => {
+        setTimeout(() => notify().catch(() => null), 3000);
+      });
     }
 
     // Fire Web3Forms in background so confirmation appears immediately once slot is reserved
