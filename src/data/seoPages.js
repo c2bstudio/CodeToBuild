@@ -20,6 +20,7 @@ export const SEO_PAGES = {
   },
   about: {
     path: '/about',
+    breadcrumb: 'About',
     title: 'About C2B Studio | Engineering Philosophy & Standards',
     description:
       'How C2B Studio builds reliable, fast software: 99.9% uptime standards, sub-second web experiences and full client ownership of source code and IP.',
@@ -29,6 +30,7 @@ export const SEO_PAGES = {
   },
   services: {
     path: '/services',
+    breadcrumb: 'Services',
     title: 'Services: Web, Mobile, SaaS, CRM & AI | C2B Studio',
     description:
       'C2B Studio services: custom web apps, cross-platform mobile apps, SaaS platforms, CRM & ERP systems, websites and AI workflow automations.',
@@ -38,6 +40,7 @@ export const SEO_PAGES = {
   },
   projects: {
     path: '/projects',
+    breadcrumb: 'Projects',
     title: 'Projects & Case Studies | C2B Studio',
     description:
       'Explore production web applications, 3D interactive websites, SaaS platforms and custom software built by C2B Studio. See what we have shipped.',
@@ -46,6 +49,7 @@ export const SEO_PAGES = {
   },
   contact: {
     path: '/contact',
+    breadcrumb: 'Contact',
     title: 'Contact C2B Studio | Start a Project or Book a Strategy Call',
     description:
       'Get in touch with C2B Studio (Code2Build) for custom web applications, mobile apps, SaaS MVPs, CRM/ERP systems, and AI workflow automations. 24-hour response guarantee.',

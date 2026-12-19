@@ -4,6 +4,7 @@ import { ExternalLink, ArrowLeft, ArrowRight, Sparkles, Code2, Globe, Cpu, Layer
 import Footer from '../components/Footer/Footer';
 import LightStreamBackground from '../components/LightStream/LightStreamBackground';
 import { usePageMeta, SITE_URL } from '../lib/seo';
+import { routeSchema } from '../data/pageSchema';
 import { SEO_PAGES } from '../data/seoPages';
 
 const ALL_PROJECTS = [
@@ -128,14 +129,7 @@ export default function ProjectsPage() {
     title: SEO_PAGES.projects.title,
     description: SEO_PAGES.projects.description,
     path: SEO_PAGES.projects.path,
-    schema: {
-      '@context': 'https://schema.org',
-      '@type': 'BreadcrumbList',
-      itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
-        { '@type': 'ListItem', position: 2, name: 'Projects', item: `${SITE_URL}/projects` },
-      ],
-    },
+    schema: routeSchema(SEO_PAGES.projects.path, SITE_URL),
   });
 
   const [activeCategory, setActiveCategory] = useState('All');

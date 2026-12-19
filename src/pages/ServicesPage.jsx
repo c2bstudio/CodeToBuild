@@ -4,6 +4,8 @@ import { ArrowLeft, ArrowRight, Check, Sparkles, Clock, ShieldCheck, Zap, Layers
 import Footer from '../components/Footer/Footer';
 import LightStreamBackground from '../components/LightStream/LightStreamBackground';
 import { usePageMeta, SITE_URL } from '../lib/seo';
+import { routeSchema } from '../data/pageSchema';
+import { getServiceFaqs } from '../data/serviceFaqs';
 import { SERVICES_CATALOG } from '../data/servicesCatalog';
 import { SEO_PAGES, SERVICE_META_DESCRIPTIONS } from '../data/seoPages';
 import { dispatchLead } from '../lib/leadAutomation';
@@ -55,31 +57,7 @@ export default function ServicesPage() {
     title: isServiceDetail ? `${activeService.heading} | C2B Studio` : hubMeta.title,
     description: isServiceDetail ? (SERVICE_META_DESCRIPTIONS[activeService.id] ?? activeService.headline) : hubMeta.description,
     path: isServiceDetail ? `/services/${activeService.id}` : '/services',
-    schema: {
-      '@context': 'https://schema.org',
-      '@graph': [
-        {
-          '@type': 'Service',
-          name: activeService.title,
-          serviceType: activeService.category,
-          description: activeService.description,
-          provider: {
-            '@type': 'Organization',
-            name: 'C2B Studio',
-            url: `${SITE_URL}/`,
-          },
-          url: `${SITE_URL}/services/${activeService.id}`,
-        },
-        {
-          '@type': 'BreadcrumbList',
-          itemListElement: [
-            { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
-            { '@type': 'ListItem', position: 2, name: 'Services', item: `${SITE_URL}/services` },
-            { '@type': 'ListItem', position: 3, name: activeService.title, item: `${SITE_URL}/services/${activeService.id}` },
-          ],
-        },
-      ],
-    },
+    schema: routeSchema(isServiceDetail ? `/services/${activeService.id}` : '/services', SITE_URL),
   });
 
   // Tabs switch the URL to /services/<id> so the address, <h1>, <title> and canonical always match.
@@ -371,6 +349,26 @@ export default function ServicesPage() {
             })}
           </div>
         </div>
+
+        {/* FAQ: same Q&A as the FAQPage JSON-LD, so the markup matches visible content */}
+        {isServiceDetail && (
+          <section aria-labelledby="service-faq-heading" className="w-full flex flex-col gap-4">
+            <h2 id="service-faq-heading" className="text-2xl sm:text-3xl font-normal text-white">
+              {activeService.title}: common questions
+            </h2>
+            <div className="divide-y divide-white/10 border-y border-white/10">
+              {getServiceFaqs(activeService).map((faq) => (
+                <details key={faq.question} className="group py-4">
+                  <summary className="cursor-pointer list-none text-sm sm:text-base text-white/90 font-medium flex justify-between gap-4">
+                    {faq.question}
+                    <span aria-hidden="true" className="text-coral group-open:rotate-45 transition-transform">+</span>
+                  </summary>
+                  <p className="pt-3 text-sm text-zinc-400 leading-relaxed">{faq.answer}</p>
+                </details>
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* =========================================================================
             INQUIRY FORM DIRECTLY ON SERVICES PAGE
