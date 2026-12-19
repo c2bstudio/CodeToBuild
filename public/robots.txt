@@ -1,30 +1,21 @@
+# One group so every named crawler gets the same rules (a named group ignores the * group).
 User-agent: *
-Allow: /
-
-# Explicitly welcome search & AI answer engines (GEO / AEO)
 User-agent: Googlebot
-Allow: /
-
 User-agent: Google-Extended
-Allow: /
-
 User-agent: Bingbot
-Allow: /
-
 User-agent: OAI-SearchBot
-Allow: /
-
 User-agent: ChatGPT-User
-Allow: /
-
 User-agent: PerplexityBot
-Allow: /
-
 User-agent: ClaudeBot
-Allow: /
-
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: Perplexity-User
+User-agent: DuckAssistBot
+User-agent: Amazonbot
 User-agent: Applebot-Extended
 Allow: /
+Disallow: /api/
+Disallow: /crm
 
 Sitemap: https://c2bstudio.in/sitemap.xml
 # AI-readable context: https://c2bstudio.in/llms.txt

@@ -20,6 +20,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { SEO_PAGES, SERVICE_META_DESCRIPTIONS } from '../src/data/seoPages.js';
 import { SERVICES_CATALOG } from '../src/data/servicesCatalog.js';
+import { routeSchema } from '../src/data/pageSchema.js';
+import { getServiceFaqs } from '../src/data/serviceFaqs.js';
 
 const esc = (value) =>
   String(value ?? '')
@@ -58,6 +60,7 @@ function buildRoutes() {
       body: s.description,
       points: s.deliverables,
       sub: (s.solutions || []).map((sol) => ({ name: sol.name, text: sol.description })),
+      faqs: getServiceFaqs(s),
       links: serviceLinks.filter(([href]) => href !== `/services/${s.id}`),
     });
   }
@@ -78,6 +81,9 @@ function renderContent(route) {
         .map((s) => `<h3>${esc(s.name)}</h3><p>${esc(s.text)}</p>`)
         .join('')}`
     );
+  }
+  if (route.faqs?.length) {
+    parts.push(`<h2>Common questions</h2>${route.faqs.map((f) => `<h3>${esc(f.question)}</h3><p>${esc(f.answer)}</p>`).join('')}`);
   }
   if (route.links?.length) {
     parts.push(
@@ -116,6 +122,28 @@ function renderPage(template, route, siteUrl) {
   html = setTag(html, /<meta name="twitter:url" content="[^"]*"\s*\/?>/, `<meta name="twitter:url" content="${esc(url)}" />`, 'twitter:url');
   html = setTag(html, /<meta name="twitter:title" content="[^"]*"\s*\/?>/, `<meta name="twitter:title" content="${title}" />`, 'twitter:title');
   html = setTag(html, /<meta name="twitter:description" content="[^"]*"\s*\/?>/, `<meta name="twitter:description" content="${desc}" />`, 'twitter:description');
+  // One 1200x630 social image per route, generated into public/assets/og/ (build/og-images.mjs).
+  const slug = route.path === '/' ? 'home' : route.path.split('/').pop();
+  const image = `${siteUrl}/assets/og/${slug}.png`;
+  html = setTag(html, /<meta property="og:image" content="[^"]*"\s*\/?>/, `<meta property="og:image" content="${image}" />`, 'og:image');
+  html = setTag(html, /<meta property="og:image:alt" content="[^"]*"\s*\/?>/, `<meta property="og:image:alt" content="${title}" />`, 'og:image:alt');
+  html = setTag(html, /<meta name="twitter:image" content="[^"]*"\s*\/?>/, `<meta name="twitter:image" content="${image}" />`, 'twitter:image');
+  html = setTag(html, /<meta name="twitter:image:alt" content="[^"]*"\s*\/?>/, `<meta name="twitter:image:alt" content="${title}" />`, 'twitter:image:alt');
+
+  // The template's site-wide graph carries the homepage FAQPage; other routes must not claim it.
+  // Each route gets its own graph under the id the runtime hook updates, so there is never a duplicate.
+  if (route.path !== '/') {
+    html = html.replace(/(<script type="application\/ld\+json">)([\s\S]*?)(<\/script>)/, (m, open, json, close) => {
+      const site = JSON.parse(json);
+      site['@graph'] = site['@graph'].filter((n) => n['@type'] !== 'FAQPage');
+      return `${open}${JSON.stringify(site)}${close}`;
+    });
+    const schema = routeSchema(route.path, siteUrl);
+    if (schema) {
+      html = html.replace('</head>', `  <script type="application/ld+json" id="c2b-dynamic-jsonld">${JSON.stringify(schema).replace(/</g, '\\u003c')}</script>\n  </head>`);
+    }
+  }
+
   html = setTag(html, /<div id="root"><\/div>/, renderContent(route), '#root');
   return html;
 }
@@ -141,6 +169,19 @@ export function seoPages() {
         const file = route.path === '/' ? templatePath : path.join(outDir, `${route.path.replace(/^\//, '')}.html`);
         fs.mkdirSync(path.dirname(file), { recursive: true });
         fs.writeFileSync(file, html);
+      }
+      // GEO: append per-service engagements, stacks and Q&A (from the same catalogue) to llms-full.txt.
+      const llmsPath = path.join(outDir, 'llms-full.txt');
+      if (fs.existsSync(llmsPath)) {
+        const detail = Object.values(SERVICES_CATALOG).map((svc) =>
+          [
+            `### ${svc.heading} (${siteUrl}/services/${svc.id})`,
+            `- Technologies: ${svc.techStack.join(', ')}.`,
+            ...svc.solutions.map((sol) => `- Engagement: ${sol.name} (${String(sol.turnaround).replace(/\s+/g, ' ')}): ${sol.description}`),
+            ...getServiceFaqs(svc).flatMap((f) => [`**Q: ${f.question}**`, `A: ${f.answer}`]),
+          ].join('\n')
+        );
+        fs.appendFileSync(llmsPath, `\n\n---\n\n## Service Details: Engagements, Technologies and FAQs\n\n${detail.join('\n\n')}\n`);
       }
       console.log(`\n[seo-pages] wrote ${routes.length} route HTML files`);
     },

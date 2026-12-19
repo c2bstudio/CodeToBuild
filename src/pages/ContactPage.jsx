@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, Phone, Mail, Check, MessageSquare, Clock, Shield
 import Footer from '../components/Footer/Footer';
 import LightStreamBackground from '../components/LightStream/LightStreamBackground';
 import { usePageMeta, SITE_URL } from '../lib/seo';
+import { routeSchema } from '../data/pageSchema';
 import { SEO_PAGES } from '../data/seoPages';
 import { dispatchLead } from '../lib/leadAutomation';
 
@@ -21,14 +22,7 @@ export default function ContactPage() {
     title: SEO_PAGES.contact.title,
     description: SEO_PAGES.contact.description,
     path: SEO_PAGES.contact.path,
-    schema: {
-      '@context': 'https://schema.org',
-      '@type': 'BreadcrumbList',
-      itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
-        { '@type': 'ListItem', position: 2, name: 'Contact', item: `${SITE_URL}/contact` },
-      ],
-    },
+    schema: routeSchema(SEO_PAGES.contact.path, SITE_URL),
   });
 
   const [formData, setFormData] = useState({

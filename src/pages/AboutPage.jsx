@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, Sparkles, Shield, Cpu, Target, Compass, Award } 
 import Footer from '../components/Footer/Footer';
 import LightStreamBackground from '../components/LightStream/LightStreamBackground';
 import { usePageMeta, SITE_URL } from '../lib/seo';
+import { routeSchema } from '../data/pageSchema';
 import { SEO_PAGES } from '../data/seoPages';
 
 export default function AboutPage() {
@@ -11,14 +12,7 @@ export default function AboutPage() {
     title: SEO_PAGES.about.title,
     description: SEO_PAGES.about.description,
     path: SEO_PAGES.about.path,
-    schema: {
-      '@context': 'https://schema.org',
-      '@type': 'BreadcrumbList',
-      itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
-        { '@type': 'ListItem', position: 2, name: 'About', item: `${SITE_URL}/about` },
-      ],
-    },
+    schema: routeSchema(SEO_PAGES.about.path, SITE_URL),
   });
 
   useEffect(() => {
