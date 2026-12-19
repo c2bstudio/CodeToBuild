@@ -18,7 +18,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { SEO_PAGES } from '../src/data/seoPages.js';
+import { SEO_PAGES, SERVICE_META_DESCRIPTIONS } from '../src/data/seoPages.js';
 import { SERVICES_CATALOG } from '../src/data/servicesCatalog.js';
 
 const esc = (value) =>
@@ -52,7 +52,7 @@ function buildRoutes() {
     routes.push({
       path: `/services/${s.id}`,
       title: `${s.heading} | C2B Studio`,
-      description: `${s.headline} ${s.description}`,
+      description: SERVICE_META_DESCRIPTIONS[s.id] ?? s.headline,
       heading: s.heading,
       intro: s.headline,
       body: s.description,

@@ -11,7 +11,7 @@
 export const SEO_PAGES = {
   home: {
     path: '/',
-    title: 'C2B Studio | Next-Gen Tech Innovation',
+    title: 'C2B Studio | Web, Mobile & SaaS Development Studio in India',
     description:
       'C2B Studio (Code2Build) engineers high-performance web applications, cross-platform mobile apps, scalable SaaS platforms, custom CRM & ERP systems, and AI workflow automations.',
     heading: 'You think it. We make it real.',
@@ -20,7 +20,7 @@ export const SEO_PAGES = {
   },
   about: {
     path: '/about',
-    title: 'About C2B Studio (Code2Build) | Engineering Philosophy & Standards',
+    title: 'About C2B Studio | Engineering Philosophy & Standards',
     description:
       'Learn how C2B Studio engineers 99.9% uptime software, sub-second global web experiences, and 100% client-owned IP across SaaS, mobile apps, and AI automations.',
     heading: 'You think it. We make it real.',
@@ -29,7 +29,7 @@ export const SEO_PAGES = {
   },
   services: {
     path: '/services',
-    title: 'Services | Web, Mobile, SaaS, CRM & Automation | C2B Studio',
+    title: 'Services: Web, Mobile, SaaS, CRM & AI | C2B Studio',
     description:
       'Explore C2B Studio services: custom web applications, cross-platform mobile apps, SaaS platforms, CRM & ERP systems, websites, and AI & workflow automations.',
     heading: 'Services & Solutions',
@@ -38,9 +38,9 @@ export const SEO_PAGES = {
   },
   projects: {
     path: '/projects',
-    title: 'Selected Projects & Case Studies | C2B Studio (Code2Build)',
+    title: 'Projects & Case Studies | C2B Studio',
     description:
-      'Explore production web applications, 3D interactive websites, SaaS platforms, and custom software built by C2B Studio.',
+      'Explore production web applications, 3D interactive websites, SaaS platforms and custom software built by C2B Studio. See what we have shipped.',
     heading: 'Selected Works & Digital Products.',
     intro: 'A selection of websites and digital products designed and engineered by C2B Studio.',
   },
@@ -53,4 +53,14 @@ export const SEO_PAGES = {
     intro:
       'Fill in your project details or contact us directly. We review every inquiry personally and reply within 24 hours with architectural feedback, timeline estimates and next steps.',
   },
+};
+
+// Search-snippet descriptions (about 150 chars) for /services/<id>; the catalog text is too long for a snippet.
+export const SERVICE_META_DESCRIPTIONS = {
+  'web-applications': 'Custom web application development: fast, scalable dashboards, portals and full-stack software built for heavy use. Talk to C2B Studio.',
+  'mobile-apps': 'Cross-platform iOS and Android app development with native-grade feel and offline support. Launch faster with C2B Studio.',
+  saas: 'SaaS platform and MVP development: multi-tenant architecture, billing and auth, built to onboard paying customers. Start with C2B Studio.',
+  'crm-erp': 'Custom CRM and ERP software that unifies sales, inventory and operations in one system. Replace spreadsheets with C2B Studio.',
+  websites: 'High-performance website design and development: editorial design, fast load times and conversion focus. Book a call with C2B Studio.',
+  automations: 'AI and workflow automation services that remove manual work: lead pipelines, follow-ups and integrations. Talk to C2B Studio.',
 };

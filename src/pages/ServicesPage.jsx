@@ -3,9 +3,9 @@ import { Link, useSearchParams, useParams, useNavigate, useLocation } from 'reac
 import { ArrowLeft, ArrowRight, Check, Sparkles, Clock, ShieldCheck, Zap, Layers, Code, Bot, TrendingUp, Phone, Mail, Globe, Smartphone, Cloud, Database, Cpu } from 'lucide-react';
 import Footer from '../components/Footer/Footer';
 import LightStreamBackground from '../components/LightStream/LightStreamBackground';
-import { usePageMeta } from '../lib/seo';
+import { usePageMeta, SITE_URL } from '../lib/seo';
 import { SERVICES_CATALOG } from '../data/servicesCatalog';
-import { SEO_PAGES } from '../data/seoPages';
+import { SEO_PAGES, SERVICE_META_DESCRIPTIONS } from '../data/seoPages';
 import { dispatchLead } from '../lib/leadAutomation';
 
 
@@ -53,7 +53,7 @@ export default function ServicesPage() {
   const hubMeta = SEO_PAGES.services;
   usePageMeta({
     title: isServiceDetail ? `${activeService.heading} | C2B Studio` : hubMeta.title,
-    description: isServiceDetail ? `${activeService.headline} ${activeService.description}` : hubMeta.description,
+    description: isServiceDetail ? (SERVICE_META_DESCRIPTIONS[activeService.id] ?? activeService.headline) : hubMeta.description,
     path: isServiceDetail ? `/services/${activeService.id}` : '/services',
     schema: {
       '@context': 'https://schema.org',
@@ -66,16 +66,16 @@ export default function ServicesPage() {
           provider: {
             '@type': 'Organization',
             name: 'C2B Studio',
-            url: 'https://c2bstudio.in/',
+            url: `${SITE_URL}/`,
           },
-          url: `https://c2bstudio.in/services/${activeService.id}`,
+          url: `${SITE_URL}/services/${activeService.id}`,
         },
         {
           '@type': 'BreadcrumbList',
           itemListElement: [
-            { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://c2bstudio.in/' },
-            { '@type': 'ListItem', position: 2, name: 'Services', item: 'https://c2bstudio.in/services' },
-            { '@type': 'ListItem', position: 3, name: activeService.title, item: `https://c2bstudio.in/services/${activeService.id}` },
+            { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+            { '@type': 'ListItem', position: 2, name: 'Services', item: `${SITE_URL}/services` },
+            { '@type': 'ListItem', position: 3, name: activeService.title, item: `${SITE_URL}/services/${activeService.id}` },
           ],
         },
       ],
