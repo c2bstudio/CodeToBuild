@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Sparkles, Shield, Cpu, Target, Compass, Award } from 'lucide-react';
 import Footer from '../components/Footer/Footer';
 import LightStreamBackground from '../components/LightStream/LightStreamBackground';
-import { usePageMeta } from '../lib/seo';
+import { usePageMeta, SITE_URL } from '../lib/seo';
 import { SEO_PAGES } from '../data/seoPages';
 
 export default function AboutPage() {
@@ -15,8 +15,8 @@ export default function AboutPage() {
       '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',
       itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://c2bstudio.in/' },
-        { '@type': 'ListItem', position: 2, name: 'About', item: 'https://c2bstudio.in/about' },
+        { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+        { '@type': 'ListItem', position: 2, name: 'About', item: `${SITE_URL}/about` },
       ],
     },
   });

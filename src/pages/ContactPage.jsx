@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Phone, Mail, Check, MessageSquare, Clock, ShieldCheck } from 'lucide-react';
 import Footer from '../components/Footer/Footer';
 import LightStreamBackground from '../components/LightStream/LightStreamBackground';
-import { usePageMeta } from '../lib/seo';
+import { usePageMeta, SITE_URL } from '../lib/seo';
 import { SEO_PAGES } from '../data/seoPages';
 import { dispatchLead } from '../lib/leadAutomation';
 
@@ -25,8 +25,8 @@ export default function ContactPage() {
       '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',
       itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://c2bstudio.in/' },
-        { '@type': 'ListItem', position: 2, name: 'Contact', item: 'https://c2bstudio.in/contact' },
+        { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+        { '@type': 'ListItem', position: 2, name: 'Contact', item: `${SITE_URL}/contact` },
       ],
     },
   });
