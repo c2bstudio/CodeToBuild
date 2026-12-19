@@ -73,40 +73,13 @@ const str = (value, max) =>
 const text = (value, max) =>
   typeof value === 'string' ? value.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim().slice(0, max) : '';
 
-import nodemailer from 'nodemailer';
 import { waitUntil } from '@vercel/functions';
-
-const smtpConfigured = () => Boolean(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS);
-
-let transporter = null;
-function smtpTransport() {
-  if (!transporter) {
-    const port = Number(process.env.SMTP_PORT) || 465;
-    transporter = nodemailer.createTransport({
-      host: process.env.SMTP_HOST,
-      port,
-      secure: port === 465,
-      auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
-      connectionTimeout: 10000,
-      greetingTimeout: 10000,
-      socketTimeout: 15000,
-    });
-  }
-  return transporter;
-}
+import { smtpConfigured, sendStudioMail } from './_lib/mail.js';
 
 // Sends the visitor's reply through SMTP. The address is the one this function validated,
 // never one from the upstream answer.
 async function sendReplyBySmtp(to, reply) {
-  const from = process.env.SMTP_FROM || process.env.SMTP_USER;
-  await smtpTransport().sendMail({
-    from: { name: process.env.SMTP_FROM_NAME || 'C2B Studio', address: from },
-    to,
-    replyTo: from,
-    subject: reply.subject,
-    text: reply.text,
-    html: reply.html,
-  });
+  await sendStudioMail({ to, subject: reply.subject, text: reply.text, html: reply.html });
 }
 
 // Asks the Apps Script to send the emails it held for a lead (the studio alert, and the

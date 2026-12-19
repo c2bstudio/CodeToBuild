@@ -39,7 +39,7 @@ Run your entire CRM, instant auto-replies, automated 5-Point Site Audits, and 48
 
 ## New-lead alerts and test leads
 
-* **Alerts:** every lead is emailed to `LEAD_ALERT_TO` (top of `Code.gs`, default `hello.c2bstudio@gmail.com`) with its details, whether the auto-reply went out, and a link to the sheet. Replying to the alert replies to the lead.
+* **Alerts:** every lead is emailed to `LEAD_ALERT_TO` (top of `Code.gs`, default `hello@c2bstudio.in`) with its details, whether the auto-reply went out, and a link to the sheet. Replying to the alert replies to the lead.
 * **Test leads:** set a row's `status` to `Test` (or add the address to `TEST_EMAILS`) and it never gets the 48-hour follow-up. Addresses at `example.com` and your own studio address are skipped automatically.
 * After pasting a new `Code.gs`, redeploy with **Deploy → Manage deployments → Edit → New version**, so the web app URL stays the same.
 
@@ -66,3 +66,7 @@ With the Gmail alias above, replies still count against the Gmail account's send
 How it works: `/api/lead-webhook` tells the Apps Script it can send the reply (`replyBySmtp`). The script saves the lead, books the call, builds the reply and hands it back. Vercel answers the visitor, then sends the reply through Hostinger and tells the script (`notify` with `smtpSent`), which sends the studio alert. If the SMTP send fails, the script sends the reply from Gmail instead. Site-audit emails still go out from the Apps Script. The alert's "Auto-reply to them" line reads `sent (Hostinger)` when the mailbox sent it.
 
 Without `SMTP_PASS`, nothing changes: the Apps Script sends replies as before.
+
+## Every email from hello@c2bstudio.in
+
+`relayMail` sends the script's other emails (new-lead alerts, 48-hour follow-ups, site audits) through the website's `/api/send-mail` relay, so they also go out from `hello@c2bstudio.in` through Hostinger. The relay uses the same `N8N_WEBHOOK_SECRET` the script already has and the Vercel `SMTP_*` variables; it only sends from the studio mailbox, one email per call, at most 200 an hour. If the relay can't be reached, the script sends through Gmail as before. Alerts and replies go to `hello@c2bstudio.in`.
