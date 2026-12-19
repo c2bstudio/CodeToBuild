@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 export const SITE_URL = (import.meta.env.VITE_SITE_URL || 'https://c2bstudio.in').replace(/\/$/, '');
 const DEFAULT_TITLE = 'C2B Studio | Next-Gen Tech Innovation';
 const DEFAULT_DESCRIPTION =
-  'C2B Studio (Code2Build) engineers high-performance web applications, cross-platform mobile apps, scalable SaaS platforms, custom CRM & ERP systems, and AI workflow automations.';
+  'C2B Studio (Code2Build) builds web apps, mobile apps, SaaS platforms, custom CRM & ERP systems and AI workflow automations for growing businesses.';
 
 function upsertMeta(attrName, attrValue, content) {
   let el = document.head.querySelector(`meta[${attrName}="${attrValue}"]`);
