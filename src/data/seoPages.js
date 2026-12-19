@@ -13,7 +13,7 @@ export const SEO_PAGES = {
     path: '/',
     title: 'C2B Studio | Web, Mobile & SaaS Development Studio in India',
     description:
-      'C2B Studio (Code2Build) engineers high-performance web applications, cross-platform mobile apps, scalable SaaS platforms, custom CRM & ERP systems, and AI workflow automations.',
+      'C2B Studio (Code2Build) builds web apps, mobile apps, SaaS platforms, custom CRM & ERP systems and AI workflow automations for growing businesses.',
     heading: 'You think it. We make it real.',
     intro:
       'C2B Studio (Code2Build) is a software engineering studio building web applications, mobile apps, SaaS platforms, CRM & ERP systems, websites and AI workflow automations.',
@@ -22,7 +22,7 @@ export const SEO_PAGES = {
     path: '/about',
     title: 'About C2B Studio | Engineering Philosophy & Standards',
     description:
-      'Learn how C2B Studio engineers 99.9% uptime software, sub-second global web experiences, and 100% client-owned IP across SaaS, mobile apps, and AI automations.',
+      'How C2B Studio builds reliable, fast software: 99.9% uptime standards, sub-second web experiences and full client ownership of source code and IP.',
     heading: 'You think it. We make it real.',
     intro:
       'C2B Studio (Code2Build) builds reliable, fast software with full source-code and IP ownership transferred to every client.',
@@ -31,7 +31,7 @@ export const SEO_PAGES = {
     path: '/services',
     title: 'Services: Web, Mobile, SaaS, CRM & AI | C2B Studio',
     description:
-      'Explore C2B Studio services: custom web applications, cross-platform mobile apps, SaaS platforms, CRM & ERP systems, websites, and AI & workflow automations.',
+      'C2B Studio services: custom web apps, cross-platform mobile apps, SaaS platforms, CRM & ERP systems, websites and AI workflow automations.',
     heading: 'Services & Solutions',
     intro:
       'Six engineering disciplines, each with clear scopes, turnaround times and deliverables — from a focused MVP to a dedicated engineering squad.',
