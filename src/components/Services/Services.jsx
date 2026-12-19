@@ -1,9 +1,57 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 
+// Tech logos (Simple Icons, CC0). Dark brand colours are shown light so they read on the dark card.
+const TECH = {
+  react: ['React', '#61DAFB'],
+  reactnative: ['React Native', '#61DAFB', 'react'],
+  nextdotjs: ['Next.js', '#FFFFFF'],
+  nodedotjs: ['Node.js', '#5FA04E'],
+  typescript: ['TypeScript', '#3178C6'],
+  postgresql: ['PostgreSQL', '#4169E1'],
+  docker: ['Docker', '#2496ED'],
+  expo: ['Expo', '#FFFFFF'],
+  firebase: ['Firebase', '#FFCA28'],
+  apple: ['App Store', '#FFFFFF'],
+  googleplay: ['Google Play', '#34A853'],
+  stripe: ['Stripe', '#635BFF'],
+  supabase: ['Supabase', '#3FCF8E'],
+  vercel: ['Vercel', '#FFFFFF'],
+  prisma: ['Prisma', '#FFFFFF'],
+  redis: ['Redis', '#FF4438'],
+  mongodb: ['MongoDB', '#47A248'],
+  googlesheets: ['Google Sheets', '#34A853'],
+  vite: ['Vite', '#A855F7'],
+  tailwindcss: ['Tailwind CSS', '#06B6D4'],
+  threedotjs: ['Three.js', '#FFFFFF'],
+  framer: ['Framer Motion', '#0099FF'],
+  n8n: ['n8n', '#EA4B71'],
+  anthropic: ['Claude AI', '#D97757'],
+  zapier: ['Zapier', '#FF4F00'],
+  make: ['Make', '#A855F7'],
+  whatsapp: ['WhatsApp', '#25D366'],
+  googleappsscript: ['Apps Script', '#4285F4'],
+};
+
+function TechLogo({ id, compact }) {
+  const [name, color, file = id] = TECH[id];
+  const mask = `url(/assets/tech/${file}.svg) center / contain no-repeat`;
+  return (
+    <li className="flex items-center gap-2.5 min-w-0" title={name}>
+      <span
+        aria-hidden="true"
+        className="block flex-shrink-0 w-[18px] h-[18px] lg:w-5 lg:h-5"
+        style={{ background: color, WebkitMask: mask, mask }}
+      />
+      <span className={compact ? 'sr-only' : 'text-[13px] text-white/65 truncate'}>{name}</span>
+    </li>
+  );
+}
+
 const servicesData = [
   {
     id: 'web-applications',
+    stack: ['react', 'nextdotjs', 'nodedotjs', 'typescript', 'postgresql', 'docker'],
     tag: 'Popular',
     image: '/assets/images/services/web-applications.webp',
     imageAlt: 'A laptop showing source code on a desk',
@@ -21,6 +69,7 @@ const servicesData = [
   },
   {
     id: 'mobile-apps',
+    stack: ['reactnative', 'expo', 'firebase', 'typescript', 'apple', 'googleplay'],
     tag: 'iOS · Android',
     image: '/assets/images/services/mobile-apps.webp',
     imageAlt: 'A hand holding a smartphone beside a coffee cup',
@@ -38,6 +87,7 @@ const servicesData = [
   },
   {
     id: 'saas',
+    stack: ['nextdotjs', 'stripe', 'supabase', 'postgresql', 'redis', 'vercel'],
     tag: 'Cloud',
     image: '/assets/images/services/saas.webp',
     imageAlt: 'A laptop showing an analytics dashboard',
@@ -55,6 +105,7 @@ const servicesData = [
   },
   {
     id: 'crm-erp',
+    stack: ['react', 'nodedotjs', 'prisma', 'postgresql', 'mongodb', 'googlesheets'],
     tag: 'Enterprise',
     image: '/assets/images/services/crm-erp.webp',
     imageAlt: 'A team working together on laptops at a shared table',
@@ -72,6 +123,7 @@ const servicesData = [
   },
   {
     id: 'websites',
+    stack: ['react', 'vite', 'tailwindcss', 'threedotjs', 'framer', 'vercel'],
     tag: 'Brand',
     image: '/assets/images/services/websites.webp',
     imageAlt: 'A desktop computer on a dark desk',
@@ -89,6 +141,7 @@ const servicesData = [
   },
   {
     id: 'automations',
+    stack: ['n8n', 'anthropic', 'zapier', 'make', 'whatsapp', 'googleappsscript'],
     tag: 'AI · Workflows',
     image: '/assets/images/services/automations.webp',
     imageAlt: 'Glowing optical fibre cables on a dark surface',
@@ -236,9 +289,9 @@ export default function Services() {
                     key={service.id}
                     ref={(node) => (cardRefs.current[i] = node)}
                     aria-hidden={active !== i}
-                    className="services-card absolute inset-0 rounded-[22px] sm:rounded-[28px] overflow-hidden bg-[#0E0E10] border border-white/10 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.85)] will-change-transform flex flex-col"
+                    className="services-card absolute inset-0 rounded-[22px] sm:rounded-[28px] overflow-hidden bg-[#0E0E10] border border-white/10 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.85)] will-change-transform flex flex-col lg:flex-row"
                   >
-                    <div className="relative h-[56%] sm:h-[60%] overflow-hidden">
+                    <div className="relative h-[50%] sm:h-[54%] lg:h-full lg:w-[46%] flex-shrink-0 overflow-hidden">
                       <img
                         src={service.image}
                         alt={service.imageAlt}
@@ -246,18 +299,48 @@ export default function Services() {
                         decoding="async"
                         className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-out hover:scale-[1.03]"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-b from-black/45 via-transparent to-[#0E0E10]" />
+                      <div className="absolute inset-0 bg-gradient-to-b lg:bg-gradient-to-r from-black/45 via-transparent to-[#0E0E10]" />
                       <span className="absolute top-4 left-5 sm:top-6 sm:left-7 text-[10px] sm:text-xs font-mono font-semibold uppercase tracking-[0.22em] text-white">
                         {service.tag}
                       </span>
                     </div>
-                    <div className="flex-1 flex flex-col px-5 sm:px-8 pt-3 sm:pt-4 pb-5 sm:pb-7">
-                      <h3 className="text-xl sm:text-2xl lg:text-[28px] font-semibold tracking-tight text-white leading-tight">
+                    <div className="flex-1 min-w-0 flex flex-col px-5 sm:px-8 lg:pl-8 lg:pr-10 xl:pr-12 pt-3 sm:pt-4 lg:pt-10 xl:pt-12 pb-5 sm:pb-7 lg:pb-10 xl:pb-12">
+                      <h3 className="text-xl sm:text-2xl lg:text-[30px] xl:text-[34px] font-semibold tracking-tight text-white leading-tight">
                         {service.title}
                       </h3>
-                      <p className="mt-2 text-[13px] sm:text-[15px] leading-relaxed text-white/60 line-clamp-3">
+                      <p className="mt-2 lg:mt-3 text-[13px] sm:text-[15px] xl:text-base leading-relaxed text-white/60 line-clamp-3 lg:line-clamp-4">
                         {service.description}
                       </p>
+                      {/* Tech stack: logos only below lg, logos with names on desktop */}
+                      <div className="mt-3 lg:mt-6">
+                        <span className="hidden lg:block text-[11px] font-mono uppercase tracking-[0.2em] text-white/40 mb-3">
+                          Tech stack
+                        </span>
+                        <ul aria-label={`${service.title} tech stack`} className="flex flex-wrap gap-x-4 gap-y-2 lg:hidden">
+                          {service.stack.map((t) => (
+                            <TechLogo key={t} id={t} compact />
+                          ))}
+                        </ul>
+                        <ul aria-label={`${service.title} tech stack`} className="hidden lg:grid grid-cols-2 2xl:grid-cols-3 gap-x-5 gap-y-3.5">
+                          {service.stack.map((t) => (
+                            <TechLogo key={t} id={t} />
+                          ))}
+                        </ul>
+                      </div>
+                      {/* What's included: only on large, tall desktop screens where the card has room */}
+                      <div className="services-includes hidden mt-7">
+                        <span className="block text-[11px] font-mono uppercase tracking-[0.2em] text-white/40 mb-3">
+                          What you get
+                        </span>
+                        <ul className="space-y-2">
+                          {service.deliverables.slice(0, 4).map((d) => (
+                            <li key={d} className="flex items-baseline gap-3 text-[14px] text-white/65">
+                              <span aria-hidden="true" className="w-3 h-px bg-coral translate-y-[-4px] flex-shrink-0" />
+                              {d}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
                       <Link
                         to={`/services?service=${service.id}`}
                         tabIndex={active === i ? 0 : -1}
@@ -311,8 +394,11 @@ export default function Services() {
         }
         @media (min-width: 1024px) {
           .services-card-size {
-            width: min(46vw, calc(min(600px, calc(100svh - 330px)) * 1.15));
+            width: min(66vw, calc(min(600px, calc(100svh - 330px)) * 1.6));
           }
+        }
+        @media (min-width: 1280px) and (min-height: 860px) {
+          .services-includes { display: block; }
         }
         .services-card { transform-origin: center center; backface-visibility: hidden; }
       `}</style>
