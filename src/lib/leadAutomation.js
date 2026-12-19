@@ -133,7 +133,7 @@ export async function dispatchLead(rawPayload) {
     leadScore,
     attribution,
     timestamp: new Date().toISOString(),
-    recipient: 'hello.c2bstudio@gmail.com',
+    recipient: 'hello@c2bstudio.in',
   };
 
   const webhookUrl = import.meta.env.VITE_LEAD_WEBHOOK_URL || '/api/lead-webhook';

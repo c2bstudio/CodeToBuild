@@ -19,20 +19,23 @@ const STUDIO_URL = 'https://c2bstudio.in';
 const CALL_DURATION_MIN = 30;
 
 // Email sender details. A clear sender name and a working reply-to address help the
-// auto-replies land in the inbox instead of Spam.
+// auto-replies land in the inbox instead of Spam. All mail is sent from and answered at
+// the studio mailbox, hello@c2bstudio.in.
 const SENDER_NAME = 'C2B Studio';
-const REPLY_TO = 'hello.c2bstudio@gmail.com';
+const REPLY_TO = 'hello@c2bstudio.in';
 
-// Send the replies from your own domain (e.g. 'hello@c2bstudio.in') instead of Gmail.
-// Mail from a domain with its own SPF/DKIM lands in the inbox far more often than automated
-// mail from a @gmail.com address. It works once this address is added in Gmail under
-// Settings -> Accounts and Import -> "Send mail as" (through Hostinger's SMTP). Until then,
-// or if it is left empty, replies go out from this Gmail account as before.
+// Every email this script sends goes through the website's mail relay, which sends it from
+// hello@c2bstudio.in through Hostinger (Vercel's SMTP_* variables). Only if the relay is
+// unreachable does the script fall back to sending through Gmail.
+const MAIL_RELAY_URL = STUDIO_URL + '/api/send-mail';
+
+// Gmail fallback only: the address Gmail sends as when the relay is down. It works once it
+// is added in Gmail under Settings -> Accounts and Import -> "Send mail as" (through
+// Hostinger's SMTP). If it isn't, the fallback sends from this Gmail account.
 const FROM_ADDRESS = 'hello@c2bstudio.in';
 
-// Where new-lead alerts go. The script sends them from this account to itself, so they
-// always arrive (mail to yourself is never filtered as spam).
-const LEAD_ALERT_TO = 'hello.c2bstudio@gmail.com';
+// Where new-lead alerts go: the studio mailbox.
+const LEAD_ALERT_TO = 'hello@c2bstudio.in';
 
 // Leads that never get the 48-hour follow-up: your own test entries. Set a row's status
 // to "Test" in the sheet, or list test addresses here (lower case).
@@ -677,6 +680,7 @@ function flushStalePendingEmails() {
  */
 function sendLeadEmail(to, subject, htmlBody) {
   const text = htmlToText(htmlBody);
+  if (relayMail({ to: to, subject: subject, text: text, html: htmlBody })) return;
   const from = sendFromAddress();
   if (from) {
     GmailApp.sendEmail(to, subject, text, {
@@ -695,6 +699,31 @@ function sendLeadEmail(to, subject, htmlBody) {
     name: SENDER_NAME,
     replyTo: REPLY_TO,
   });
+}
+
+/**
+ * Sends one email from hello@c2bstudio.in through the website's relay (/api/send-mail).
+ * Returns true once the relay has sent it, false if it couldn't (then the caller falls back
+ * to Gmail).
+ */
+function relayMail(mail) {
+  const secret = getWebhookSecret();
+  if (!MAIL_RELAY_URL || !secret) return false;
+  try {
+    const res = UrlFetchApp.fetch(MAIL_RELAY_URL, {
+      method: 'post',
+      contentType: 'application/json',
+      headers: { 'x-c2b-secret': secret },
+      payload: JSON.stringify(mail),
+      muteHttpExceptions: true,
+      followRedirects: true,
+    });
+    if (res.getResponseCode() === 200) return true;
+    console.warn('Mail relay answered ' + res.getResponseCode() + ': ' + res.getContentText().slice(0, 200) + '; sending through Gmail.');
+  } catch (err) {
+    console.warn('Mail relay unreachable (' + err + '); sending through Gmail.');
+  }
+  return false;
 }
 
 // Plain-text version of an email's HTML, sent beside it
@@ -885,9 +914,12 @@ function sendLeadAlert(lead) {
     '<div style="font-family:sans-serif;max-width:620px;color:#18181b;line-height:1.5;">' +
     '<table style="border-collapse:collapse;width:100%;">' + table + '</table>' +
     (sheetUrl ? '<p><a href="' + esc(sheetUrl) + '">Open the Leads sheet</a></p>' : '') +
-    '<p style="color:#52525b;font-size:13px;">Reply to this lead from your Gmail: ' + esc(lead.email) + '</p>' +
+    '<p style="color:#52525b;font-size:13px;">Reply to this email to answer the lead: ' + esc(lead.email) + '</p>' +
     '</div>';
 
+  if (relayMail({ to: LEAD_ALERT_TO, subject: subject, text: text, html: html, replyTo: lead.email, fromName: SENDER_NAME + ' website' })) {
+    return;
+  }
   MailApp.sendEmail({
     to: LEAD_ALERT_TO,
     subject: subject,
@@ -902,6 +934,7 @@ function isTestLead(email, status) {
   const e = String(email || '').toLowerCase().trim();
   if (String(status || '').toLowerCase() === 'test') return true;
   if (e === String(LEAD_ALERT_TO).toLowerCase() || e === String(REPLY_TO).toLowerCase()) return true;
+  if (e === String(FROM_ADDRESS).toLowerCase() || e === 'hello.c2bstudio@gmail.com') return true;
   if (/@(example\.(com|org|net)|[^@]+\.(test|example|invalid))$/.test(e)) return true;
   return TEST_EMAILS.indexOf(e) !== -1;
 }
