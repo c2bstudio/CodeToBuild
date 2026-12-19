@@ -309,6 +309,11 @@ export default function Services() {
             width: min(52vw, calc(min(600px, calc(100svh - 330px)) * 0.78));
           }
         }
+        @media (min-width: 1024px) {
+          .services-card-size {
+            width: min(46vw, calc(min(600px, calc(100svh - 330px)) * 1.15));
+          }
+        }
         .services-card { transform-origin: center center; backface-visibility: hidden; }
       `}</style>
     </section>
