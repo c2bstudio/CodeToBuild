@@ -194,7 +194,9 @@ export async function dispatchLead(rawPayload) {
       res = await fetch(webhookUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(leadPayload),
+        // Ask the server to answer as soon as the slot and Meet link are saved;
+        // the emails follow in the "notify" request below
+        body: JSON.stringify({ ...leadPayload, deferEmails: true }),
       });
     } catch {
       return bookingFailed;
@@ -217,6 +219,17 @@ export async function dispatchLead(rawPayload) {
     }
 
     webhookResult = data;
+
+    // Send the booking's emails now, without making the visitor wait for them.
+    // keepalive lets the request finish even if the visitor closes the page.
+    if (data.notifyId) {
+      fetch(webhookUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        keepalive: true,
+        body: JSON.stringify({ action: 'notify', notifyId: data.notifyId }),
+      }).catch(() => null);
+    }
 
     // Fire Web3Forms in background so confirmation appears immediately once slot is reserved
     sendWeb3Forms(webhookResult.meetLink || '');

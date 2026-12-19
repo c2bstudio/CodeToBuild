@@ -114,6 +114,16 @@ export default function ScheduleMeetingModal() {
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  // Which step the booking is on while the server works, so the wait never looks stuck
+  const [submitStep, setSubmitStep] = useState(0);
+  useEffect(() => {
+    if (!isSubmitting) {
+      setSubmitStep(0);
+      return undefined;
+    }
+    const timers = [setTimeout(() => setSubmitStep(1), 1500), setTimeout(() => setSubmitStep(2), 3500)];
+    return () => timers.forEach(clearTimeout);
+  }, [isSubmitting]);
   const [confirmed, setConfirmed] = useState(false);
   const [meetLink, setMeetLink] = useState('');
   const [slotError, setSlotError] = useState('');
@@ -489,12 +499,15 @@ export default function ScheduleMeetingModal() {
               >
                 <span>
                   {isSubmitting
-                    ? 'Confirming Slot...'
+                    ? ['Reserving your slot…', 'Creating your Google Meet link…', 'Almost done…'][submitStep]
                     : selectedDate && selectedSlot
                       ? `Confirm · ${formattedDate}, ${selectedSlot}`
                       : 'Select a Time Slot First'}
                 </span>
                 {!isSubmitting && <ArrowRight className="w-4 h-4" />}
+                {isSubmitting && (
+                  <span className="w-4 h-4 rounded-full border-2 border-white/40 border-t-white animate-spin" aria-hidden="true" />
+                )}
               </button>
             </form>
           </div>

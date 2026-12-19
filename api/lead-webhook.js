@@ -66,6 +66,7 @@ const str = (value, max) =>
 const text = (value, max) =>
   typeof value === 'string' ? value.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim().slice(0, max) : '';
 
+const NOTIFY_ID_RE = /^[0-9a-f-]{36}$/i;
 const EMAIL_RE = /^[^\s@<>()",;:]+@[^\s@<>()",;:]+\.[a-z]{2,}$/i;
 
 function sanitizeLead(payload) {
@@ -83,6 +84,7 @@ function sanitizeLead(payload) {
     leadScore: ['Hot', 'Warm', 'Nurture'].includes(payload.leadScore) ? payload.leadScore : 'Warm',
     source: str(payload.source, 60),
     message: text(payload.message, 3000),
+    deferEmails: payload.deferEmails === true,
     attribution: {
       utm_source: str(attribution.utm_source, 60),
       utm_medium: str(attribution.utm_medium, 60),
@@ -151,6 +153,33 @@ export default async function handler(req, res) {
     return res.status(200).json({ ok: true });
   }
 
+  // Second step of a booking: ask the Apps Script to send the emails it held back so the
+  // visitor could see the confirmation sooner. Only a valid id from a real booking does anything.
+  if (payload.action === 'notify') {
+    const notifyId = str(payload.notifyId, 40);
+    if (!NOTIFY_ID_RE.test(notifyId)) {
+      return res.status(400).json({ ok: false, error: 'Invalid notifyId' });
+    }
+    if (!webhookUrl) return res.status(200).json({ ok: true, forwarded: false });
+    try {
+      const secret = process.env.N8N_WEBHOOK_SECRET;
+      const headers = { 'Content-Type': 'application/json' };
+      if (secret) headers['x-c2b-secret'] = secret;
+      const upstream = await fetch(webhookUrl, {
+        method: 'POST',
+        headers,
+        redirect: 'follow',
+        body: JSON.stringify({ action: 'notify', notifyId, ...(secret ? { secret } : {}) }),
+        signal: AbortSignal.timeout(25000),
+      });
+      const data = await upstream.json().catch(() => null);
+      return res.status(upstream.ok && data && data.ok !== false ? 200 : 502).json({ ok: Boolean(data && data.ok !== false) });
+    } catch (err) {
+      console.error('lead-webhook notify failed', err);
+      return res.status(500).json({ ok: false });
+    }
+  }
+
   const lead = sanitizeLead(payload);
   if (!EMAIL_RE.test(lead.email)) {
     return res.status(400).json({ ok: false, error: 'Please enter a valid email address.' });
@@ -215,6 +244,9 @@ export default async function handler(req, res) {
       ok: true,
       forwarded: true,
       meetLink: typeof upstreamData.meetLink === 'string' ? upstreamData.meetLink : '',
+      ...(typeof upstreamData.notifyId === 'string' && NOTIFY_ID_RE.test(upstreamData.notifyId)
+        ? { notifyId: upstreamData.notifyId }
+        : {}),
     });
   } catch (err) {
     console.error('lead-webhook failed', err);
