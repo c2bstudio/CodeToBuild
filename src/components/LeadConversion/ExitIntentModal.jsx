@@ -118,7 +118,7 @@ export default function ExitIntentModal() {
                 <option value="Mobile App Development">Mobile App</option>
                 <option value="SaaS">SaaS Platform / MVP</option>
                 <option value="CRM & ERP">CRM &amp; ERP System</option>
-                <option value="Automations">AI &amp; Workflow Automation</option>
+                <option value="AI Agents & Automations">AI Agents &amp; Automations</option>
               </select>
 
               <input

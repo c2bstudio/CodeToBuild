@@ -15,7 +15,7 @@
 - [SaaS Platforms & MVPs](https://c2bstudio.in/services/saas): Multi-tenant SaaS engineering, Stripe subscription billing, workspace management, and webhook engines.
 - [CRM & ERP Systems](https://c2bstudio.in/services/crm-erp): Custom enterprise operations software, inventory & pipeline tracking, automated invoicing, and third-party ERP sync.
 - [Websites](https://c2bstudio.in/services/websites): Sub-second brand websites engineered for 90+ Core Web Vitals, interactive 3D/motion experiences, headless CMS, and technical SEO.
-- [AI & Workflow Automations](https://c2bstudio.in/services/automations): Autonomous AI agents, n8n/webhook integrations, automated lead routing, and CRM/ERP synchronization.
+- [AI Agents & Automations](https://c2bstudio.in/services/automations): Autonomous AI agents, n8n/webhook integrations, automated lead routing, and CRM/ERP synchronization.
 
 ## Key Pages & Resources
 - [Home](https://c2bstudio.in/): Overview, 3D showcase, process, FAQ, and free site audit / MVP blueprint.

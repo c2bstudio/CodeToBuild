@@ -350,9 +350,9 @@ export const SERVICES_CATALOG = {
 
   automations: {
     id: 'automations',
-    title: 'Automations',
+    title: 'AI Agents & Automations',
     // Unique, search-focused <h1> and <title> for /services/<id>
-    heading: 'AI & Workflow Automation Services',
+    heading: 'AI Agent & Automation Services',
     category: 'AI Agents · Workflows · Systems',
     color: '#FFAE97',
     headline: 'Autonomous AI agents and intelligent workflows that eliminate operational bottlenecks.',

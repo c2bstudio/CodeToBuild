@@ -33,7 +33,7 @@ Custom management software and unified business operating systems that eliminate
 Editorial, high-impact marketing websites engineered with sub-second speeds, bespoke micro-interactions, and 90+ Core Web Vitals.
 - **Deliverables:** High-performance brand websites, interactive 3D & WebGL micro-animations, headless CMS & dynamic content, technical SEO & OpenGraph architecture.
 
-### 6. Automations & AI Workflows (`/services/automations`)
+### 6. AI Agents & Automations (`/services/automations`)
 Building autonomous AI workflows, intelligent bridges between software tools, and automated operational pipelines that eliminate repetitive work.
 - **Deliverables:** Autonomous AI agents & decision pipelines, multi-tool API & webhook integrations (n8n, Make), automated document & lead routing, CRM/ERP synchronization, and custom background bots.
 

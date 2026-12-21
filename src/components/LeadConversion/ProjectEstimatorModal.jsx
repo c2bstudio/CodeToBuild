@@ -7,7 +7,7 @@ const PROJECT_TYPES = [
   { id: 'Mobile App Development', label: 'Mobile App', desc: 'iOS & Android cross-platform React Native' },
   { id: 'SaaS', label: 'SaaS Platform / MVP', desc: 'Multi-tenant billing, workspaces & auth' },
   { id: 'CRM & ERP', label: 'CRM & ERP System', desc: 'Custom operations, inventory & pipelines' },
-  { id: 'Automations', label: 'AI & Automations', desc: 'Autonomous agents, n8n/API workflows' },
+  { id: 'AI Agents & Automations', label: 'AI Agents & Automations', desc: 'Autonomous agents, n8n/API workflows' },
 ];
 
 const TIMELINES = [

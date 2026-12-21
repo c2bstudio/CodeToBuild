@@ -25,10 +25,10 @@ export const FAQ_DATABASE = [
 3. **SaaS**: Multi-tenant architectures, subscription billing, onboarding flows, and cloud infrastructure.
 4. **CRM & ERP**: Tailor-made business management systems, automated pipelines, and operational tools.
 5. **Websites**: Editorial, high-speed marketing websites with micro-interactions and 90+ Core Web Vitals.
-6. **Automations**: Autonomous AI agents, intelligent multi-tool workflows, and automated operational pipelines.
+6. **AI Agents & Automations**: Autonomous AI agents, intelligent multi-tool workflows, and automated operational pipelines.
 
 Would you like more details on any specific service?`,
-    followUpOptions: ["Tell me about Web Applications", "Tell me about Automations", "Tell me about SaaS", "Schedule a meeting"],
+    followUpOptions: ["Tell me about Web Applications", "Tell me about AI Agents & Automations", "Tell me about SaaS", "Schedule a meeting"],
   },
   {
     id: "web-applications",
@@ -94,7 +94,7 @@ Every web app is built for sub-second speeds, smooth workflows, and reliable clo
   {
     id: "automations",
     keywords: ["automation", "automations", "ai agents", "workflow", "workflows", "bots", "n8n", "zapier", "ai automation"],
-    title: "Automations & AI Systems",
+    title: "AI Agents & Automations",
     response: `We architect autonomous AI workflows and intelligent system integrations:
 
 * **Autonomous AI Agents**: Multi-agent pipelines capable of reasoning, document parsing, and execution.
