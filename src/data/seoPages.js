@@ -13,10 +13,10 @@ export const SEO_PAGES = {
     path: '/',
     title: 'C2B Studio | Web, Mobile & SaaS Development Studio in India',
     description:
-      'C2B Studio (Code2Build) builds web apps, mobile apps, SaaS platforms, custom CRM & ERP systems and AI workflow automations for growing businesses.',
+      'C2B Studio (Code2Build) builds web apps, mobile apps, SaaS platforms, custom CRM & ERP systems and AI agents and workflow automations for growing businesses.',
     heading: 'You think it. We make it real.',
     intro:
-      'C2B Studio (Code2Build) is a software engineering studio building web applications, mobile apps, SaaS platforms, CRM & ERP systems, websites and AI workflow automations.',
+      'C2B Studio (Code2Build) is a software engineering studio building web applications, mobile apps, SaaS platforms, CRM & ERP systems, websites and AI agents and workflow automations.',
   },
   about: {
     path: '/about',
@@ -33,7 +33,7 @@ export const SEO_PAGES = {
     breadcrumb: 'Services',
     title: 'Services: Web, Mobile, SaaS, CRM & AI | C2B Studio',
     description:
-      'C2B Studio services: custom web apps, cross-platform mobile apps, SaaS platforms, CRM & ERP systems, websites and AI workflow automations.',
+      'C2B Studio services: custom web apps, cross-platform mobile apps, SaaS platforms, CRM & ERP systems, websites and AI agents and workflow automations.',
     heading: 'Services & Solutions',
     intro:
       'Six engineering disciplines, each with clear scopes, turnaround times and deliverables — from a focused MVP to a dedicated engineering squad.',
@@ -52,7 +52,7 @@ export const SEO_PAGES = {
     breadcrumb: 'Contact',
     title: 'Contact C2B Studio | Start a Project or Book a Strategy Call',
     description:
-      'Get in touch with C2B Studio (Code2Build) for custom web applications, mobile apps, SaaS MVPs, CRM/ERP systems, and AI workflow automations. 24-hour response guarantee.',
+      'Get in touch with C2B Studio (Code2Build) for custom web applications, mobile apps, SaaS MVPs, CRM/ERP systems, and AI agents and workflow automations. 24-hour response guarantee.',
     heading: "Let's build your next digital breakthrough.",
     intro:
       'Fill in your project details or contact us directly. We review every inquiry personally and reply within 24 hours with architectural feedback, timeline estimates and next steps.',
@@ -66,5 +66,5 @@ export const SERVICE_META_DESCRIPTIONS = {
   saas: 'SaaS platform and MVP development: multi-tenant architecture, billing and auth, built to onboard paying customers. Start with C2B Studio.',
   'crm-erp': 'Custom CRM and ERP software that unifies sales, inventory and operations in one system. Replace spreadsheets with C2B Studio.',
   websites: 'High-performance website design and development: editorial design, fast load times and conversion focus. Book a call with C2B Studio.',
-  automations: 'AI and workflow automation services that remove manual work: lead pipelines, follow-ups and integrations. Talk to C2B Studio.',
+  automations: 'AI agents and workflow automations that remove manual work: support and lead agents, follow-ups and integrations. Talk to C2B Studio.',
 };

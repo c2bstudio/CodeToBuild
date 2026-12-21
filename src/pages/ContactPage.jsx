@@ -14,7 +14,7 @@ const SERVICES_LIST = [
   'SaaS',
   'CRM & ERP',
   'Websites',
-  'Automations',
+  'AI Agents & Automations',
 ];
 
 export default function ContactPage() {

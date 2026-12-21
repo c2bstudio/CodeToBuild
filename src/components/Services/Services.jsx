@@ -142,13 +142,13 @@ const servicesData = [
   {
     id: 'automations',
     stack: ['n8n', 'anthropic', 'zapier', 'make', 'whatsapp', 'googleappsscript'],
-    tag: 'AI · Workflows',
+    tag: 'AI Agents · Workflows',
     image: '/assets/images/services/automations.webp',
     imageAlt: 'Glowing optical fibre cables on a dark surface',
-    title: 'Automations',
+    title: 'AI Agents & Automations',
     category: 'AI Agents · Workflows · Systems',
     description:
-      'Building autonomous AI workflows, intelligent bridges between software tools, and automated operational pipelines that eliminate repetitive work.',
+      'AI agents that answer, qualify and act for your business, and workflows that connect your tools and take repetitive work off your team.',
     deliverables: [
       'Autonomous AI Agents & Decision Pipelines',
       'Multi-Tool API & Webhook Integrations',
@@ -308,7 +308,12 @@ export default function Services() {
                       <h3 className="text-xl sm:text-2xl lg:text-[30px] xl:text-[34px] font-semibold tracking-tight text-white leading-tight">
                         {service.title}
                       </h3>
-                      <p className="mt-2 lg:mt-3 text-[13px] sm:text-[15px] xl:text-base leading-relaxed text-white/60 line-clamp-3 lg:line-clamp-4">
+                      <p
+                        className={`mt-2 lg:mt-3 text-[13px] sm:text-[15px] xl:text-base leading-relaxed text-white/60 line-clamp-3 ${
+                          // A long title can wrap to two lines on desktop: its card shows three lines of text and three deliverables, so nothing is cut off
+                          service.title.length > 18 ? '' : 'lg:line-clamp-4'
+                        }`}
+                      >
                         {service.description}
                       </p>
                       {/* Tech stack: logos only below lg, logos with names on desktop */}
@@ -333,7 +338,7 @@ export default function Services() {
                           What you get
                         </span>
                         <ul className="space-y-2">
-                          {service.deliverables.slice(0, 4).map((d) => (
+                          {service.deliverables.slice(0, service.title.length > 18 ? 3 : 4).map((d) => (
                             <li key={d} className="flex items-baseline gap-3 text-[14px] text-white/65">
                               <span aria-hidden="true" className="w-3 h-px bg-coral translate-y-[-4px] flex-shrink-0" />
                               {d}

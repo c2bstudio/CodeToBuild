@@ -8,7 +8,7 @@ const SERVICES = [
   'SaaS',
   'CRM & ERP',
   'Websites',
-  'Automations',
+  'AI Agents & Automations',
 ];
 
 /**
@@ -18,7 +18,7 @@ const SERVICES = [
  * - Fits within a single desktop viewport without scrolling (lg:h-[calc(100vh-4rem)])
  * - Soft/faded coral outline on field focus (focus:border-white/30)
  * - Compact Call Us and Email Us pills, address completely removed
- * - Updated Services listing: Websites, Web Application, Mobile App Development, AI Automations
+ * - Updated Services listing: Websites, Web Application, Mobile App Development, AI Agents & Automations
  */
 export default function Contact() {
   const [formData, setFormData] = useState({

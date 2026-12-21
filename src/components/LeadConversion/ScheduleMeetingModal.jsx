@@ -8,7 +8,7 @@ const TOPICS = [
   'Mobile App Development',
   'SaaS Platform / MVP',
   'CRM & ERP Systems',
-  'AI & Workflow Automations',
+  'AI Agents & Automations',
 ];
 
 const COMMON_TIMEZONES = [
