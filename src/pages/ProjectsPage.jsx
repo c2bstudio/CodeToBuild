@@ -47,82 +47,10 @@ const ALL_PROJECTS = [
     image: '/assets/images/works/ak-constructions.webp',
     featured: true,
   },
-  {
-    id: '03',
-    title: 'Nexus Cloud Analytics',
-    category: 'SaaS',
-    tagline: 'Multi-Tenant Cloud Analytics & Decision Platform',
-    description:
-      'A scalable multi-tenant SaaS platform featuring automated Stripe subscription metering, custom workspace permissions, and real-time webhook event processing.',
-    tags: ['Next.js', 'PostgreSQL', 'Stripe Billing', 'Redis', 'Docker'],
-    year: '2025',
-    link: 'https://orbenyx-portfolio.vercel.app/',
-    gradient: 'from-[#1a120b] via-[#24140c] to-[#0d0d0f]',
-    accentColor: '#FA4501',
-  },
-  {
-    id: '04',
-    title: 'Pulse Luxury Headless Store',
-    category: 'Websites',
-    tagline: 'High-Conversion Headless Brand Experience',
-    description:
-      'A sub-second headless storefront with localized currencies, real-time inventory synchronization, dynamic filtering, and custom checkout flows.',
-    tags: ['Next.js 14', 'Shopify Storefront', 'Stripe', 'Tailwind'],
-    year: '2024',
-    link: 'https://orbenyx-portfolio.vercel.app/',
-    gradient: 'from-[#12141c] via-[#101424] to-[#0a0b10]',
-    accentColor: '#3B82F6',
-  },
-  {
-    id: '05',
-    title: 'Aura Health Clinical OS',
-    category: 'Web Applications',
-    tagline: 'Telemedicine & Clinical Management Dashboard',
-    description:
-      'A secure HIPAA-compliant operating system for modern clinics, unifying patient scheduling, real-time video consults, and automated diagnostic records.',
-    tags: ['React', 'Node.js', 'Fastify', 'PostgreSQL', 'Tailwind'],
-    year: '2024',
-    link: 'https://prathapdev.vercel.app/',
-    gradient: 'from-[#141814] via-[#102016] to-[#0a0f0c]',
-    accentColor: '#10B981',
-  },
-  {
-    id: '06',
-    title: 'Verve Enterprise ERP & Operations',
-    category: 'CRM & ERP',
-    tagline: 'Internal Operations & Automated Invoicing Suite',
-    description:
-      'A unified operational backbone orchestrating global supply chain inventory, staff analytics, automated compliance audits, and real-time P&L reporting.',
-    tags: ['TypeScript', 'Cloudflare Workers', 'Supabase', 'Tailwind'],
-    year: '2024',
-    link: 'https://prathapdev.vercel.app/',
-    gradient: 'from-[#18121a] via-[#201024] to-[#0d0912]',
-    accentColor: '#A855F7',
-  },
-  {
-    id: '07',
-    title: 'Apex Performance Mobile Suite',
-    category: 'Mobile App Development',
-    tagline: 'Cross-Platform Native Health & Biometric Tracking App',
-    description:
-      'An offline-first cross-platform mobile application engineered with fluid 60fps gesture physics, biometric FaceID security, and background cloud synchronization.',
-    tags: ['React Native', 'Expo', 'iOS', 'Android', 'SQLite'],
-    year: '2025',
-    link: 'https://prathapdev.vercel.app/',
-    gradient: 'from-[#1c1410] via-[#24160c] to-[#0a0808]',
-    accentColor: '#FB581F',
-  },
 ];
 
-const CATEGORIES = [
-  'All',
-  'Web Applications',
-  'Mobile App Development',
-  'SaaS',
-  'CRM & ERP',
-  'Websites',
-  'Automations',
-];
+// Only categories that have a project, so no filter shows an empty grid
+const CATEGORIES = ['All', ...new Set(ALL_PROJECTS.map((p) => p.category))];
 
 export default function ProjectsPage() {
   usePageMeta({
