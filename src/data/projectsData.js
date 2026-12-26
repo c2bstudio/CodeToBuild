@@ -4,11 +4,11 @@
 export const PROJECTS_DATA = [
   {
     id: '01',
-    title: 'Orbenyx',
-    description: 'A modern Story Telling website for a tech startup.',
-    link: 'https://orbenyx-portfolio.vercel.app/',
+    title: 'Campa Redesign',
+    description: 'An unofficial website concept for Campa, the Indian cola brand, with a flavour switcher and the brand\'s story.',
+    link: 'https://camparedign.vercel.app/',
     exploreText: 'EXPLORE PROJECT',
-    image: '/assets/images/works/orbenyx.jpg',
+    image: '/assets/images/works/campa-redesign.webp',
   },
   {
     id: '02',
