@@ -20,7 +20,7 @@
 ## Key Pages & Resources
 - [Home](https://c2bstudio.in/): Overview, 3D showcase, process, FAQ, and free site audit / MVP blueprint.
 - [About C2B Studio](https://c2bstudio.in/about): Engineering philosophy, reliability targets (99.9% uptime, <1s edge response), and 100% IP transfer.
-- [Selected Projects](https://c2bstudio.in/projects): Portfolio including Orbenyx Technologies and Prathap Creative Development.
+- [Selected Projects](https://c2bstudio.in/projects): Portfolio including the Campa Redesign concept, AK Constructions, Orbenyx Technologies and Prathap Creative Development.
 - [Contact & Discovery Call](https://c2bstudio.in/contact): Direct project inquiry portal and 30-minute Google Meet strategy call booking.
 - [SaaS & MVP Launch Blueprint (PDF)](https://c2bstudio.in/C2B-Studio-SaaS-MVP-Blueprint.pdf): Free 2-page founder playbook covering scope prioritization, architecture, performance, and launch readiness.
 - [Full AI Context](https://c2bstudio.in/llms-full.txt): Detailed service specifications, 5-stage process, and FAQ answers.

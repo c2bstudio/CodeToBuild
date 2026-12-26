@@ -9,6 +9,19 @@ import { SEO_PAGES } from '../data/seoPages';
 
 const ALL_PROJECTS = [
   {
+    id: '09',
+    title: 'Campa Redesign',
+    category: 'Websites',
+    tagline: 'Unofficial Website Concept for an Indian Soft Drink Brand',
+    description:
+      'An unofficial redesign concept for Campa: a bold landing page with a can-by-can flavour switcher, the brand\'s story from 1949 to its 2023 return, and where to buy it. Made as a pitch; not affiliated with Campa or its owner.',
+    tags: ['Vite', 'JavaScript', 'CSS Animation'],
+    year: '2026',
+    link: 'https://camparedign.vercel.app/',
+    image: '/assets/images/works/campa-redesign.webp',
+    featured: true,
+  },
+  {
     id: '01',
     title: 'Orbenyx Technologies',
     category: 'Websites',
