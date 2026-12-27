@@ -52,10 +52,10 @@ function BookCallButton({ className = '' }) {
 function WorkShowcase() {
   return (
     <div className="relative w-full max-w-[600px] mx-auto lg:mx-0 lg:ml-auto">
-      {/* Browser: AK Constructions */}
+      {/* Browser: Campa Redesign */}
       <Link
-        to="/projects/ak-constructions"
-        aria-label="AK Constructions case study"
+        to="/projects/campa-redesign"
+        aria-label="Campa Redesign case study"
         className="group block rounded-xl sm:rounded-2xl overflow-hidden border border-white/12 bg-[#141416] shadow-[0_30px_80px_-24px_rgba(0,0,0,0.9)] transition-transform duration-300 hover:-translate-y-0.5"
       >
         <div className="flex items-center gap-1.5 px-3 sm:px-4 h-7 sm:h-9 border-b border-white/10 bg-[#18181B]">
@@ -63,31 +63,31 @@ function WorkShowcase() {
           <span className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-white/15" />
           <span className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-white/15" />
           <span className="ml-3 flex-1 max-w-[260px] h-4 sm:h-5 rounded-md bg-white/[0.06] text-[9px] sm:text-[11px] leading-4 sm:leading-5 px-2 text-white/45 font-display truncate">
-            akconstructions.vercel.app
+            camparedign.vercel.app
           </span>
         </div>
-        <div className="overflow-hidden aspect-[1440/727]">
+        <div className="overflow-hidden aspect-[1440/700]">
           <img
-            src="/assets/images/works/ak-constructions.webp"
-            alt="AK Constructions website: an architectural sketch of a house above the line Made of vision, built to endure"
+            src="/assets/images/works/campa-redesign.webp"
+            alt="Campa Redesign website: a purple Campa Cola can with the five flavours listed beside it"
             width="1440"
-            height="727"
+            height="700"
             fetchpriority="high"
             className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.025]"
           />
         </div>
       </Link>
 
-      {/* Phone: Prathap portfolio */}
+      {/* Phone: AK Constructions */}
       <Link
-        to="/projects/prathap"
-        aria-label="Prathap portfolio case study"
+        to="/projects/ak-constructions"
+        aria-label="AK Constructions case study"
         className="group absolute -bottom-6 sm:-bottom-10 -left-2 sm:-left-8 w-[23%] min-w-[78px] rounded-[16px] sm:rounded-[26px] p-[3px] sm:p-[5px] bg-[#1C1C1F] border border-white/15 shadow-[0_24px_60px_-18px_rgba(0,0,0,0.95)] transition-transform duration-300 hover:-translate-y-0.5"
       >
         <div className="overflow-hidden rounded-[13px] sm:rounded-[21px] aspect-[390/844]">
           <img
-            src="/assets/images/works/case/prathap-2.webp"
-            alt="Prathap portfolio on a phone"
+            src="/assets/images/works/case/ak-constructions-2.webp"
+            alt="AK Constructions website on a phone"
             width="390"
             height="844"
             loading="lazy"
@@ -99,7 +99,7 @@ function WorkShowcase() {
       {/* AI agent card */}
       <div
         aria-label="Example of an AI agent we build"
-        className="hidden sm:block absolute -bottom-14 right-0 w-[44%] min-w-[220px] max-w-[260px] rounded-2xl border border-white/12 bg-[#121214]/90 backdrop-blur-xl p-3.5 shadow-[0_24px_60px_-18px_rgba(0,0,0,0.95)] font-display"
+        className="hidden sm:block absolute -bottom-14 right-0 w-[44%] min-w-[210px] max-w-[220px] xl:max-w-[260px] rounded-2xl border border-white/12 bg-[#121214]/90 backdrop-blur-xl p-3.5 shadow-[0_24px_60px_-18px_rgba(0,0,0,0.95)] font-display"
       >
         <div className="flex items-center justify-between mb-3">
           <span className="flex items-center gap-2 text-[12px] text-white/80 font-medium">
@@ -148,15 +148,16 @@ export default function Hero({ isVisible = true }) {
     >
       {/* Copy and actions */}
       <div className="relative z-10 h-full w-full max-w-7xl mx-auto px-5 sm:px-10 lg:px-16 flex flex-col justify-end pointer-events-none">
-        <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-10 sm:gap-14 lg:gap-12 xl:gap-16 content-center items-center pt-10 sm:pt-14 lg:pt-0 pb-8 sm:pb-10 lg:pb-0">
-          <div {...R(4, 'order-1 lg:order-2 lg:col-span-6 pointer-events-auto px-2 sm:px-8 lg:px-0')}>
+        <div className="flex-1 min-h-0 flex flex-col lg:grid lg:grid-cols-12 gap-12 sm:gap-16 lg:gap-14 xl:gap-24 lg:content-center lg:items-center pt-9 sm:pt-14 lg:pt-0 lg:pb-6">
+          {/* Phones: the showcase sits under the copy and runs off the bottom edge with a soft fade */}
+          <div {...R(4, 'order-2 lg:col-span-6 relative flex-1 lg:flex-none flex items-center min-h-[180px] pointer-events-auto px-3 sm:px-12 lg:px-0 pb-10 sm:pb-16 lg:pb-0')}>
             <WorkShowcase />
           </div>
-          <div className="order-2 lg:order-1 lg:col-span-6 flex flex-col gap-4 sm:gap-5">
+          <div className="order-1 lg:col-span-6 flex flex-col gap-5 sm:gap-6 xl:gap-7">
             <p {...R(0, 'font-mono text-[11px] sm:text-xs uppercase tracking-[0.22em] text-coral')}>
               You think it. We make it real.
             </p>
-            <h1 {...R(1, 'font-display font-semibold text-white text-[34px] leading-[1.06] xs:text-[38px] sm:text-[52px] lg:text-[46px] xl:text-[58px] tracking-[-0.045em] lg:leading-[1.02] text-balance')}>
+            <h1 {...R(1, 'font-display font-semibold text-white text-[32px] leading-[1.08] xs:text-[36px] sm:text-[52px] lg:text-[46px] xl:text-[58px] tracking-[-0.045em] lg:leading-[1.02] text-balance')}>
               Websites, apps and AI agents <span className="text-white/50">for growing businesses.</span>
             </h1>
             <p {...R(2, 'font-display text-[15px] sm:text-lg lg:text-base xl:text-lg text-white/70 leading-relaxed tracking-[-0.01em] max-w-[34rem]')}>
@@ -164,7 +165,7 @@ export default function Hero({ isVisible = true }) {
               You own every line of code.
             </p>
 
-            <div {...R(3, 'mt-1 sm:mt-3 flex flex-col gap-3 pointer-events-auto')}>
+            <div {...R(3, 'mt-2 sm:mt-3 flex flex-col gap-3.5 pointer-events-auto')}>
               <div className="grid grid-cols-2 sm:flex gap-2.5 sm:gap-3 w-full sm:w-auto">
                 <StartProjectButton className="w-full sm:w-auto" />
                 <BookCallButton className="w-full sm:w-auto" />
@@ -177,7 +178,7 @@ export default function Hero({ isVisible = true }) {
         </div>
 
         {/* Stack strip */}
-        <div {...R(5, 'border-t border-white/10 py-4 sm:py-5 pr-16 xl:pr-0 flex items-center gap-6 pointer-events-auto')}>
+        <div {...R(5, 'hidden sm:flex border-t border-white/10 py-5 pr-16 xl:pr-0 items-center gap-6 pointer-events-auto')}>
           <span className="hidden md:block font-mono text-[11px] uppercase tracking-[0.2em] text-white/35 whitespace-nowrap">
             Built with
           </span>
