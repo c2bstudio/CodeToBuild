@@ -15,6 +15,7 @@ import { C_LOOP, TWO_LOOP, THREE_LOOP } from './logoContours';
 export default function Logo3D({
   className = '',
   autoRotate = true,
+  spinSpeed = 0.003,
   interactive = true,
   isActive = true,
   onLoaded,
@@ -305,7 +306,7 @@ export default function Logo3D({
         lastRenderTime = now;
 
         if (!isDragging) {
-          rotY += velX + (autoRotate ? 0.003 : 0);
+          rotY += velX + (autoRotate ? spinSpeed : 0);
           velX *= 0.94; // Exact inertia damping
         }
 
@@ -330,7 +331,7 @@ export default function Logo3D({
       coralMaterial.dispose();
       renderer.dispose();
     };
-  }, [interactive, autoRotate, onLoaded]);
+  }, [interactive, autoRotate, spinSpeed, onLoaded]);
 
   return (
     <div

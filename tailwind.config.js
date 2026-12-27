@@ -40,6 +40,7 @@ export default {
       fontFamily: {
         sans: ['Montserrat', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
         montserrat: ['Montserrat', 'sans-serif'],
+        display: ['Geist', 'Montserrat', 'system-ui', 'sans-serif'],
       },
       boxShadow: {
         'coral-glow': '0 0 25px -5px rgba(255, 107, 53, 0.4)',
