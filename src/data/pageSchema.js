@@ -6,6 +6,26 @@
 import { SEO_PAGES, SERVICE_META_DESCRIPTIONS } from './seoPages.js';
 import { SERVICES_CATALOG } from './servicesCatalog.js';
 import { getServiceFaqs } from './serviceFaqs.js';
+import { HOSUR_PAGE } from './hosurPage.js';
+
+// Where the studio works: based in Hosur, serving nearby cities, India and remote clients.
+export const AREA_SERVED = [
+  { '@type': 'City', name: 'Hosur' },
+  { '@type': 'AdministrativeArea', name: 'Krishnagiri district' },
+  { '@type': 'City', name: 'Bengaluru' },
+  { '@type': 'State', name: 'Tamil Nadu' },
+  { '@type': 'Country', name: 'India' },
+];
+
+const faqPage = (id, faqs) => ({
+  '@type': 'FAQPage',
+  '@id': id,
+  mainEntity: faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.question,
+    acceptedAnswer: { '@type': 'Answer', text: f.answer },
+  })),
+});
 
 const PAGE_TYPES = { about: 'AboutPage', contact: 'ContactPage', services: 'CollectionPage', projects: 'CollectionPage' };
 
@@ -61,7 +81,7 @@ export function routeSchema(path, siteUrl) {
         description: service.description,
         url,
         provider: { '@id': `${siteUrl}/#organization` },
-        areaServed: 'Worldwide',
+        areaServed: AREA_SERVED,
         hasOfferCatalog: {
           '@type': 'OfferCatalog',
           name: `${service.title} engagements`,
@@ -71,15 +91,31 @@ export function routeSchema(path, siteUrl) {
           })),
         },
       },
+      faqPage(`${url}#faq`, getServiceFaqs(service))
+    );
+  }
+
+  if (key === 'hosur') {
+    graph.push(
       {
-        '@type': 'FAQPage',
-        '@id': `${url}#faq`,
-        mainEntity: getServiceFaqs(service).map((f) => ({
-          '@type': 'Question',
-          name: f.question,
-          acceptedAnswer: { '@type': 'Answer', text: f.answer },
-        })),
-      }
+        '@type': 'Service',
+        '@id': `${url}#service`,
+        name: 'Software development in Hosur',
+        serviceType: 'Software development',
+        description: HOSUR_PAGE.intro,
+        url,
+        provider: { '@id': `${siteUrl}/#organization` },
+        areaServed: AREA_SERVED,
+        hasOfferCatalog: {
+          '@type': 'OfferCatalog',
+          name: 'Software development services in Hosur',
+          itemListElement: HOSUR_PAGE.builds.map((b) => ({
+            '@type': 'Offer',
+            itemOffered: { '@type': 'Service', name: b.title, description: b.text, url: `${siteUrl}/services/${b.service}` },
+          })),
+        },
+      },
+      faqPage(`${url}#faq`, HOSUR_PAGE.faqs)
     );
   }
 

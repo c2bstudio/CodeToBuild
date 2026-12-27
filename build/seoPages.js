@@ -22,6 +22,7 @@ import { SEO_PAGES, SERVICE_META_DESCRIPTIONS } from '../src/data/seoPages.js';
 import { SERVICES_CATALOG } from '../src/data/servicesCatalog.js';
 import { routeSchema } from '../src/data/pageSchema.js';
 import { getServiceFaqs } from '../src/data/serviceFaqs.js';
+import { HOSUR_PAGE } from '../src/data/hosurPage.js';
 
 const esc = (value) =>
   String(value ?? '')
@@ -35,6 +36,7 @@ const NAV = [
   ['/about', 'About'],
   ['/services', 'Services'],
   ['/projects', 'Projects'],
+  ['/software-company-hosur', 'Software Company in Hosur'],
   ['/contact', 'Contact'],
 ];
 
@@ -48,6 +50,15 @@ function buildRoutes() {
     { ...SEO_PAGES.services, links: serviceLinks },
     { ...SEO_PAGES.projects },
     { ...SEO_PAGES.contact },
+    {
+      ...SEO_PAGES.hosur,
+      sub: HOSUR_PAGE.builds.map((b) => ({ name: b.title, text: b.text })),
+      subHeading: 'What we build for businesses in Hosur',
+      points: HOSUR_PAGE.areas,
+      pointsHeading: 'Areas we serve',
+      faqs: HOSUR_PAGE.faqs,
+      links: serviceLinks,
+    },
   ];
 
   for (const s of services) {
@@ -73,11 +84,11 @@ function renderContent(route) {
   if (route.intro) parts.push(`<p>${esc(route.intro)}</p>`);
   if (route.body) parts.push(`<p>${esc(route.body)}</p>`);
   if (route.points?.length) {
-    parts.push(`<h2>What you get</h2><ul>${route.points.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>`);
+    parts.push(`<h2>${esc(route.pointsHeading || 'What you get')}</h2><ul>${route.points.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>`);
   }
   if (route.sub?.length) {
     parts.push(
-      `<h2>Engagement options</h2>${route.sub
+      `<h2>${esc(route.subHeading || 'Engagement options')}</h2>${route.sub
         .map((s) => `<h3>${esc(s.name)}</h3><p>${esc(s.text)}</p>`)
         .join('')}`
     );

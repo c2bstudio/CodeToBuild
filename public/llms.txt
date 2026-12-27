@@ -1,12 +1,13 @@
 # C2B Studio (Code2Build)
 
-> C2B Studio (also known as Code2Build) is a software engineering and digital product studio specializing in high-performance web applications, cross-platform mobile apps, multi-tenant SaaS platforms, custom CRM & ERP systems, modern websites, and AI workflow automations.
+> C2B Studio (also known as Code2Build) is a software development company based in Hosur, Tamil Nadu, India, specializing in high-performance web applications, cross-platform mobile apps, multi-tenant SaaS platforms, custom CRM & ERP systems, modern websites, and AI workflow automations.
 
 ## Core Identity
 - **Studio Name:** C2B Studio (Code2Build)
 - **Website:** https://c2bstudio.in/
 - **Email:** hello@c2bstudio.in
 - **Phone / WhatsApp:** +91 90424 69415
+- **Location:** Hosur, Krishnagiri district, Tamil Nadu, India (serving Hosur, Bengaluru, all of India and remote clients worldwide)
 - **Tagline:** You think it. We make it real.
 
 ## Services & Capabilities
@@ -21,6 +22,7 @@
 - [Home](https://c2bstudio.in/): Overview, 3D showcase, process, FAQ, and free site audit / MVP blueprint.
 - [About C2B Studio](https://c2bstudio.in/about): Engineering philosophy, reliability targets (99.9% uptime, <1s edge response), and 100% IP transfer.
 - [Selected Projects](https://c2bstudio.in/projects): Portfolio including the Campa Redesign concept, AK Constructions, Orbenyx Technologies and Prathap Creative Development.
+- [Software Company in Hosur](https://c2bstudio.in/software-company-hosur): What C2B Studio builds for businesses in Hosur and nearby (websites, ERP/CRM for SIPCOT manufacturers, apps, AI automations), areas served and FAQs.
 - [Contact & Discovery Call](https://c2bstudio.in/contact): Direct project inquiry portal and 30-minute Google Meet strategy call booking.
 - [SaaS & MVP Launch Blueprint (PDF)](https://c2bstudio.in/C2B-Studio-SaaS-MVP-Blueprint.pdf): Free 2-page founder playbook covering scope prioritization, architecture, performance, and launch readiness.
 - [Full AI Context](https://c2bstudio.in/llms-full.txt): Detailed service specifications, 5-stage process, and FAQ answers.

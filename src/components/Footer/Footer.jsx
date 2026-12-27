@@ -79,6 +79,14 @@ export default function Footer() {
               </a>
             </p>
 
+            {/* Location: the same city as the structured data and Google Business Profile */}
+            <p className="text-xs sm:text-[13px] font-normal text-zinc-400">
+              Software development company in{' '}
+              <Link to="/software-company-hosur" className="text-white hover:text-coral transition-colors">
+                Hosur, Tamil Nadu, India
+              </Link>
+            </p>
+
             {/* Share Thoughts On X Pill Button */}
             <a
               href="https://x.com/intent/tweet?text=Building%20with%20@C2BStudio"
@@ -119,6 +127,9 @@ export default function Footer() {
                 </li>
                 <li>
                   <Link to="/projects" className="hover:text-white transition-colors">Selected Works</Link>
+                </li>
+                <li>
+                  <Link to="/software-company-hosur" className="hover:text-white transition-colors">Software Company in Hosur</Link>
                 </li>
                 <li>
                   <Link to="/contact" className="hover:text-coral transition-colors font-medium">Contact Us</Link>

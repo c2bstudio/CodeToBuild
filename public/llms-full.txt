@@ -1,10 +1,11 @@
 # C2B Studio (Code2Build) — Comprehensive Studio Reference
 
-C2B Studio (Code2Build) is a creative software and digital innovation studio that designs, engineers, and scales production software for startups and growing enterprises.
+C2B Studio (Code2Build) is a software development company based in Hosur, Tamil Nadu, India, that designs, engineers, and scales production software for startups and growing businesses in Hosur, Bengaluru, across India and worldwide.
 
 - **Official URL:** https://c2bstudio.in/
 - **Contact Email:** hello@c2bstudio.in
 - **Phone / WhatsApp:** +91 90424 69415
+- **Location:** Hosur, Krishnagiri district, Tamil Nadu, India. Local page: https://c2bstudio.in/software-company-hosur
 - **Source Code & IP:** 100% ownership transferred to clients upon delivery.
 - **Performance Standard:** Engineered for 90+ Lighthouse Core Web Vitals, sub-second global edge delivery, and 0.000 Cumulative Layout Shift.
 
