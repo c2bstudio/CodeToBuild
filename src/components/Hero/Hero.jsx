@@ -178,64 +178,88 @@ function BookingAppMock() {
  * a booking app on a phone and an AI agent booking a call. Each promise in the headline
  * (websites, apps, AI agents) has its picture. All of it is drawn in code, so it stays sharp.
  */
-function WorkShowcase() {
+function AgentCard() {
   return (
-    <div className="relative w-full max-w-[600px] mx-auto lg:mx-0 lg:ml-auto" aria-hidden="true">
-      {/* Browser: web app */}
-      <div className="rounded-xl sm:rounded-2xl overflow-hidden border border-white/12 bg-[#141416] shadow-[0_30px_80px_-24px_rgba(0,0,0,0.9)] transition-transform duration-300 hover:-translate-y-0.5">
-        <div className="flex items-center gap-1.5 px-3 sm:px-4 h-7 sm:h-9 border-b border-white/10 bg-[#18181B]">
-          <span className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-white/15" />
-          <span className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-white/15" />
-          <span className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-white/15" />
-          <span className="ml-3 flex-1 max-w-[260px] h-4 sm:h-5 rounded-md bg-white/[0.06] text-[9px] sm:text-[11px] leading-4 sm:leading-5 px-2 text-white/45 font-display truncate">
-            app.northwind / dashboard
+    <div
+      aria-label="Example of an AI agent we build"
+      className="w-full rounded-2xl border border-white/12 bg-[#121214]/90 backdrop-blur-xl p-3.5 shadow-[0_24px_60px_-18px_rgba(0,0,0,0.95)] font-display"
+    >
+      <div className="flex items-center justify-between mb-3">
+        <span className="flex items-center gap-2 text-[12px] text-white/80 font-medium">
+          <span className="w-5 h-5 rounded-md bg-coral/15 text-coral grid place-items-center text-[10px] font-semibold">AI</span>
+          Lead agent
+        </span>
+        <span className="flex items-center gap-1.5 text-[10px] text-emerald-400/90">
+          <span className="relative flex w-1.5 h-1.5">
+            <span className="absolute inset-0 rounded-full bg-emerald-400 animate-ping opacity-60" />
+            <span className="relative w-1.5 h-1.5 rounded-full bg-emerald-400" />
           </span>
+          Live
+        </span>
+      </div>
+      <div className="flex flex-col gap-2 text-[11.5px] leading-snug">
+        <p className="self-end max-w-[85%] rounded-xl rounded-br-sm bg-white/[0.08] text-white/85 px-2.5 py-1.5">
+          Can you build online booking for our clinic?
+        </p>
+        <p className="self-start max-w-[90%] rounded-xl rounded-bl-sm bg-coral/15 text-white/90 px-2.5 py-1.5">
+          Yes. I have noted two branches and online payments. Shall I book a call?
+        </p>
+        <div className="mt-1 flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-2 text-[11px] text-white/75">
+          <svg className="w-3.5 h-3.5 text-emerald-400 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+          Call booked, Tue 11:00
         </div>
-        <Scaled width={640} height={360}>
-          <DashboardMock />
+      </div>
+    </div>
+  );
+}
+
+function BrowserFrame() {
+  return (
+    <div className="text-left rounded-2xl overflow-hidden border border-white/12 bg-[#141416] shadow-[0_40px_120px_-30px_rgba(0,0,0,0.95)]">
+      <div className="flex items-center gap-1.5 px-4 h-8 sm:h-10 border-b border-white/10 bg-[#18181B]">
+        <span className="w-2.5 h-2.5 rounded-full bg-white/15" />
+        <span className="w-2.5 h-2.5 rounded-full bg-white/15" />
+        <span className="w-2.5 h-2.5 rounded-full bg-white/15" />
+        <span className="ml-3 flex-1 max-w-[280px] h-5 rounded-md bg-white/[0.06] text-[11px] leading-5 px-2 text-white/45 font-display truncate">
+          app.northwind / dashboard
+        </span>
+      </div>
+      <Scaled width={640} height={360}>
+        <DashboardMock />
+      </Scaled>
+    </div>
+  );
+}
+
+function PhoneFrame() {
+  return (
+    <div className="rounded-[22px] xl:rounded-[28px] p-[4px] xl:p-[5px] bg-[#1C1C1F] border border-white/15 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.95)]">
+      <div className="overflow-hidden rounded-[18px] xl:rounded-[23px]">
+        <Scaled width={220} height={460}>
+          <BookingAppMock />
         </Scaled>
       </div>
+    </div>
+  );
+}
 
-      {/* Phone: mobile app */}
-      <div className="absolute -bottom-6 sm:-bottom-10 -left-2 sm:-left-8 lg:-left-3 xl:-left-6 w-[25%] min-w-[84px] rounded-[16px] sm:rounded-[26px] p-[3px] sm:p-[5px] bg-[#1C1C1F] border border-white/15 shadow-[0_24px_60px_-18px_rgba(0,0,0,0.95)] transition-transform duration-300 hover:-translate-y-0.5">
-        <div className="overflow-hidden rounded-[13px] sm:rounded-[21px]">
-          <Scaled width={220} height={460}>
-            <BookingAppMock />
-          </Scaled>
-        </div>
+/**
+ * The work as the hero's backdrop: a business dashboard rising from the bottom edge, a booking
+ * app on the left and an AI agent on the right, all drawn in code so they stay sharp. A dark wash
+ * behind the centred copy keeps the headline readable.
+ */
+function HeroBackdrop({ R }) {
+  return (
+    <div aria-hidden="true" className="absolute inset-0 pointer-events-none select-none">
+      <div {...R(5, 'hidden xl:block absolute left-[4%] 2xl:left-[7%] top-[34%] w-[168px]')}>
+        <div className="opacity-60 text-left"><PhoneFrame /></div>
       </div>
-
-      {/* AI agent card */}
-      <div
-        aria-label="Example of an AI agent we build"
-        className="hidden sm:block absolute -bottom-14 right-0 w-[44%] min-w-[210px] max-w-[220px] xl:max-w-[260px] rounded-2xl border border-white/12 bg-[#121214]/90 backdrop-blur-xl p-3.5 shadow-[0_24px_60px_-18px_rgba(0,0,0,0.95)] font-display"
-      >
-        <div className="flex items-center justify-between mb-3">
-          <span className="flex items-center gap-2 text-[12px] text-white/80 font-medium">
-            <span className="w-5 h-5 rounded-md bg-coral/15 text-coral grid place-items-center text-[10px] font-semibold">AI</span>
-            Lead agent
-          </span>
-          <span className="flex items-center gap-1.5 text-[10px] text-emerald-400/90">
-            <span className="relative flex w-1.5 h-1.5">
-              <span className="absolute inset-0 rounded-full bg-emerald-400 animate-ping opacity-60" />
-              <span className="relative w-1.5 h-1.5 rounded-full bg-emerald-400" />
-            </span>
-            Live
-          </span>
-        </div>
-        <div className="flex flex-col gap-2 text-[11.5px] leading-snug">
-          <p className="self-end max-w-[85%] rounded-xl rounded-br-sm bg-white/[0.08] text-white/85 px-2.5 py-1.5">
-            Can you build online booking for our clinic?
-          </p>
-          <p className="self-start max-w-[90%] rounded-xl rounded-bl-sm bg-coral/15 text-white/90 px-2.5 py-1.5">
-            Yes. I have noted two branches and online payments. Shall I book a call?
-          </p>
-          <div className="mt-1 flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-2 text-[11px] text-white/75">
-            <svg className="w-3.5 h-3.5 text-emerald-400 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
-            Call booked, Tue 11:00
-          </div>
-        </div>
+      <div {...R(5, 'hidden xl:block absolute right-[4%] 2xl:right-[7%] top-[26%] w-[250px]')}>
+        <div className="opacity-60"><div className="text-left"><AgentCard /></div></div>
       </div>
+      {/* Dark wash behind the copy */}
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_55%_50%_at_50%_38%,rgba(10,10,10,0.88),rgba(10,10,10,0.45)_65%,transparent_100%)]" />
+      <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#0A0A0A] to-transparent" />
     </div>
   );
 }
@@ -255,37 +279,36 @@ export default function Hero({ isVisible = true }) {
         isVisible ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
       }`}
     >
-      {/* Copy and actions */}
-      <div className="relative z-10 h-full w-full max-w-7xl mx-auto px-5 sm:px-10 lg:px-16 flex flex-col justify-end pointer-events-none">
-        <div className="flex-1 min-h-0 flex flex-col lg:grid lg:grid-cols-12 gap-12 sm:gap-16 lg:gap-14 xl:gap-24 lg:content-center lg:items-center pt-9 sm:pt-14 lg:pt-0 lg:pb-10">
-          {/* Phones: the showcase sits under the copy and runs off the bottom edge with a soft fade */}
-          <div {...R(4, 'order-2 lg:col-span-6 relative flex-1 lg:flex-none flex items-center min-h-[180px] pointer-events-auto px-3 sm:px-12 lg:px-0 pb-10 sm:pb-16 lg:pb-0')}>
-            <WorkShowcase />
-          </div>
-          <div className="order-1 lg:col-span-6 flex flex-col gap-5 sm:gap-6 xl:gap-7">
-            <p {...R(0, 'font-mono text-[11px] sm:text-xs uppercase tracking-[0.22em] text-coral')}>
-              You think it. We make it real.
-            </p>
-            <h1 {...R(1, 'font-display font-semibold text-white text-[32px] leading-[1.08] xs:text-[36px] sm:text-[52px] lg:text-[40px] xl:text-[52px] tracking-[-0.045em] lg:leading-[1.02] text-balance')}>
-              Custom software <span className="text-white/50 sm:block sm:whitespace-nowrap">that runs your business.</span>
-            </h1>
-            <p {...R(2, 'font-display text-[15px] sm:text-lg lg:text-base xl:text-lg text-white/70 leading-relaxed tracking-[-0.01em] max-w-[34rem]')}>
-              Billing systems, CRM and ERP, websites, mobile apps, SaaS and AI agents. We design and build it
-              from the first call to launch, then stay on for support. You own every line of code.
-            </p>
+      <HeroBackdrop R={R} />
 
-            <div {...R(3, 'mt-2 sm:mt-3 flex flex-col gap-3.5 pointer-events-auto')}>
-              <div className="grid grid-cols-2 sm:flex gap-2.5 sm:gap-3 w-full sm:w-auto">
-                <StartProjectButton className="w-full sm:w-auto" />
-                <BookCallButton className="w-full sm:w-auto" />
-              </div>
-              <p className="font-display text-[13px] text-white/50 tracking-[-0.005em]">
-                Free 15-minute discovery call, no commitment.
-              </p>
-            </div>
+      {/* Copy and actions, centred */}
+      <div className="relative z-10 h-full w-full max-w-5xl mx-auto px-5 sm:px-10 flex flex-col items-center text-center pt-[8svh] sm:pt-[10vh] pointer-events-none">
+        <p {...R(0, 'font-mono text-[11px] sm:text-xs uppercase tracking-[0.22em] text-coral')}>
+          You think it. We make it real.
+        </p>
+        <h1 {...R(1, 'mt-5 sm:mt-6 font-display font-semibold text-white text-[33px] leading-[1.06] xs:text-[40px] sm:text-[58px] lg:text-[68px] xl:text-[76px] tracking-[-0.045em] lg:leading-[1.0] text-balance')}>
+          Custom software <span className="text-white/50">that runs your business.</span>
+        </h1>
+        <p {...R(2, 'mt-5 sm:mt-7 font-display text-[15px] sm:text-lg text-white/70 leading-relaxed tracking-[-0.01em] max-w-[40rem] text-balance')}>
+          Billing systems, CRM and ERP, websites, mobile apps, SaaS and AI agents. We design and build it
+          from the first call to launch, then stay on for support. You own every line of code.
+        </p>
+        <div {...R(3, 'mt-7 sm:mt-9 flex flex-col items-center gap-3.5 pointer-events-auto w-full')}>
+          <div className="grid grid-cols-2 sm:flex gap-2.5 sm:gap-3 w-full sm:w-auto">
+            <StartProjectButton className="w-full sm:w-auto" />
+            <BookCallButton className="w-full sm:w-auto" />
           </div>
+          <p className="font-display text-[13px] text-white/50 tracking-[-0.005em]">
+            Free 15-minute discovery call, no commitment.
+          </p>
         </div>
 
+        {/* The dashboard rises from the bottom edge, under the actions */}
+        <div aria-hidden="true" {...R(4, 'mt-12 sm:mt-14 flex-shrink-0 w-[118%] xs:w-[112%] sm:w-[92%] lg:w-[78%] xl:w-[62%] max-w-[860px]')}>
+          <div className="opacity-80 [mask-image:linear-gradient(to_bottom,black_40%,transparent_90%)]">
+            <BrowserFrame />
+          </div>
+        </div>
       </div>
     </section>
   );
