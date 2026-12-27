@@ -1,20 +1,5 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
+import React, { useEffect, useRef, useState } from 'react';
 import { openEstimatorModal, openScheduleModal } from '../../lib/leadAutomation';
-
-/** Tools we really ship with, shown as a quiet strip along the bottom of the hero. */
-const STACK = [
-  ['react', 'React'],
-  ['nextdotjs', 'Next.js'],
-  ['typescript', 'TypeScript'],
-  ['nodedotjs', 'Node.js'],
-  ['supabase', 'Supabase'],
-  ['postgresql', 'PostgreSQL'],
-  ['stripe', 'Stripe'],
-  ['n8n', 'n8n'],
-  ['anthropic', 'Claude AI'],
-  ['vercel', 'Vercel'],
-];
 
 function StartProjectButton({ className = '' }) {
   return (
@@ -44,57 +29,181 @@ function BookCallButton({ className = '' }) {
 }
 
 
+/** Scales a fixed-size mock to its frame, so the UI stays crisp and in proportion at any width. */
+function useFitScale(baseWidth) {
+  const ref = useRef(null);
+  const [scale, setScale] = useState(1);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    const ro = new ResizeObserver(([entry]) => setScale(entry.contentRect.width / baseWidth));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [baseWidth]);
+  return [ref, scale];
+}
+
+function Scaled({ width, height, children, className = '' }) {
+  const [ref, scale] = useFitScale(width);
+  return (
+    <div ref={ref} className={`relative w-full overflow-hidden ${className}`} style={{ height: height * scale }}>
+      <div className="absolute top-0 left-0 origin-top-left" style={{ width, height, transform: `scale(${scale})` }}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+const BARS = [38, 52, 46, 84, 58, 66, 60];
+const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+/** A business dashboard of the kind we build (CRM / ERP), drawn in code at 640 x 360. */
+function DashboardMock() {
+  return (
+    <div className="w-[640px] h-[360px] flex bg-[#0F0F11] text-white font-display">
+      <aside className="w-[132px] border-r border-white/[0.07] px-3 py-4 flex flex-col gap-1">
+        <div className="flex items-center gap-2 px-2 mb-4">
+          <span className="w-5 h-5 rounded-md bg-coral" />
+          <span className="text-[12px] font-semibold tracking-tight">Northwind</span>
+        </div>
+        {['Dashboard', 'Orders', 'Customers', 'Inventory', 'Invoices', 'Reports'].map((item, i) => (
+          <span
+            key={item}
+            className={`px-2 py-1.5 rounded-md text-[11px] ${i === 0 ? 'bg-white/[0.08] text-white' : 'text-white/45'}`}
+          >
+            {item}
+          </span>
+        ))}
+      </aside>
+      <div className="flex-1 p-4 flex flex-col gap-3">
+        <div className="flex items-center justify-between">
+          <span className="text-[14px] font-semibold tracking-tight">Dashboard</span>
+          <span className="text-[10px] text-white/50 border border-white/10 rounded-md px-2 py-1">This week</span>
+        </div>
+        <div className="grid grid-cols-3 gap-2.5">
+          {[
+            ['Revenue', '₹4.82L', '+12%'],
+            ['Orders', '186', '+8%'],
+            ['New leads', '42', '+21%'],
+          ].map(([label, value, delta]) => (
+            <div key={label} className="rounded-lg border border-white/[0.07] bg-white/[0.03] p-2.5">
+              <div className="text-[10px] text-white/45">{label}</div>
+              <div className="mt-1 flex items-baseline gap-1.5">
+                <span className="text-[17px] font-semibold tracking-tight">{value}</span>
+                <span className="text-[9.5px] text-emerald-400">{delta}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className="flex-1 grid grid-cols-5 gap-2.5 min-h-0">
+          <div className="col-span-3 rounded-lg border border-white/[0.07] bg-white/[0.03] p-3 flex flex-col">
+            <span className="text-[10px] text-white/45">Sales by day</span>
+            <div className="flex-1 flex items-end gap-2 pt-2">
+              {BARS.map((h, i) => (
+                <div key={DAYS[i]} className="flex-1 flex flex-col items-center gap-1 h-full justify-end">
+                  <div className={`w-full rounded-[3px] ${i === 3 ? 'bg-coral' : 'bg-white/15'}`} style={{ height: `${h}%` }} />
+                  <span className="text-[8.5px] text-white/35">{DAYS[i]}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="col-span-2 rounded-lg border border-white/[0.07] bg-white/[0.03] p-3 flex flex-col gap-2">
+            <span className="text-[10px] text-white/45">Recent orders</span>
+            {[
+              ['#1042', 'Paid', 'text-emerald-400 bg-emerald-400/10'],
+              ['#1041', 'Shipped', 'text-sky-300 bg-sky-300/10'],
+              ['#1040', 'Packing', 'text-amber-300 bg-amber-300/10'],
+              ['#1039', 'Paid', 'text-emerald-400 bg-emerald-400/10'],
+            ].map(([id, status, cls]) => (
+              <div key={id} className="flex items-center justify-between text-[10.5px]">
+                <span className="text-white/75">{id}</span>
+                <span className={`px-1.5 py-0.5 rounded text-[9px] ${cls}`}>{status}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** A booking app screen of the kind we build, drawn in code at 220 x 460. */
+function BookingAppMock() {
+  return (
+    <div className="w-[220px] h-[460px] bg-[#0F0F11] text-white font-display flex flex-col px-3.5 pt-3 pb-3">
+      <div className="flex justify-between text-[9px] text-white/60 mb-4">
+        <span>9:41</span>
+        <span>●●● ▮</span>
+      </div>
+      <span className="text-[10px] text-white/45">Glow Clinic</span>
+      <span className="text-[17px] font-semibold tracking-tight mb-3">Book a visit</span>
+      <div className="flex gap-1.5 mb-4">
+        {[['Mon', '29'], ['Tue', '30'], ['Wed', '31'], ['Thu', '01']].map(([d, n], i) => (
+          <div
+            key={n}
+            className={`flex-1 rounded-lg py-1.5 flex flex-col items-center ${i === 1 ? 'bg-coral text-white' : 'bg-white/[0.06] text-white/70'}`}
+          >
+            <span className="text-[8.5px] opacity-80">{d}</span>
+            <span className="text-[13px] font-semibold">{n}</span>
+          </div>
+        ))}
+      </div>
+      <span className="text-[10px] text-white/45 mb-2">Available times</span>
+      <div className="grid grid-cols-3 gap-1.5 mb-4">
+        {['10:00', '11:00', '12:30', '15:00', '16:30', '18:00'].map((t, i) => (
+          <span
+            key={t}
+            className={`text-center rounded-md py-1.5 text-[10.5px] border ${i === 1 ? 'border-coral text-white bg-coral/15' : 'border-white/10 text-white/65'}`}
+          >
+            {t}
+          </span>
+        ))}
+      </div>
+      <div className="rounded-lg bg-white/[0.05] border border-white/[0.07] p-2.5 mb-auto">
+        <div className="text-[11px] font-medium">Skin consultation</div>
+        <div className="text-[9.5px] text-white/50 mt-0.5">Tue 30, 11:00 · 30 min</div>
+      </div>
+      <span className="mt-3 rounded-full bg-coral text-center text-[11.5px] font-medium py-2.5">Confirm booking</span>
+      <div className="mt-3 flex justify-around text-[8.5px] text-white/40">
+        <span className="text-white">Home</span>
+        <span>Bookings</span>
+        <span>Profile</span>
+      </div>
+    </div>
+  );
+}
+
 /**
- * The work, not a mood: one of our live websites in a browser, a phone layout we shipped,
- * and the kind of AI agent we build, answering and booking a call. Each promise in the
- * headline (websites, apps, AI agents) has its picture.
+ * What we build, shown as working UI rather than a mood: a business dashboard in a browser,
+ * a booking app on a phone and an AI agent booking a call. Each promise in the headline
+ * (websites, apps, AI agents) has its picture. All of it is drawn in code, so it stays sharp.
  */
 function WorkShowcase() {
   return (
-    <div className="relative w-full max-w-[600px] mx-auto lg:mx-0 lg:ml-auto">
-      {/* Browser: Campa Redesign */}
-      <Link
-        to="/projects/campa-redesign"
-        aria-label="Campa Redesign case study"
-        className="group block rounded-xl sm:rounded-2xl overflow-hidden border border-white/12 bg-[#141416] shadow-[0_30px_80px_-24px_rgba(0,0,0,0.9)] transition-transform duration-300 hover:-translate-y-0.5"
-      >
+    <div className="relative w-full max-w-[600px] mx-auto lg:mx-0 lg:ml-auto" aria-hidden="true">
+      {/* Browser: web app */}
+      <div className="rounded-xl sm:rounded-2xl overflow-hidden border border-white/12 bg-[#141416] shadow-[0_30px_80px_-24px_rgba(0,0,0,0.9)] transition-transform duration-300 hover:-translate-y-0.5">
         <div className="flex items-center gap-1.5 px-3 sm:px-4 h-7 sm:h-9 border-b border-white/10 bg-[#18181B]">
           <span className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-white/15" />
           <span className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-white/15" />
           <span className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-white/15" />
           <span className="ml-3 flex-1 max-w-[260px] h-4 sm:h-5 rounded-md bg-white/[0.06] text-[9px] sm:text-[11px] leading-4 sm:leading-5 px-2 text-white/45 font-display truncate">
-            camparedign.vercel.app
+            app.northwind / dashboard
           </span>
         </div>
-        <div className="overflow-hidden aspect-[1440/700]">
-          <img
-            src="/assets/images/works/campa-redesign.webp"
-            alt="Campa Redesign website: a purple Campa Cola can with the five flavours listed beside it"
-            width="1440"
-            height="700"
-            fetchpriority="high"
-            className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.025]"
-          />
-        </div>
-      </Link>
+        <Scaled width={640} height={360}>
+          <DashboardMock />
+        </Scaled>
+      </div>
 
-      {/* Phone: AK Constructions */}
-      <Link
-        to="/projects/ak-constructions"
-        aria-label="AK Constructions case study"
-        className="group absolute -bottom-6 sm:-bottom-10 -left-2 sm:-left-8 w-[23%] min-w-[78px] rounded-[16px] sm:rounded-[26px] p-[3px] sm:p-[5px] bg-[#1C1C1F] border border-white/15 shadow-[0_24px_60px_-18px_rgba(0,0,0,0.95)] transition-transform duration-300 hover:-translate-y-0.5"
-      >
-        <div className="overflow-hidden rounded-[13px] sm:rounded-[21px] aspect-[390/844]">
-          <img
-            src="/assets/images/works/case/ak-constructions-2.webp"
-            alt="AK Constructions website on a phone"
-            width="390"
-            height="844"
-            loading="lazy"
-            className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
-          />
+      {/* Phone: mobile app */}
+      <div className="absolute -bottom-6 sm:-bottom-10 -left-2 sm:-left-8 lg:-left-3 xl:-left-6 w-[25%] min-w-[84px] rounded-[16px] sm:rounded-[26px] p-[3px] sm:p-[5px] bg-[#1C1C1F] border border-white/15 shadow-[0_24px_60px_-18px_rgba(0,0,0,0.95)] transition-transform duration-300 hover:-translate-y-0.5">
+        <div className="overflow-hidden rounded-[13px] sm:rounded-[21px]">
+          <Scaled width={220} height={460}>
+            <BookingAppMock />
+          </Scaled>
         </div>
-      </Link>
+      </div>
 
       {/* AI agent card */}
       <div
@@ -148,7 +257,7 @@ export default function Hero({ isVisible = true }) {
     >
       {/* Copy and actions */}
       <div className="relative z-10 h-full w-full max-w-7xl mx-auto px-5 sm:px-10 lg:px-16 flex flex-col justify-end pointer-events-none">
-        <div className="flex-1 min-h-0 flex flex-col lg:grid lg:grid-cols-12 gap-12 sm:gap-16 lg:gap-14 xl:gap-24 lg:content-center lg:items-center pt-9 sm:pt-14 lg:pt-0 lg:pb-6">
+        <div className="flex-1 min-h-0 flex flex-col lg:grid lg:grid-cols-12 gap-12 sm:gap-16 lg:gap-14 xl:gap-24 lg:content-center lg:items-center pt-9 sm:pt-14 lg:pt-0 lg:pb-10">
           {/* Phones: the showcase sits under the copy and runs off the bottom edge with a soft fade */}
           <div {...R(4, 'order-2 lg:col-span-6 relative flex-1 lg:flex-none flex items-center min-h-[180px] pointer-events-auto px-3 sm:px-12 lg:px-0 pb-10 sm:pb-16 lg:pb-0')}>
             <WorkShowcase />
@@ -157,12 +266,12 @@ export default function Hero({ isVisible = true }) {
             <p {...R(0, 'font-mono text-[11px] sm:text-xs uppercase tracking-[0.22em] text-coral')}>
               You think it. We make it real.
             </p>
-            <h1 {...R(1, 'font-display font-semibold text-white text-[32px] leading-[1.08] xs:text-[36px] sm:text-[52px] lg:text-[46px] xl:text-[58px] tracking-[-0.045em] lg:leading-[1.02] text-balance')}>
-              Websites, apps and AI agents <span className="text-white/50">for growing businesses.</span>
+            <h1 {...R(1, 'font-display font-semibold text-white text-[32px] leading-[1.08] xs:text-[36px] sm:text-[52px] lg:text-[40px] xl:text-[52px] tracking-[-0.045em] lg:leading-[1.02] text-balance')}>
+              Custom software <span className="text-white/50 sm:block sm:whitespace-nowrap">that runs your business.</span>
             </h1>
             <p {...R(2, 'font-display text-[15px] sm:text-lg lg:text-base xl:text-lg text-white/70 leading-relaxed tracking-[-0.01em] max-w-[34rem]')}>
-              We design and build your product from the first call to launch, then stay on for support.
-              You own every line of code.
+              Billing systems, CRM and ERP, websites, mobile apps, SaaS and AI agents. We design and build it
+              from the first call to launch, then stay on for support. You own every line of code.
             </p>
 
             <div {...R(3, 'mt-2 sm:mt-3 flex flex-col gap-3.5 pointer-events-auto')}>
@@ -177,36 +286,6 @@ export default function Hero({ isVisible = true }) {
           </div>
         </div>
 
-        {/* Stack strip */}
-        <div {...R(5, 'hidden sm:flex border-t border-white/10 py-5 pr-16 xl:pr-0 items-center gap-6 pointer-events-auto')}>
-          <span className="hidden md:block font-mono text-[11px] uppercase tracking-[0.2em] text-white/35 whitespace-nowrap">
-            Built with
-          </span>
-          <ul className="flex-1 flex items-center justify-between md:justify-start gap-4 sm:gap-7 overflow-hidden" aria-label="Technologies we build with">
-            {STACK.map(([file, name], i) => (
-              <li key={file} className={i > 5 ? 'hidden sm:block' : ''}>
-                <img
-                  src={`/assets/tech/${file}.svg`}
-                  alt={name}
-                  title={name}
-                  width="20"
-                  height="20"
-                  loading="lazy"
-                  className="w-[18px] h-[18px] sm:w-5 sm:h-5 invert opacity-40 transition-opacity duration-200 hover:opacity-90"
-                />
-              </li>
-            ))}
-          </ul>
-          <a
-            href="#about"
-            className="hidden sm:inline-flex items-center gap-2 text-[13px] font-display text-white/50 hover:text-white transition-colors whitespace-nowrap"
-          >
-            Scroll
-            <svg className="w-3.5 h-3.5 text-coral animate-bounce" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M19 14l-7 7m0 0l-7-7m7 7V3" />
-            </svg>
-          </a>
-        </div>
       </div>
     </section>
   );
