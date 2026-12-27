@@ -8,3 +8,13 @@
   font-style: normal;
 }
 
+
+/* Geist Variable (SIL Open Font License, see /assets/fonts/geist/OFL.txt): display face for the hero */
+@font-face {
+  font-family: 'Geist';
+  src: url('/assets/fonts/geist/Geist-Variable.woff2') format('woff2-variations'),
+       url('/assets/fonts/geist/Geist-Variable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+  font-style: normal;
+}

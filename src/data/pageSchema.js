@@ -6,6 +6,26 @@
 import { SEO_PAGES, SERVICE_META_DESCRIPTIONS } from './seoPages.js';
 import { SERVICES_CATALOG } from './servicesCatalog.js';
 import { getServiceFaqs } from './serviceFaqs.js';
+import { HOSUR_PAGE } from './hosurPage.js';
+
+// Where the studio works: based in Hosur, serving nearby cities, India and remote clients.
+export const AREA_SERVED = [
+  { '@type': 'City', name: 'Hosur' },
+  { '@type': 'AdministrativeArea', name: 'Krishnagiri district' },
+  { '@type': 'City', name: 'Bengaluru' },
+  { '@type': 'State', name: 'Tamil Nadu' },
+  { '@type': 'Country', name: 'India' },
+];
+
+const faqPage = (id, faqs) => ({
+  '@type': 'FAQPage',
+  '@id': id,
+  mainEntity: faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.question,
+    acceptedAnswer: { '@type': 'Answer', text: f.answer },
+  })),
+});
 
 const PAGE_TYPES = { about: 'AboutPage', contact: 'ContactPage', services: 'CollectionPage', projects: 'CollectionPage' };
 
@@ -61,7 +81,7 @@ export function routeSchema(path, siteUrl) {
         description: service.description,
         url,
         provider: { '@id': `${siteUrl}/#organization` },
-        areaServed: 'Worldwide',
+        areaServed: AREA_SERVED,
         hasOfferCatalog: {
           '@type': 'OfferCatalog',
           name: `${service.title} engagements`,
@@ -71,17 +91,75 @@ export function routeSchema(path, siteUrl) {
           })),
         },
       },
+      faqPage(`${url}#faq`, getServiceFaqs(service))
+    );
+  }
+
+  if (key === 'hosur') {
+    graph.push(
       {
-        '@type': 'FAQPage',
-        '@id': `${url}#faq`,
-        mainEntity: getServiceFaqs(service).map((f) => ({
-          '@type': 'Question',
-          name: f.question,
-          acceptedAnswer: { '@type': 'Answer', text: f.answer },
-        })),
-      }
+        '@type': 'Service',
+        '@id': `${url}#service`,
+        name: 'Software development in Hosur',
+        serviceType: 'Software development',
+        description: HOSUR_PAGE.intro,
+        url,
+        provider: { '@id': `${siteUrl}/#organization` },
+        areaServed: AREA_SERVED,
+        hasOfferCatalog: {
+          '@type': 'OfferCatalog',
+          name: 'Software development services in Hosur',
+          itemListElement: HOSUR_PAGE.builds.map((b) => ({
+            '@type': 'Offer',
+            itemOffered: { '@type': 'Service', name: b.title, description: b.text, url: `${siteUrl}/services/${b.service}` },
+          })),
+        },
+      },
+      faqPage(`${url}#faq`, HOSUR_PAGE.faqs)
     );
   }
 
   return { '@context': 'https://schema.org', '@graph': graph };
+}
+
+/** JSON-LD for /projects/<slug>: the page, its breadcrumb and the work itself. */
+export function caseStudySchema(study, siteUrl) {
+  const url = `${siteUrl}/projects/${study.slug}`;
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebPage',
+        '@id': `${url}#webpage`,
+        url,
+        name: study.metaTitle,
+        description: study.metaDescription,
+        isPartOf: { '@id': `${siteUrl}/#website` },
+        about: { '@id': `${url}#work` },
+        primaryImageOfPage: `${siteUrl}${study.cover}`,
+        inLanguage: 'en',
+        breadcrumb: { '@id': `${url}#breadcrumb` },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${url}#breadcrumb`,
+        itemListElement: [
+          ['Home', `${siteUrl}/`],
+          ['Projects', `${siteUrl}/projects`],
+          [study.title, url],
+        ].map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })),
+      },
+      {
+        '@type': 'CreativeWork',
+        '@id': `${url}#work`,
+        name: study.title,
+        description: `${study.kind}. ${study.summary}`,
+        url: study.link,
+        image: `${siteUrl}${study.cover}`,
+        dateCreated: study.year,
+        keywords: study.stack.join(', '),
+        creator: { '@id': `${siteUrl}/#organization` },
+      },
+    ],
+  };
 }

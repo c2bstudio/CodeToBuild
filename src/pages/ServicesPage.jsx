@@ -175,6 +175,13 @@ export default function ServicesPage() {
           <p className="text-base sm:text-lg text-zinc-400 font-normal leading-relaxed max-w-2xl">
             We partner with visionary founders and forward-thinking enterprises to build robust, scalable software. Explore our core service capabilities and specialized solution frameworks below.
           </p>
+
+          <p className="text-sm text-zinc-500">
+            Based in Hosur, Tamil Nadu, working with clients across India.{' '}
+            <Link to="/software-company-hosur" className="text-white/80 hover:text-coral underline underline-offset-4 decoration-white/20 transition-colors">
+              Software company in Hosur
+            </Link>
+          </p>
         </div>
 
         {/* =========================================================================

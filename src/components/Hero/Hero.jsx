@@ -1,197 +1,314 @@
-import React, { Suspense } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { openEstimatorModal, openScheduleModal } from '../../lib/leadAutomation';
-const Logo3D = React.lazy(() => import('../Logo3D/Logo3D'));
 
-/**
- * StartProjectButton: Primary CTA button (Opens interactive 4-step Project Estimator)
- */
-function StartProjectButton() {
+function StartProjectButton({ className = '' }) {
   return (
     <button
       type="button"
       onClick={() => openEstimatorModal()}
-      className="group inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3.5 xs:px-4.5 sm:px-7 py-2.5 sm:py-3 rounded-full bg-coral hover:bg-coral-hover active:bg-coral-hover text-white font-semibold text-xs xs:text-[13px] sm:text-[13px] tracking-wide transition-all duration-200 shadow-coral-glow hover:shadow-coral-glow-lg active:scale-[0.98] select-none pointer-events-auto cursor-pointer whitespace-nowrap"
+      className={`group inline-flex items-center justify-center gap-2 h-12 px-6 rounded-full bg-coral text-white text-[15px] font-medium tracking-[-0.01em] transition-[transform,background-color,box-shadow] duration-200 hover:-translate-y-px hover:bg-coral-hover hover:shadow-coral-glow active:translate-y-0 active:scale-[0.98] select-none cursor-pointer whitespace-nowrap ${className}`}
     >
-      <svg
-        className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-active:-translate-y-0.5 group-active:translate-x-0.5"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z" />
-        <path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z" />
-        <path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0" />
-        <path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5" />
+      <span>Start a project</span>
+      <svg className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M5 12h14M13 6l6 6-6 6" />
       </svg>
-      <span>Start a Project</span>
     </button>
   );
 }
 
-/**
- * ScheduleMeetingButton: Opens live 15-min Discovery Call Scheduler
- */
-function ScheduleMeetingButton() {
+function BookCallButton({ className = '' }) {
   return (
     <button
       type="button"
       onClick={() => openScheduleModal('Web Applications')}
-      className="group inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3.5 xs:px-4.5 sm:px-7 py-2.5 sm:py-3 rounded-full border border-transparent border-b-white/60 hover:border-white/80 active:border-white/80 text-white hover:bg-white/10 active:bg-white/20 font-semibold text-xs xs:text-[13px] sm:text-[13px] tracking-wide transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] select-none pointer-events-auto cursor-pointer whitespace-nowrap"
+      className={`inline-flex items-center justify-center gap-2 h-12 px-6 rounded-full border border-white/15 bg-black/20 backdrop-blur-md text-white text-[15px] font-medium tracking-[-0.01em] transition-[transform,background-color,border-color] duration-200 hover:-translate-y-px hover:bg-white/[0.09] hover:border-white/30 active:translate-y-0 active:scale-[0.98] select-none cursor-pointer whitespace-nowrap ${className}`}
     >
-      <svg
-        className="w-3.5 h-3.5 text-coral transition-transform duration-200 group-hover:scale-110"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-        <line x1="16" y1="2" x2="16" y2="6" />
-        <line x1="8" y1="2" x2="8" y2="6" />
-        <line x1="3" y1="10" x2="21" y2="10" />
-      </svg>
-      <span>Schedule Meeting</span>
+      Book a call
     </button>
   );
 }
 
+
+/** Scales a fixed-size mock to its frame, so the UI stays crisp and in proportion at any width. */
+function useFitScale(baseWidth) {
+  const ref = useRef(null);
+  const [scale, setScale] = useState(1);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    const ro = new ResizeObserver(([entry]) => setScale(entry.contentRect.width / baseWidth));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [baseWidth]);
+  return [ref, scale];
+}
+
+function Scaled({ width, height, children, className = '' }) {
+  const [ref, scale] = useFitScale(width);
+  return (
+    <div ref={ref} className={`relative w-full overflow-hidden ${className}`} style={{ height: height * scale }}>
+      <div className="absolute top-0 left-0 origin-top-left" style={{ width, height, transform: `scale(${scale})` }}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+const BARS = [38, 52, 46, 84, 58, 66, 60];
+const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+/** A business dashboard of the kind we build (CRM / ERP), drawn in code at 640 x 360. */
+function DashboardMock() {
+  return (
+    <div className="w-[640px] h-[360px] flex bg-[#0F0F11] text-white font-display">
+      <aside className="w-[132px] border-r border-white/[0.07] px-3 py-4 flex flex-col gap-1">
+        <div className="flex items-center gap-2 px-2 mb-4">
+          <span className="w-5 h-5 rounded-md bg-coral" />
+          <span className="text-[12px] font-semibold tracking-tight">Northwind</span>
+        </div>
+        {['Dashboard', 'Orders', 'Customers', 'Inventory', 'Invoices', 'Reports'].map((item, i) => (
+          <span
+            key={item}
+            className={`px-2 py-1.5 rounded-md text-[11px] ${i === 0 ? 'bg-white/[0.08] text-white' : 'text-white/45'}`}
+          >
+            {item}
+          </span>
+        ))}
+      </aside>
+      <div className="flex-1 p-4 flex flex-col gap-3">
+        <div className="flex items-center justify-between">
+          <span className="text-[14px] font-semibold tracking-tight">Dashboard</span>
+          <span className="text-[10px] text-white/50 border border-white/10 rounded-md px-2 py-1">This week</span>
+        </div>
+        <div className="grid grid-cols-3 gap-2.5">
+          {[
+            ['Revenue', '₹4.82L', '+12%'],
+            ['Orders', '186', '+8%'],
+            ['New leads', '42', '+21%'],
+          ].map(([label, value, delta]) => (
+            <div key={label} className="rounded-lg border border-white/[0.07] bg-white/[0.03] p-2.5">
+              <div className="text-[10px] text-white/45">{label}</div>
+              <div className="mt-1 flex items-baseline gap-1.5">
+                <span className="text-[17px] font-semibold tracking-tight">{value}</span>
+                <span className="text-[9.5px] text-emerald-400">{delta}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className="flex-1 grid grid-cols-5 gap-2.5 min-h-0">
+          <div className="col-span-3 rounded-lg border border-white/[0.07] bg-white/[0.03] p-3 flex flex-col">
+            <span className="text-[10px] text-white/45">Sales by day</span>
+            <div className="flex-1 flex items-end gap-2 pt-2">
+              {BARS.map((h, i) => (
+                <div key={DAYS[i]} className="flex-1 flex flex-col items-center gap-1 h-full justify-end">
+                  <div className={`w-full rounded-[3px] ${i === 3 ? 'bg-coral' : 'bg-white/15'}`} style={{ height: `${h}%` }} />
+                  <span className="text-[8.5px] text-white/35">{DAYS[i]}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="col-span-2 rounded-lg border border-white/[0.07] bg-white/[0.03] p-3 flex flex-col gap-2">
+            <span className="text-[10px] text-white/45">Recent orders</span>
+            {[
+              ['#1042', 'Paid', 'text-emerald-400 bg-emerald-400/10'],
+              ['#1041', 'Shipped', 'text-sky-300 bg-sky-300/10'],
+              ['#1040', 'Packing', 'text-amber-300 bg-amber-300/10'],
+              ['#1039', 'Paid', 'text-emerald-400 bg-emerald-400/10'],
+            ].map(([id, status, cls]) => (
+              <div key={id} className="flex items-center justify-between text-[10.5px]">
+                <span className="text-white/75">{id}</span>
+                <span className={`px-1.5 py-0.5 rounded text-[9px] ${cls}`}>{status}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** A booking app screen of the kind we build, drawn in code at 220 x 460. */
+function BookingAppMock() {
+  return (
+    <div className="w-[220px] h-[460px] bg-[#0F0F11] text-white font-display flex flex-col px-3.5 pt-3 pb-3">
+      <div className="flex justify-between text-[9px] text-white/60 mb-4">
+        <span>9:41</span>
+        <span>●●● ▮</span>
+      </div>
+      <span className="text-[10px] text-white/45">Glow Clinic</span>
+      <span className="text-[17px] font-semibold tracking-tight mb-3">Book a visit</span>
+      <div className="flex gap-1.5 mb-4">
+        {[['Mon', '29'], ['Tue', '30'], ['Wed', '31'], ['Thu', '01']].map(([d, n], i) => (
+          <div
+            key={n}
+            className={`flex-1 rounded-lg py-1.5 flex flex-col items-center ${i === 1 ? 'bg-coral text-white' : 'bg-white/[0.06] text-white/70'}`}
+          >
+            <span className="text-[8.5px] opacity-80">{d}</span>
+            <span className="text-[13px] font-semibold">{n}</span>
+          </div>
+        ))}
+      </div>
+      <span className="text-[10px] text-white/45 mb-2">Available times</span>
+      <div className="grid grid-cols-3 gap-1.5 mb-4">
+        {['10:00', '11:00', '12:30', '15:00', '16:30', '18:00'].map((t, i) => (
+          <span
+            key={t}
+            className={`text-center rounded-md py-1.5 text-[10.5px] border ${i === 1 ? 'border-coral text-white bg-coral/15' : 'border-white/10 text-white/65'}`}
+          >
+            {t}
+          </span>
+        ))}
+      </div>
+      <div className="rounded-lg bg-white/[0.05] border border-white/[0.07] p-2.5 mb-auto">
+        <div className="text-[11px] font-medium">Skin consultation</div>
+        <div className="text-[9.5px] text-white/50 mt-0.5">Tue 30, 11:00 · 30 min</div>
+      </div>
+      <span className="mt-3 rounded-full bg-coral text-center text-[11.5px] font-medium py-2.5">Confirm booking</span>
+      <div className="mt-3 flex justify-around text-[8.5px] text-white/40">
+        <span className="text-white">Home</span>
+        <span>Bookings</span>
+        <span>Profile</span>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * What we build, shown as working UI rather than a mood: a business dashboard in a browser,
+ * a booking app on a phone and an AI agent booking a call. Each promise in the headline
+ * (websites, apps, AI agents) has its picture. All of it is drawn in code, so it stays sharp.
+ */
+function AgentCard() {
+  return (
+    <div
+      aria-label="Example of an AI agent we build"
+      className="w-full rounded-2xl border border-white/12 bg-[#121214]/90 backdrop-blur-xl p-3.5 shadow-[0_24px_60px_-18px_rgba(0,0,0,0.95)] font-display"
+    >
+      <div className="flex items-center justify-between mb-3">
+        <span className="flex items-center gap-2 text-[12px] text-white/80 font-medium">
+          <span className="w-5 h-5 rounded-md bg-coral/15 text-coral grid place-items-center text-[10px] font-semibold">AI</span>
+          Lead agent
+        </span>
+        <span className="flex items-center gap-1.5 text-[10px] text-emerald-400/90">
+          <span className="relative flex w-1.5 h-1.5">
+            <span className="absolute inset-0 rounded-full bg-emerald-400 animate-ping opacity-60" />
+            <span className="relative w-1.5 h-1.5 rounded-full bg-emerald-400" />
+          </span>
+          Live
+        </span>
+      </div>
+      <div className="flex flex-col gap-2 text-[11.5px] leading-snug">
+        <p className="self-end max-w-[85%] rounded-xl rounded-br-sm bg-white/[0.08] text-white/85 px-2.5 py-1.5">
+          Can you build online booking for our clinic?
+        </p>
+        <p className="self-start max-w-[90%] rounded-xl rounded-bl-sm bg-coral/15 text-white/90 px-2.5 py-1.5">
+          Yes. I have noted two branches and online payments. Shall I book a call?
+        </p>
+        <div className="mt-1 flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-2 text-[11px] text-white/75">
+          <svg className="w-3.5 h-3.5 text-emerald-400 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+          Call booked, Tue 11:00
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function BrowserFrame() {
+  return (
+    <div className="text-left rounded-2xl overflow-hidden border border-white/12 bg-[#141416] shadow-[0_40px_120px_-30px_rgba(0,0,0,0.95)]">
+      <div className="flex items-center gap-1.5 px-4 h-8 sm:h-10 border-b border-white/10 bg-[#18181B]">
+        <span className="w-2.5 h-2.5 rounded-full bg-white/15" />
+        <span className="w-2.5 h-2.5 rounded-full bg-white/15" />
+        <span className="w-2.5 h-2.5 rounded-full bg-white/15" />
+        <span className="ml-3 flex-1 max-w-[280px] h-5 rounded-md bg-white/[0.06] text-[11px] leading-5 px-2 text-white/45 font-display truncate">
+          app.northwind / dashboard
+        </span>
+      </div>
+      <Scaled width={640} height={360}>
+        <DashboardMock />
+      </Scaled>
+    </div>
+  );
+}
+
+function PhoneFrame() {
+  return (
+    <div className="rounded-[22px] xl:rounded-[28px] p-[4px] xl:p-[5px] bg-[#1C1C1F] border border-white/15 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.95)]">
+      <div className="overflow-hidden rounded-[18px] xl:rounded-[23px]">
+        <Scaled width={220} height={460}>
+          <BookingAppMock />
+        </Scaled>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * The work as the hero's backdrop: a business dashboard rising from the bottom edge, a booking
+ * app on the left and an AI agent on the right, all drawn in code so they stay sharp. A dark wash
+ * behind the centred copy keeps the headline readable.
+ */
+function HeroBackdrop({ R }) {
+  return (
+    <div aria-hidden="true" className="absolute inset-0 pointer-events-none select-none">
+      <div {...R(5, 'hidden xl:block absolute left-[4%] 2xl:left-[7%] top-[34%] w-[168px]')}>
+        <div className="opacity-60 text-left"><PhoneFrame /></div>
+      </div>
+      <div {...R(5, 'hidden xl:block absolute right-[4%] 2xl:right-[7%] top-[26%] w-[250px]')}>
+        <div className="opacity-60"><div className="text-left"><AgentCard /></div></div>
+      </div>
+      {/* Dark wash behind the copy */}
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_55%_50%_at_50%_38%,rgba(10,10,10,0.88),rgba(10,10,10,0.45)_65%,transparent_100%)]" />
+    </div>
+  );
+}
+
 export default function Hero({ isVisible = true }) {
-  // Sequential entrance: text element `step` rises in step * 130 ms after the intro hands over
-  const R = (step, classes) => ({
+  // Sequential entrance: element `step` rises in step * 110 ms after the intro hands over
+  const R = (step, classes = '') => ({
     className: `${classes} ${isVisible ? 'hero-rise' : 'hero-wait'}`,
-    style: { '--rise-delay': `${step * 130}ms` },
+    style: { '--rise-delay': `${step * 110}ms` },
   });
+
   return (
     <section
       id="home"
-      className={`relative w-full flex-shrink-0 h-[calc(100svh-3.5rem)] sm:h-[calc(100vh-4rem)] min-h-[calc(100svh-3.5rem)] sm:min-h-[calc(100vh-4rem)] max-h-[calc(100svh-3.5rem)] sm:max-h-[calc(100vh-4rem)] flex flex-col justify-between px-5 sm:px-10 lg:px-16 pt-3 sm:pt-4 pb-3 sm:pb-4 overflow-hidden transition-opacity duration-500 ease-out ${
+      aria-label="C2B Studio"
+      className={`relative w-full flex-shrink-0 h-[calc(100svh-3.5rem)] sm:h-[calc(100vh-4rem)] min-h-[600px] overflow-hidden transition-opacity duration-500 ease-out ${
         isVisible ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
       }`}
     >
-      {/* =========================================================================
-          LAYER 0 (UNDERNEATH / BACKGROUND):
-          360° 3D Beveled Logo canvas overlay (shifted downwards by 10px).
-          - On mobile (< lg): Centered in the middle of the viewport.
-          - On desktop (>= lg): Positioned on the right side.
-         ========================================================================= */}
-      <div className="absolute inset-0 z-0 flex items-center justify-center lg:justify-end pr-0 lg:pr-8 pointer-events-auto translate-y-[10px] touch-pan-y">
-        {isVisible && (
-          <Suspense fallback={null}>
-            <Logo3D isActive={isVisible} className="w-full h-full max-w-[360px] xs:max-w-[420px] sm:max-w-[600px] lg:max-w-[880px] max-h-full" />
-          </Suspense>
-        )}
-      </div>
+      <HeroBackdrop R={R} />
 
-      {/* =========================================================================
-          LAYER 1: MOBILE OVERLAY (< lg screens)
-          Texts and Buttons placed as an overlay ABOVE the particle canvas.
-          Uses flex-col and justify-between so:
-          - Top: Intro paragraph & Monumental Headline
-          - Center: Open area showcasing the 3D Particle Object underneath
-          - Bottom: Action Buttons + Scroll Hint (100% visible, never cut off)
-         ========================================================================= */}
-      <div className="flex lg:hidden flex-col justify-between h-full w-full relative z-10 pointer-events-none">
-
-        {/* Top: Intro + Headline */}
-        <div className="w-full flex flex-col pt-1">
-          {/* Added 5px top padding for mobile */}
-          <p {...R(0, 'text-sm sm:text-base text-white/80 font-normal leading-relaxed max-w-xl pt-[5px] sm:pt-0 mb-2 xs:mb-2.5 font-sans select-none pointer-events-auto')}>
-            We transform ideas into powerful digital experiences that help<br className="hidden sm:inline" />
-            {' '}brands stand out, scale faster, and move forward.
-          </p>
-
-          {/* Medium weight: a lighter, refined headline */}
-          <h1 className="text-[39px] xs:text-[43px] sm:text-5xl font-medium text-white tracking-[-0.035em] uppercase leading-[1.03] font-sans select-none pointer-events-auto">
-            <span {...R(1, 'inline-block whitespace-nowrap')}>YOU THINK IT<span className="text-coral">/ .</span></span><br />
-            <span {...R(2, 'inline-block whitespace-nowrap')}>WE MAKE IT</span><br />
-            <span {...R(3, 'inline-block whitespace-nowrap')}>REAL<span className="text-coral">// .</span></span>
-          </h1>
-        </div>
-
-        {/* Bottom: 3-line Tagline ABOVE Buttons, Vertical Action Buttons, Scroll Hint */}
-        <div className="w-full flex flex-col pb-1 -translate-y-2 xs:-translate-y-2.5 pointer-events-auto">
-          {/* 3-line text moved upwards by 20px on mobile */}
-          <div className="w-full flex justify-end -translate-y-[28px] mb-[20px]">
-            <p {...R(7, 'text-xs xs:text-[13px] sm:text-sm font-semibold tracking-tight text-white/90 text-right leading-snug')}>
-              Websites, AI products<br />
-              and systems build for<br />
-              clarity, scale and impact
-            </p>
+      {/* Copy and actions, centred */}
+      <div className="relative z-10 h-full w-full max-w-5xl mx-auto px-5 sm:px-10 flex flex-col items-center text-center pt-[8svh] sm:pt-[10vh] lg:pt-[7vh] pointer-events-none">
+        <p {...R(0, 'font-mono text-[11px] sm:text-xs uppercase tracking-[0.22em] text-coral')}>
+          You think it. We make it real.
+        </p>
+        <h1 {...R(1, 'mt-5 sm:mt-6 lg:mt-5 font-display font-semibold text-white text-[33px] leading-[1.06] xs:text-[40px] sm:text-[58px] lg:text-[68px] xl:text-[76px] tracking-[-0.045em] lg:leading-[1.0] text-balance')}>
+          Custom software <span className="text-white/50">that runs your business.</span>
+        </h1>
+        <p {...R(2, 'mt-5 sm:mt-7 lg:mt-6 font-display text-[15px] sm:text-lg text-white/70 leading-relaxed tracking-[-0.01em] max-w-[40rem] text-balance')}>
+          Billing systems, CRM and ERP, websites, mobile apps, SaaS and AI agents. We design and build it
+          from the first call to launch, then stay on for support. You own every line of code.
+        </p>
+        <div {...R(3, 'mt-7 sm:mt-9 lg:mt-8 flex flex-col items-center gap-3.5 pointer-events-auto w-full')}>
+          <div className="grid grid-cols-2 sm:flex gap-2.5 sm:gap-3 w-full sm:w-auto">
+            <StartProjectButton className="w-full sm:w-auto" />
+            <BookCallButton className="w-full sm:w-auto" />
           </div>
-
-          {/* Horizontal Action Buttons on Mobile: strictly horizontally aligned (flex-nowrap) */}
-          <div className="w-full flex flex-row flex-nowrap items-center gap-2 xs:gap-2.5 sm:gap-4 -translate-y-[15px]">
-            <span {...R(5, 'inline-flex')}><StartProjectButton /></span>
-            <span {...R(6, 'inline-flex')}><ScheduleMeetingButton /></span>
-          </div>
-
-          <div {...R(8, 'w-full flex items-center justify-between pt-1.5 border-t border-white/15')}>
-            <a href="#about" className="group flex items-center gap-2 text-xs sm:text-sm font-medium text-white/70 hover:text-white transition-colors cursor-pointer select-none">
-              <span>Scroll to explore</span>
-              <svg className="w-3.5 h-3.5 text-coral animate-bounce" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M19 14l-7 7m0 0l-7-7m7 7V3" />
-              </svg>
-            </a>
-          </div>
-        </div>
-
-      </div>
-
-      {/* =========================================================================
-          LAYER 1: DESKTOP OVERLAY (>= lg screens)
-          Left monumental text and buttons, desktop bottom status bar.
-         ========================================================================= */}
-      <div className="hidden lg:flex w-full max-w-7xl mx-auto flex-1 flex-col justify-center relative z-10 py-4 pointer-events-none">
-        <div className="max-w-3xl flex flex-col justify-center">
-
-          {/* Top Subtitle Description */}
-          <p {...R(0, 'text-base md:text-lg text-white/80 font-normal leading-relaxed max-w-xl mb-7 font-sans pointer-events-auto select-none')}>
-            We transform ideas into powerful digital experiences that help<br className="hidden sm:inline" />
-            {' '}brands stand out, scale faster, and move forward.
-          </p>
-
-          {/* Monumental headline, semibold for a lighter stroke */}
-          <h1 className="text-6xl lg:text-[74px] xl:text-[84px] font-semibold text-white tracking-[-0.035em] uppercase leading-[0.95] font-sans select-none">
-            <span {...R(1, 'inline-block whitespace-nowrap')}>YOU THINK IT<span className="text-coral">/ .</span></span><br />
-            <span {...R(2, 'inline-block whitespace-nowrap')}>WE MAKE IT</span><br />
-            <span {...R(3, 'inline-block whitespace-nowrap')}>REAL<span className="text-coral">// .</span></span>
-          </h1>
-
-          {/* Action Buttons */}
-          <div className="mt-8 mb-4 flex flex-row items-center gap-4 pointer-events-auto">
-            <span {...R(5, 'inline-flex')}><StartProjectButton /></span>
-            <span {...R(6, 'inline-flex')}><ScheduleMeetingButton /></span>
-          </div>
-
-        </div>
-      </div>
-
-      {/* Desktop Bottom Area: Right-bottom 3-line text moved slightly up, Left "Scroll to explore" + Right "Drag to rotate" */}
-      <div className="hidden lg:block w-full max-w-7xl mx-auto relative z-10 pt-2 pb-2 flex-shrink-0 pointer-events-auto">
-        {/* New text content: 3 lines, moved slightly up on desktop */}
-        <div className="w-full flex justify-end pb-3 -translate-y-4 lg:-translate-y-6">
-          <p {...R(7, 'text-sm lg:text-[15px] font-semibold tracking-tight text-white/90 text-right leading-snug')}>
-            Websites, AI products<br />
-            and systems build for<br />
-            clarity, scale and impact
+          <p className="font-display text-[13px] text-white/50 tracking-[-0.005em]">
+            Free 15-minute discovery call, no commitment.
           </p>
         </div>
 
-        <div {...R(8, 'flex items-center justify-between pt-2 border-t border-white/15')}>
-          <a href="#about" className="group flex items-center gap-2 text-xs sm:text-sm font-medium text-white/70 hover:text-white transition-colors cursor-pointer select-none">
-            <span>Scroll to explore</span>
-            <svg className="w-3.5 h-3.5 text-coral animate-bounce transition-transform group-hover:translate-y-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M19 14l-7 7m0 0l-7-7m7 7V3" />
-            </svg>
-          </a>
+        {/* The dashboard rises from the bottom edge, under the actions */}
+        <div aria-hidden="true" {...R(4, 'mt-10 sm:mt-12 lg:mt-10 flex-1 min-h-0 w-full flex justify-center overflow-hidden [mask-image:linear-gradient(to_bottom,black_30%,transparent_96%)]')}>
+          <div className="flex-shrink-0 w-full sm:w-[92%] lg:w-[78%] xl:w-[62%] max-w-[860px] opacity-80">
+            <BrowserFrame />
+          </div>
         </div>
       </div>
-
     </section>
   );
 }

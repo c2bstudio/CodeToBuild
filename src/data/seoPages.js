@@ -11,12 +11,22 @@
 export const SEO_PAGES = {
   home: {
     path: '/',
-    title: 'C2B Studio | Web, Mobile & SaaS Development Studio in India',
+    title: 'C2B Studio | Software Development Company in Hosur, India',
     description:
-      'C2B Studio (Code2Build) builds web apps, mobile apps, SaaS platforms, custom CRM & ERP systems and AI agents and workflow automations for growing businesses.',
+      'Software development company in Hosur, Tamil Nadu: websites, web and mobile apps, CRM & ERP software and AI automations for businesses across India.',
     heading: 'You think it. We make it real.',
     intro:
-      'C2B Studio (Code2Build) is a software engineering studio building web applications, mobile apps, SaaS platforms, CRM & ERP systems, websites and AI agents and workflow automations.',
+      'C2B Studio (Code2Build) is a software development company based in Hosur, Tamil Nadu, building web applications, mobile apps, SaaS platforms, CRM & ERP systems, websites and AI agents and workflow automations for businesses across India.',
+  },
+  hosur: {
+    path: '/software-company-hosur',
+    breadcrumb: 'Software Company in Hosur',
+    title: 'Software Development Company in Hosur | C2B Studio',
+    description:
+      'Software development company in Hosur: websites, web and mobile apps, ERP & CRM for manufacturers and AI automations. Book a free call with C2B Studio.',
+    heading: 'Software Development Company in Hosur',
+    intro:
+      'C2B Studio is a software development company based in Hosur, Tamil Nadu. We design and build websites, web applications, mobile apps, CRM and ERP systems and AI automations for businesses in Hosur, Bengaluru and across India.',
   },
   about: {
     path: '/about',

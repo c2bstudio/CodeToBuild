@@ -1,6 +1,6 @@
 /**
  * Regenerates the 1200x630 social images in public/assets/og/ (one per route).
- * Usage: CHROME="<path to chrome.exe>" node build/og-images.mjs
+ * Usage: CHROME="<path to chrome.exe>" node build/og-images.mjs   (add ONLY=home,about for just those)
  */
 import fs from 'node:fs';
 import os from 'node:os';
@@ -19,12 +19,16 @@ const items = [
   ['services', 'Services & solutions', 'Web apps, mobile apps, SaaS, CRM & ERP, websites, AI automations'],
   ['projects', 'Selected projects', 'Websites and digital products designed and engineered by C2B Studio'],
   ['contact', "Let's build your next product", 'Start a project or book a 30-minute strategy call'],
+  ['software-company-hosur', 'Software Development Company in Hosur', 'Websites, apps, ERP & CRM and AI automations for businesses in Hosur and across India'],
   ...Object.values(SERVICES_CATALOG).map((s) => [s.id, s.heading, s.headline]),
 ];
+// ONLY=slug,slug regenerates just those images.
+const only = process.env.ONLY ? process.env.ONLY.split(',') : null;
 const font = pathToFileURL(`${root}/public/assets/fonts/montserrat/Montserrat-Variable.woff2`).href;
 const logo = pathToFileURL(`${root}/public/assets/images/c23-studio-orange-vector-logo.png`).href;
 const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 for (const [slug, title, sub] of items) {
+  if (only && !only.includes(slug)) continue;
   const size = title.length > 34 ? 60 : 76;
   const html = path.join(tmp, `${slug}.html`);
   fs.writeFileSync(html, `<!doctype html><meta charset="utf-8"><style>
@@ -43,4 +47,4 @@ p{font-size:30px;color:#a1a1aa;line-height:1.35;max-width:900px;margin-top:22px}
   execFileSync(chrome, ['--headless=new', '--disable-gpu', '--hide-scrollbars', '--window-size=1200,630', `--screenshot=${path.join(root, 'public/assets/og', `${slug}.png`)}`, pathToFileURL(html).href], { stdio: 'ignore' });
 }
 fs.rmSync(tmp, { recursive: true, force: true });
-console.log(`wrote ${items.length} images`);
+console.log(`wrote ${only ? only.length : items.length} images`);

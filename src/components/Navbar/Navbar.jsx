@@ -73,7 +73,7 @@ export default function Navbar({
         {/* Right Navigation Group */}
         <div className="flex items-center gap-6 xl:gap-8">
           <nav
-            className={`hidden md:flex items-center gap-5 lg:gap-7 xl:gap-8 text-xs lg:text-sm font-medium transition-colors duration-500 ${
+            className={`hidden md:flex items-center gap-4 lg:gap-7 xl:gap-8 text-xs lg:text-sm font-medium whitespace-nowrap transition-colors duration-500 ${
               isNavDark ? 'text-white/80' : 'text-[#2D2D2D]'
             }`}
           >
@@ -95,7 +95,7 @@ export default function Navbar({
           </nav>
 
           {/* CTA Button */}
-          <SayHelloButton isDark={isNavDark} className="hidden sm:inline-flex" />
+          <SayHelloButton isDark={isNavDark} className="hidden sm:inline-flex whitespace-nowrap" />
         </div>
 
         {/* Mobile Hamburger Toggle */}
