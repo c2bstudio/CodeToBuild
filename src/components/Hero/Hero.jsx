@@ -101,8 +101,8 @@ export default function Hero({ isVisible = true }) {
         <div className="w-full flex flex-col pt-1">
           {/* Added 5px top padding for mobile */}
           <p {...R(0, 'text-sm sm:text-base text-white/80 font-normal leading-relaxed max-w-xl pt-[5px] sm:pt-0 mb-2 xs:mb-2.5 font-sans select-none pointer-events-auto')}>
-            We transform ideas into powerful digital experiences that help<br className="hidden sm:inline" />
-            {' '}brands stand out, scale faster, and move forward.
+            A software development studio in Hosur, India. We turn ideas into<br className="hidden sm:inline" />
+            {' '}digital products that help brands stand out and scale faster.
           </p>
 
           {/* Medium weight: a lighter, refined headline */}
@@ -151,8 +151,8 @@ export default function Hero({ isVisible = true }) {
 
           {/* Top Subtitle Description */}
           <p {...R(0, 'text-base md:text-lg text-white/80 font-normal leading-relaxed max-w-xl mb-7 font-sans pointer-events-auto select-none')}>
-            We transform ideas into powerful digital experiences that help<br className="hidden sm:inline" />
-            {' '}brands stand out, scale faster, and move forward.
+            A software development studio in Hosur, India. We turn ideas into<br className="hidden sm:inline" />
+            {' '}digital products that help brands stand out and scale faster.
           </p>
 
           {/* Monumental headline, semibold for a lighter stroke */}

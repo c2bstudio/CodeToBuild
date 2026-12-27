@@ -11,6 +11,7 @@ const ServicesPage = React.lazy(() => import('./pages/ServicesPage'));
 const ProjectsPage = React.lazy(() => import('./pages/ProjectsPage'));
 const ContactPage = React.lazy(() => import('./pages/ContactPage'));
 const HosurPage = React.lazy(() => import('./pages/HosurPage'));
+const CaseStudyPage = React.lazy(() => import('./pages/CaseStudyPage'));
 const NotFoundPage = React.lazy(() => import('./pages/NotFoundPage'));
 
 // Common Background Animations & Widgets
@@ -293,6 +294,7 @@ export default function App() {
           <Route path="/services/:serviceSlug" element={<ServicesPage />} />
           <Route path="/services-pricing" element={<ServicesPage />} />
           <Route path="/projects" element={<ProjectsPage />} />
+          <Route path="/projects/:slug" element={<CaseStudyPage />} />
           <Route path="/contact" element={<ContactPage />} />
           <Route path="/software-company-hosur" element={<HosurPage />} />
         <Route path="*" element={<NotFoundPage />} />

@@ -1,0 +1,31 @@
+# Tells Bing, Yandex and other IndexNow search engines about the site's pages after each
+# production deploy, so changes are picked up in hours instead of waiting for a crawl.
+# Runs when Vercel reports a successful deployment of a commit on main.
+name: IndexNow
+
+on:
+  status:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    if: >-
+      github.event.state == 'success' &&
+      github.event.context == 'Vercel' &&
+      contains(github.event.branches.*.name, 'main')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Submit sitemap URLs to IndexNow
+        env:
+          HOST: c2bstudio.in
+          KEY: 544c969fc6af0752063a41d188685d94
+        run: |
+          sleep 60
+          urls=$(curl -fsS "https://$HOST/sitemap.xml" | grep -o '<loc>[^<]*</loc>' | sed -e 's/<loc>//' -e 's#</loc>##' | grep -v '\.pdf$')
+          json=$(printf '%s\n' "$urls" | jq -R . | jq -s --arg host "$HOST" --arg key "$KEY" \
+            '{host: $host, key: $key, keyLocation: ("https://" + $host + "/" + $key + ".txt"), urlList: .}')
+          echo "$json" | jq '.urlList | length' | xargs echo "Submitting URLs:"
+          curl -sS -o /dev/null -w "IndexNow answered %{http_code}\n" -X POST "https://api.indexnow.org/indexnow" \
+            -H "Content-Type: application/json; charset=utf-8" -d "$json"

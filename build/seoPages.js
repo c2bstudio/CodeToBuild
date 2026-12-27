@@ -20,7 +20,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { SEO_PAGES, SERVICE_META_DESCRIPTIONS } from '../src/data/seoPages.js';
 import { SERVICES_CATALOG } from '../src/data/servicesCatalog.js';
-import { routeSchema } from '../src/data/pageSchema.js';
+import { routeSchema, caseStudySchema } from '../src/data/pageSchema.js';
+import { CASE_STUDIES } from '../src/data/caseStudies.js';
 import { getServiceFaqs } from '../src/data/serviceFaqs.js';
 import { HOSUR_PAGE } from '../src/data/hosurPage.js';
 
@@ -48,7 +49,7 @@ function buildRoutes() {
     { ...SEO_PAGES.home, links: serviceLinks },
     { ...SEO_PAGES.about },
     { ...SEO_PAGES.services, links: serviceLinks },
-    { ...SEO_PAGES.projects },
+    { ...SEO_PAGES.projects, links: CASE_STUDIES.map((c) => [`/projects/${c.slug}`, `${c.title} case study`]), linksHeading: 'Case studies' },
     { ...SEO_PAGES.contact },
     {
       ...SEO_PAGES.hosur,
@@ -61,6 +62,24 @@ function buildRoutes() {
     },
   ];
 
+  for (const c of CASE_STUDIES) {
+    routes.push({
+      path: `/projects/${c.slug}`,
+      title: c.metaTitle,
+      description: c.metaDescription,
+      heading: c.title,
+      intro: `${c.kind}. ${c.summary}`,
+      body: `The brief: ${c.brief}`,
+      paragraphs: [...c.approach, `The result: ${c.outcome}`, `Built with ${c.stack.join(', ')}. Live site: ${c.link}`],
+      points: c.features,
+      pointsHeading: 'Key features',
+      image: c.cover,
+      caseStudy: c,
+      links: CASE_STUDIES.filter((o) => o.slug !== c.slug).map((o) => [`/projects/${o.slug}`, `${o.title} case study`]),
+      linksHeading: 'More case studies',
+    });
+  }
+
   for (const s of services) {
     routes.push({
       path: `/services/${s.id}`,
@@ -72,7 +91,7 @@ function buildRoutes() {
       points: s.deliverables,
       sub: (s.solutions || []).map((sol) => ({ name: sol.name, text: sol.description })),
       faqs: getServiceFaqs(s),
-      links: serviceLinks.filter(([href]) => href !== `/services/${s.id}`),
+      links: [...serviceLinks.filter(([href]) => href !== `/services/${s.id}`), ['/software-company-hosur', 'Software company in Hosur']],
     });
   }
   return routes;
@@ -83,6 +102,7 @@ function renderContent(route) {
   parts.push(`<h1>${esc(route.heading)}</h1>`);
   if (route.intro) parts.push(`<p>${esc(route.intro)}</p>`);
   if (route.body) parts.push(`<p>${esc(route.body)}</p>`);
+  if (route.paragraphs?.length) parts.push(route.paragraphs.map((p) => `<p>${esc(p)}</p>`).join(''));
   if (route.points?.length) {
     parts.push(`<h2>${esc(route.pointsHeading || 'What you get')}</h2><ul>${route.points.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>`);
   }
@@ -98,7 +118,7 @@ function renderContent(route) {
   }
   if (route.links?.length) {
     parts.push(
-      `<h2>Services</h2><ul>${route.links
+      `<h2>${esc(route.linksHeading || 'Services')}</h2><ul>${route.links
         .map(([href, label]) => `<li><a href="${esc(href)}">${esc(label)}</a></li>`)
         .join('')}</ul>`
     );
@@ -135,7 +155,8 @@ function renderPage(template, route, siteUrl) {
   html = setTag(html, /<meta name="twitter:description" content="[^"]*"\s*\/?>/, `<meta name="twitter:description" content="${desc}" />`, 'twitter:description');
   // One 1200x630 social image per route, generated into public/assets/og/ (build/og-images.mjs).
   const slug = route.path === '/' ? 'home' : route.path.split('/').pop();
-  const image = `${siteUrl}/assets/og/${slug}.png`;
+  // Case studies use their cover screenshot; every other route has a generated card.
+  const image = route.image ? `${siteUrl}${route.image}` : `${siteUrl}/assets/og/${slug}.png`;
   html = setTag(html, /<meta property="og:image" content="[^"]*"\s*\/?>/, `<meta property="og:image" content="${image}" />`, 'og:image');
   html = setTag(html, /<meta property="og:image:alt" content="[^"]*"\s*\/?>/, `<meta property="og:image:alt" content="${title}" />`, 'og:image:alt');
   html = setTag(html, /<meta name="twitter:image" content="[^"]*"\s*\/?>/, `<meta name="twitter:image" content="${image}" />`, 'twitter:image');
@@ -149,7 +170,7 @@ function renderPage(template, route, siteUrl) {
       site['@graph'] = site['@graph'].filter((n) => n['@type'] !== 'FAQPage');
       return `${open}${JSON.stringify(site)}${close}`;
     });
-    const schema = routeSchema(route.path, siteUrl);
+    const schema = route.caseStudy ? caseStudySchema(route.caseStudy, siteUrl) : routeSchema(route.path, siteUrl);
     if (schema) {
       html = html.replace('</head>', `  <script type="application/ld+json" id="c2b-dynamic-jsonld">${JSON.stringify(schema).replace(/</g, '\\u003c')}</script>\n  </head>`);
     }

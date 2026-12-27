@@ -294,6 +294,8 @@ export default function Services() {
                     <div className="relative h-[50%] sm:h-[54%] lg:h-full lg:w-[46%] flex-shrink-0 overflow-hidden">
                       <img
                         src={service.image}
+                        srcSet={`${service.image.replace('.webp', '-640.webp')} 640w, ${service.image} 1280w`}
+                        sizes="(min-width: 768px) 420px, 78vw"
                         alt={service.imageAlt}
                         loading={i < 2 ? 'eager' : 'lazy'}
                         decoding="async"
@@ -368,7 +370,7 @@ export default function Services() {
 
           {/* Dots */}
           <div className="relative z-[200] mt-4 sm:mt-6 flex flex-col items-center gap-3">
-            <div className="flex items-center gap-2">
+            <div className="flex items-center">
               {servicesData.map((service, i) => (
                 <button
                   key={service.id}
@@ -376,10 +378,15 @@ export default function Services() {
                   onClick={() => goTo(i)}
                   aria-label={`Show ${service.title}`}
                   aria-current={active === i}
-                  className={`h-2 rounded-full transition-all duration-300 ${
-                    active === i ? 'w-7 bg-coral' : 'w-2 bg-white/25 hover:bg-white/50'
-                  }`}
-                />
+                  className="group relative h-6 min-w-6 flex items-center justify-center"
+                >
+                  {/* 24px tap area around the visible dot */}
+                  <span
+                    className={`block h-2 rounded-full transition-all duration-300 ${
+                      active === i ? 'w-7 bg-coral' : 'w-2 bg-white/25 group-hover:bg-white/50'
+                    }`}
+                  />
+                </button>
               ))}
             </div>
           </div>

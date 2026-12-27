@@ -82,21 +82,10 @@ export default function Footer() {
             {/* Location: the same city as the structured data and Google Business Profile */}
             <p className="text-xs sm:text-[13px] font-normal text-zinc-400">
               Software development company in{' '}
-              <Link to="/software-company-hosur" className="text-white hover:text-coral transition-colors">
+              <Link to="/software-company-hosur" className="text-white underline underline-offset-4 decoration-white/30 hover:text-coral transition-colors">
                 Hosur, Tamil Nadu, India
               </Link>
             </p>
-
-            {/* Share Thoughts On X Pill Button */}
-            <a
-              href="https://x.com/intent/tweet?text=Building%20with%20@C2BStudio"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-1 inline-flex items-center gap-2 px-4 py-2 rounded-full border border-white/10 bg-[#121214] hover:bg-[#18181C] hover:border-white/25 text-xs text-zinc-300 hover:text-white transition-all duration-300 group shadow-sm"
-            >
-              <span className="font-medium">Share Thoughts On X</span>
-              <span className="text-zinc-400 group-hover:text-white transition-colors">↗</span>
-            </a>
 
             {/* Copyright */}
             <p className="text-[11px] sm:text-xs text-zinc-400 font-mono tracking-wider pt-2">
@@ -148,9 +137,6 @@ export default function Footer() {
                 </li>
                 <li>
                   <a href="https://www.linkedin.com/in/c2b-studio-aa057b454/" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">LinkedIn</a>
-                </li>
-                <li>
-                  <a href="https://x.com" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">X (Twitter)</a>
                 </li>
               </ul>
             </div>

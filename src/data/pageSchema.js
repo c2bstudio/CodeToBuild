@@ -121,3 +121,45 @@ export function routeSchema(path, siteUrl) {
 
   return { '@context': 'https://schema.org', '@graph': graph };
 }
+
+/** JSON-LD for /projects/<slug>: the page, its breadcrumb and the work itself. */
+export function caseStudySchema(study, siteUrl) {
+  const url = `${siteUrl}/projects/${study.slug}`;
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebPage',
+        '@id': `${url}#webpage`,
+        url,
+        name: study.metaTitle,
+        description: study.metaDescription,
+        isPartOf: { '@id': `${siteUrl}/#website` },
+        about: { '@id': `${url}#work` },
+        primaryImageOfPage: `${siteUrl}${study.cover}`,
+        inLanguage: 'en',
+        breadcrumb: { '@id': `${url}#breadcrumb` },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${url}#breadcrumb`,
+        itemListElement: [
+          ['Home', `${siteUrl}/`],
+          ['Projects', `${siteUrl}/projects`],
+          [study.title, url],
+        ].map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })),
+      },
+      {
+        '@type': 'CreativeWork',
+        '@id': `${url}#work`,
+        name: study.title,
+        description: `${study.kind}. ${study.summary}`,
+        url: study.link,
+        image: `${siteUrl}${study.cover}`,
+        dateCreated: study.year,
+        keywords: study.stack.join(', '),
+        creator: { '@id': `${siteUrl}/#organization` },
+      },
+    ],
+  };
+}

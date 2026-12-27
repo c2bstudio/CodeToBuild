@@ -22,6 +22,7 @@
 - [Home](https://c2bstudio.in/): Overview, 3D showcase, process, FAQ, and free site audit / MVP blueprint.
 - [About C2B Studio](https://c2bstudio.in/about): Engineering philosophy, reliability targets (99.9% uptime, <1s edge response), and 100% IP transfer.
 - [Selected Projects](https://c2bstudio.in/projects): Portfolio including the Campa Redesign concept, AK Constructions, Orbenyx Technologies and Prathap Creative Development.
+- Case studies: [Campa Redesign](https://c2bstudio.in/projects/campa-redesign) (unofficial brand concept), [AK Constructions](https://c2bstudio.in/projects/ak-constructions) (design-build website concept), [Orbenyx](https://c2bstudio.in/projects/orbenyx) (own concept brand, cinematic scroll showcase), [Prathap](https://c2bstudio.in/projects/prathap) (developer portfolio).
 - [Software Company in Hosur](https://c2bstudio.in/software-company-hosur): What C2B Studio builds for businesses in Hosur and nearby (websites, ERP/CRM for SIPCOT manufacturers, apps, AI automations), areas served and FAQs.
 - [Contact & Discovery Call](https://c2bstudio.in/contact): Direct project inquiry portal and 30-minute Google Meet strategy call booking.
 - [SaaS & MVP Launch Blueprint (PDF)](https://c2bstudio.in/C2B-Studio-SaaS-MVP-Blueprint.pdf): Free 2-page founder playbook covering scope prioritization, architecture, performance, and launch readiness.
