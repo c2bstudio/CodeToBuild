@@ -36,7 +36,7 @@ function BookCallButton({ className = '' }) {
     <button
       type="button"
       onClick={() => openScheduleModal('Web Applications')}
-      className={`inline-flex items-center justify-center gap-2 h-12 px-6 rounded-full border border-white/15 bg-white/[0.04] backdrop-blur-md text-white text-[15px] font-medium tracking-[-0.01em] transition-[transform,background-color,border-color] duration-200 hover:-translate-y-px hover:bg-white/[0.09] hover:border-white/30 active:translate-y-0 active:scale-[0.98] select-none cursor-pointer whitespace-nowrap ${className}`}
+      className={`inline-flex items-center justify-center gap-2 h-12 px-6 rounded-full border border-white/15 bg-black/20 backdrop-blur-md text-white text-[15px] font-medium tracking-[-0.01em] transition-[transform,background-color,border-color] duration-200 hover:-translate-y-px hover:bg-white/[0.09] hover:border-white/30 active:translate-y-0 active:scale-[0.98] select-none cursor-pointer whitespace-nowrap ${className}`}
     >
       Book a call
     </button>
@@ -54,55 +54,44 @@ export default function Hero({ isVisible = true }) {
     <section
       id="home"
       aria-label="C2B Studio"
-      className={`relative w-full flex-shrink-0 h-[calc(100svh-3.5rem)] sm:h-[calc(100vh-4rem)] min-h-[600px] overflow-hidden bg-[#0B0B0B] transition-opacity duration-500 ease-out ${
+      className={`relative w-full flex-shrink-0 h-[calc(100svh-3.5rem)] sm:h-[calc(100vh-4rem)] min-h-[600px] overflow-hidden transition-opacity duration-500 ease-out ${
         isVisible ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
       }`}
     >
-      {/* Ground: a soft coral bloom behind the logo and a fine grid that fades out at the edges */}
-      <div aria-hidden="true" className="absolute inset-0 pointer-events-none">
-        <div className="absolute left-1/2 top-[38%] -translate-x-1/2 -translate-y-1/2 w-[900px] h-[620px] max-w-[140vw] rounded-full bg-[radial-gradient(closest-side,rgba(250,69,1,0.28),rgba(250,69,1,0.06)_55%,transparent)] blur-2xl" />
-        <div className="absolute inset-0 opacity-[0.07] [background-image:linear-gradient(rgba(255,255,255,1)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,1)_1px,transparent_1px)] [background-size:72px_72px] [mask-image:radial-gradient(ellipse_at_50%_40%,black,transparent_70%)]" />
-      </div>
-
-      {/* The 3D logo: centred, large and slow, behind the copy */}
-      <div className="absolute inset-x-0 top-0 bottom-[54%] xs:bottom-[50%] sm:bottom-[40%] lg:bottom-[36%] z-0 flex items-center justify-center touch-pan-y">
+      {/* The 3D logo: top half on phones and tablets, the right half on desktop */}
+      <div className="absolute inset-x-0 top-0 bottom-[54%] xs:bottom-[50%] sm:bottom-[44%] lg:inset-y-0 lg:bottom-16 lg:left-auto lg:right-0 lg:w-[48%] xl:w-[50%] z-0 flex items-center justify-center lg:justify-end lg:pr-8 xl:pr-16 touch-pan-y">
         {isVisible && (
           <Suspense fallback={null}>
             <Logo3D
               isActive={isVisible}
               spinSpeed={0.0016}
-              className="w-full h-full max-w-[320px] xs:max-w-[360px] sm:max-w-[560px] lg:max-w-[640px]"
+              className="w-full h-full max-w-[320px] xs:max-w-[360px] sm:max-w-[520px] lg:max-w-[480px] xl:max-w-[620px]"
             />
           </Suspense>
         )}
       </div>
 
-      {/* Fade so the copy always reads over the logo */}
-      <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[55%] z-[1] pointer-events-none bg-gradient-to-t from-[#0B0B0B] via-[#0B0B0B]/80 to-transparent" />
-
       {/* Copy and actions */}
       <div className="relative z-10 h-full w-full max-w-7xl mx-auto px-5 sm:px-10 lg:px-16 flex flex-col justify-end pointer-events-none">
-        <div className="flex flex-col gap-4 sm:gap-5 pb-6 sm:pb-8 lg:pb-10">
-          <p {...R(0, 'font-mono text-[11px] sm:text-xs uppercase tracking-[0.22em] text-coral')}>
-            You think it. We make it real.
-          </p>
-          <h1 {...R(1, 'font-display font-semibold text-white text-[34px] leading-[1.06] xs:text-[38px] sm:text-[52px] lg:text-[60px] xl:text-[68px] tracking-[-0.045em] lg:leading-[1.02] text-balance')}>
-            <span className="sm:block lg:whitespace-nowrap">Websites, apps and AI agents</span>{' '}
-            <span className="sm:block text-white/50 lg:whitespace-nowrap">for growing businesses.</span>
-          </h1>
-
-          <div className="mt-1 sm:mt-2 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-end">
-            <p {...R(3, 'lg:col-span-6 font-display text-[15px] sm:text-lg text-white/65 leading-relaxed tracking-[-0.01em] max-w-[34rem]')}>
+        <div className="flex-1 flex flex-col justify-end lg:justify-center pb-6 sm:pb-8 lg:pb-0">
+          <div className="flex flex-col gap-4 sm:gap-5 lg:max-w-[460px] xl:max-w-[600px]">
+            <p {...R(0, 'font-mono text-[11px] sm:text-xs uppercase tracking-[0.22em] text-coral')}>
+              You think it. We make it real.
+            </p>
+            <h1 {...R(1, 'font-display font-semibold text-white text-[34px] leading-[1.06] xs:text-[38px] sm:text-[52px] lg:text-[48px] xl:text-[62px] tracking-[-0.045em] lg:leading-[1.02] text-balance')}>
+              Websites, apps and AI agents <span className="text-white/50">for growing businesses.</span>
+            </h1>
+            <p {...R(2, 'font-display text-[15px] sm:text-lg lg:text-base xl:text-lg text-white/70 leading-relaxed tracking-[-0.01em] max-w-[34rem]')}>
               We design and build your product from the first call to launch, then stay on for support.
               You own every line of code.
             </p>
 
-            <div {...R(4, 'lg:col-span-6 flex flex-col gap-3 lg:items-end pointer-events-auto')}>
+            <div {...R(3, 'mt-1 sm:mt-3 flex flex-col gap-3 pointer-events-auto')}>
               <div className="grid grid-cols-2 sm:flex gap-2.5 sm:gap-3 w-full sm:w-auto">
                 <StartProjectButton className="w-full sm:w-auto" />
                 <BookCallButton className="w-full sm:w-auto" />
               </div>
-              <p className="font-display text-[13px] text-white/45 tracking-[-0.005em]">
+              <p className="font-display text-[13px] text-white/50 tracking-[-0.005em]">
                 Free 15-minute discovery call, no commitment.
               </p>
             </div>
@@ -110,7 +99,7 @@ export default function Hero({ isVisible = true }) {
         </div>
 
         {/* Stack strip */}
-        <div {...R(5, 'border-t border-white/10 py-4 sm:py-5 pr-16 xl:pr-0 flex items-center gap-6 pointer-events-auto')}>
+        <div {...R(4, 'border-t border-white/10 py-4 sm:py-5 pr-16 xl:pr-0 flex items-center gap-6 pointer-events-auto')}>
           <span className="hidden md:block font-mono text-[11px] uppercase tracking-[0.2em] text-white/35 whitespace-nowrap">
             Built with
           </span>
