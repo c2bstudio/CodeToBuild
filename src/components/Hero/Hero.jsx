@@ -259,7 +259,6 @@ function HeroBackdrop({ R }) {
       </div>
       {/* Dark wash behind the copy */}
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_55%_50%_at_50%_38%,rgba(10,10,10,0.88),rgba(10,10,10,0.45)_65%,transparent_100%)]" />
-      <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#0A0A0A] to-transparent" />
     </div>
   );
 }
@@ -282,18 +281,18 @@ export default function Hero({ isVisible = true }) {
       <HeroBackdrop R={R} />
 
       {/* Copy and actions, centred */}
-      <div className="relative z-10 h-full w-full max-w-5xl mx-auto px-5 sm:px-10 flex flex-col items-center text-center pt-[8svh] sm:pt-[10vh] pointer-events-none">
+      <div className="relative z-10 h-full w-full max-w-5xl mx-auto px-5 sm:px-10 flex flex-col items-center text-center pt-[8svh] sm:pt-[10vh] lg:pt-[7vh] pointer-events-none">
         <p {...R(0, 'font-mono text-[11px] sm:text-xs uppercase tracking-[0.22em] text-coral')}>
           You think it. We make it real.
         </p>
-        <h1 {...R(1, 'mt-5 sm:mt-6 font-display font-semibold text-white text-[33px] leading-[1.06] xs:text-[40px] sm:text-[58px] lg:text-[68px] xl:text-[76px] tracking-[-0.045em] lg:leading-[1.0] text-balance')}>
+        <h1 {...R(1, 'mt-5 sm:mt-6 lg:mt-5 font-display font-semibold text-white text-[33px] leading-[1.06] xs:text-[40px] sm:text-[58px] lg:text-[68px] xl:text-[76px] tracking-[-0.045em] lg:leading-[1.0] text-balance')}>
           Custom software <span className="text-white/50">that runs your business.</span>
         </h1>
-        <p {...R(2, 'mt-5 sm:mt-7 font-display text-[15px] sm:text-lg text-white/70 leading-relaxed tracking-[-0.01em] max-w-[40rem] text-balance')}>
+        <p {...R(2, 'mt-5 sm:mt-7 lg:mt-6 font-display text-[15px] sm:text-lg text-white/70 leading-relaxed tracking-[-0.01em] max-w-[40rem] text-balance')}>
           Billing systems, CRM and ERP, websites, mobile apps, SaaS and AI agents. We design and build it
           from the first call to launch, then stay on for support. You own every line of code.
         </p>
-        <div {...R(3, 'mt-7 sm:mt-9 flex flex-col items-center gap-3.5 pointer-events-auto w-full')}>
+        <div {...R(3, 'mt-7 sm:mt-9 lg:mt-8 flex flex-col items-center gap-3.5 pointer-events-auto w-full')}>
           <div className="grid grid-cols-2 sm:flex gap-2.5 sm:gap-3 w-full sm:w-auto">
             <StartProjectButton className="w-full sm:w-auto" />
             <BookCallButton className="w-full sm:w-auto" />
@@ -304,8 +303,8 @@ export default function Hero({ isVisible = true }) {
         </div>
 
         {/* The dashboard rises from the bottom edge, under the actions */}
-        <div aria-hidden="true" {...R(4, 'mt-10 sm:mt-14 flex-shrink-0 w-full sm:w-[92%] lg:w-[78%] xl:w-[62%] max-w-[860px]')}>
-          <div className="opacity-80 [mask-image:linear-gradient(to_bottom,black_40%,transparent_90%)]">
+        <div aria-hidden="true" {...R(4, 'mt-10 sm:mt-12 lg:mt-10 flex-1 min-h-0 w-full flex justify-center overflow-hidden [mask-image:linear-gradient(to_bottom,black_30%,transparent_96%)]')}>
+          <div className="flex-shrink-0 w-full sm:w-[92%] lg:w-[78%] xl:w-[62%] max-w-[860px] opacity-80">
             <BrowserFrame />
           </div>
         </div>
