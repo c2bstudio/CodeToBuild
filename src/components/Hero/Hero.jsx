@@ -304,7 +304,7 @@ export default function Hero({ isVisible = true }) {
         </div>
 
         {/* The dashboard rises from the bottom edge, under the actions */}
-        <div aria-hidden="true" {...R(4, 'mt-12 sm:mt-14 flex-shrink-0 w-[118%] xs:w-[112%] sm:w-[92%] lg:w-[78%] xl:w-[62%] max-w-[860px]')}>
+        <div aria-hidden="true" {...R(4, 'mt-10 sm:mt-14 flex-shrink-0 w-full sm:w-[92%] lg:w-[78%] xl:w-[62%] max-w-[860px]')}>
           <div className="opacity-80 [mask-image:linear-gradient(to_bottom,black_40%,transparent_90%)]">
             <BrowserFrame />
           </div>
